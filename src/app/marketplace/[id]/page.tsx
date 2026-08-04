@@ -1,0 +1,334 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import {
+  ShieldCheck,
+  Flame,
+  MapPin,
+  Phone,
+  Calendar,
+  CheckCircle2,
+  ArrowLeft,
+  Share2,
+  Heart,
+  Calculator,
+  FileText,
+  Check
+} from "lucide-react";
+import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
+import { getVehicleById } from "@/lib/data";
+import { supabase } from "@/lib/supabase";
+import { calculateDealScore } from "@/lib/dealScore";
+import { formatCurrency, formatNumber } from "@/lib/utils";
+import RevioConditionBadge from "@/components/marketplace/RevioConditionBadge";
+import DealScoreGauge from "@/components/marketplace/DealScoreGauge";
+import PhotoGallery360 from "@/components/marketplace/PhotoGallery360";
+import InspectionReportTab from "@/components/marketplace/InspectionReportTab";
+import FinanceCalculator from "@/components/finance/FinanceCalculator";
+
+export default function VehicleDetailPage() {
+  const params = useParams();
+  const id = params?.id as string;
+  const [vehicle, setVehicle] = useState<Vehicle>(MOCK_VEHICLES[0]);
+  const [activeTab, setActiveTab] = useState<"overview" | "inspection" | "finance">("overview");
+  const [testDriveModalOpen, setTestDriveModalOpen] = useState(false);
+  const [testDriveBooked, setTestDriveBooked] = useState(false);
+  const [tdName, setTdName] = useState("");
+  const [tdPhone, setTdPhone] = useState("");
+  const [tdDate, setTdDate] = useState("");
+
+  useEffect(() => {
+    if (id) {
+      getVehicleById(id).then((data) => {
+        if (data) setVehicle(data as unknown as Vehicle);
+      }).catch(() => {
+        const found = MOCK_VEHICLES.find((v) => v.id === id);
+        if (found) setVehicle(found);
+      });
+    }
+  }, [id]);
+
+  const dealResult = calculateDealScore({
+    price: vehicle.price,
+    marketPrice: vehicle.marketPrice,
+    mileage: vehicle.mileage,
+    year: vehicle.year,
+    conditionClass: vehicle.conditionBadge,
+    serviceHistory: vehicle.serviceHistory,
+    owners: vehicle.owners,
+    inspectionScore: vehicle.inspectionScore,
+  });
+
+  const handleTestDriveSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTestDriveBooked(true);
+    await supabase.from("leads").insert([{
+      name: tdName,
+      phone: tdPhone,
+      notes: `Test drive: ${vehicle.title} on ${tdDate}`,
+      source: "test_drive",
+      vehicle_id: vehicle.id,
+    }]);
+    setTimeout(() => {
+      setTestDriveBooked(false);
+      setTestDriveModalOpen(false);
+    }, 1200);
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-left">
+      {/* Back Link */}
+      <Link
+        href="/marketplace"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Marketplace Catalog
+      </Link>
+
+      {/* Main Title Banner & Actions */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <RevioConditionBadge condition={vehicle.conditionBadge} size="md" showTooltip />
+            <span className="text-xs font-mono text-zinc-400 bg-dark-800 px-2.5 py-1 rounded-full border border-zinc-700">
+              VIN: {vehicle.vin}
+            </span>
+            <span className="text-xs font-bold text-cyan-400 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5" /> {vehicle.location}, Namibia
+            </span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-black text-white">{vehicle.title}</h1>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div>
+            <span className="text-xs uppercase font-bold text-zinc-400 block">Revio Certified Price</span>
+            <p className="text-3xl font-black text-white">{formatCurrency(vehicle.price)}</p>
+          </div>
+          <DealScoreGauge dealScore={vehicle.dealScore} dealResult={dealResult} size="lg" />
+        </div>
+      </div>
+
+      {/* Gallery & Quick Specs Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {/* Left 2 Cols: 360 Photo Studio Gallery */}
+        <div className="lg:col-span-2 space-y-6">
+          <PhotoGallery360 images={vehicle.images} title={vehicle.title} />
+
+          {/* Details Tab Buttons */}
+          <div className="flex border-b border-zinc-800 space-x-6 text-sm font-bold pt-4">
+            <button
+              onClick={() => setActiveTab("overview")}
+              className={`pb-3 transition-colors ${activeTab === "overview"
+                ? "text-orange-400 border-b-2 border-orange-500"
+                : "text-zinc-400 hover:text-white"
+                }`}
+            >
+              Vehicle Overview & Telemetry
+            </button>
+            <button
+              onClick={() => setActiveTab("inspection")}
+              className={`pb-3 flex items-center gap-1.5 transition-colors ${activeTab === "inspection"
+                ? "text-amber-400 border-b-2 border-amber-500"
+                : "text-zinc-400 hover:text-white"
+                }`}
+            >
+              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              Revio 150-Point Inspection
+            </button>
+            <button
+              onClick={() => setActiveTab("finance")}
+              className={`pb-3 flex items-center gap-1.5 transition-colors ${activeTab === "finance"
+                ? "text-emerald-400 border-b-2 border-emerald-500"
+                : "text-zinc-400 hover:text-white"
+                }`}
+            >
+              <Calculator className="w-4 h-4 text-emerald-400" />
+              Ownership & Finance
+            </button>
+          </div>
+
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === "overview" && (
+            <div className="space-y-6">
+              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-4">
+                <h3 className="text-base font-bold text-white">Full Technical Specifications</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Engine</span>
+                    <span className="font-bold text-white">{vehicle.engine}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Horsepower</span>
+                    <span className="font-bold text-white">{vehicle.horsepower} HP</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Torque</span>
+                    <span className="font-bold text-white">{vehicle.torque} Nm</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Fuel Economy</span>
+                    <span className="font-bold text-white">{vehicle.fuelConsumption}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Transmission</span>
+                    <span className="font-bold text-white">{vehicle.transmission}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Drivetrain</span>
+                    <span className="font-bold text-white">{vehicle.drivetrain}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
+                <h3 className="text-base font-bold text-white">Vehicle Description</h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">{vehicle.description}</p>
+              </div>
+
+              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
+                <h3 className="text-base font-bold text-white">Key Installed Equipment & Packages</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-300">
+                  {vehicle.features.map((feat, idx) => (
+                    <div key={idx} className="flex items-center gap-2 bg-dark-900 p-2.5 rounded-lg border border-zinc-800">
+                      <CheckCircle2 className="w-4 h-4 text-orange-400" />
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: INSPECTION */}
+          {activeTab === "inspection" && <InspectionReportTab vehicleId={vehicle.id} />}
+
+          {/* TAB 3: FINANCE */}
+          {activeTab === "finance" && <FinanceCalculator initialPrice={vehicle.price} />}
+        </div>
+
+        {/* Right 1 Col: Seller & Booking Action Card */}
+        <div className="lg:col-span-1 space-y-6">
+          <div className="p-6 bg-dark-800/90 border border-zinc-800 rounded-3xl space-y-6 shadow-2xl sticky top-24">
+            <div className="space-y-3 border-b border-zinc-700/60 pb-4">
+              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider block">
+                Seller Information
+              </span>
+              <h4 className="text-base font-bold text-white">{vehicle.sellerName}</h4>
+              <p className="text-xs text-zinc-400">{vehicle.sellerType} • {vehicle.location}</p>
+              <div className="flex items-center gap-2 text-xs text-zinc-300 font-mono">
+                <Phone className="w-4 h-4 text-emerald-400" />
+                <span>{vehicle.sellerPhone}</span>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                onClick={() => setTestDriveModalOpen(true)}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs shadow-ambient-glow transition-all active:scale-95 flex items-center justify-center gap-2"
+              >
+                <Calendar className="w-4 h-4" />
+                Book VIP Test Drive in {vehicle.location}
+              </button>
+
+              <button
+                onClick={() => setActiveTab("inspection")}
+                className="w-full py-3 rounded-xl bg-dark-700 hover:bg-dark-600 border border-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
+              >
+                <ShieldCheck className="w-4 h-4 text-amber-400" />
+                View Certified Inspection Report
+              </button>
+
+              <button
+                onClick={() => alert(`Saved ${vehicle.title} to your Customer Dashboard!`)}
+                className="w-full py-2.5 rounded-xl bg-dark-900 hover:bg-dark-800 border border-zinc-800 text-zinc-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2"
+              >
+                <Heart className="w-4 h-4 text-rose-500" /> Save Vehicle to Dashboard
+              </button>
+            </div>
+
+            {/* Seller Trust Badges */}
+            <div className="pt-2 border-t border-zinc-800 space-y-2 text-[11px] text-zinc-400">
+              <div className="flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Revio Escrow Protection Guarantee</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Verified Namibian Registration & VIN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* VIP Test Drive Modal */}
+      {testDriveModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md bg-dark-900 border border-zinc-700 rounded-3xl p-6 relative space-y-4 text-left">
+            <button
+              onClick={() => setTestDriveModalOpen(false)}
+              className="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl font-bold"
+            >
+              ×
+            </button>
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-orange-400" /> Book VIP Test Drive
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Schedule a test drive for <strong className="text-white">{vehicle.title}</strong> at {vehicle.location}.
+            </p>
+
+            <form onSubmit={handleTestDriveSubmit} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Your Full Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Johan Steenkamp"
+                  value={tdName}
+                  onChange={(e) => setTdName(e.target.value)}
+                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Phone Number (Namibia)</label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="+264 81 ..."
+                  value={tdPhone}
+                  onChange={(e) => setTdPhone(e.target.value)}
+                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Preferred Date</label>
+                <input
+                  type="date"
+                  required
+                  value={tdDate}
+                  onChange={(e) => setTdDate(e.target.value)}
+                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={testDriveBooked}
+                className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-ambient-glow transition-all"
+              >
+                {testDriveBooked ? "Confirming Booking..." : "Confirm Test Drive Booking"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
