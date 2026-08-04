@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare } from "lucide-react";
+import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare, Heart } from "lucide-react";
 import { Vehicle } from "@/data/vehicles";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import RevioConditionBadge from "./RevioConditionBadge";
