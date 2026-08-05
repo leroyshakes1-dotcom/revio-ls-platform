@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
-    LayoutDashboard, Car, Calendar, Users, FileText,
-    Settings, LogOut, Flame, Image, Menu, X, ChevronRight,
-    ShieldCheck, Globe, BarChart3, BookOpen
+    Car, Calendar, Users, Settings, LogOut, Flame, Image, Menu,
+    ChevronRight, ShieldCheck, Globe, BarChart3, BookOpen
 } from "lucide-react";
+import CommandPalette from "@/components/common/CommandPalette";
 
 const navItems = [
     { href: "/admin", label: "Analytics", icon: <BarChart3 className="w-4 h-4" /> },
@@ -77,7 +77,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
 
     return (
-        <div className="min-h-screen bg-[#020817] flex">
+        <div className="min-h-screen bg-[#020817] flex font-sans">
+            <CommandPalette />
+
             {/* Mobile overlay */}
             {sidebarOpen && <div className="fixed inset-0 bg-black/60 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
@@ -116,17 +118,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </div>
             </aside>
 
-            {/* Main content */}
-            <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
-                {/* Mobile header */}
-                <div className="lg:hidden flex items-center justify-between p-4 border-b border-[#1E2D45] bg-[#0D1425]">
-                    <button onClick={() => setSidebarOpen(true)} className="text-zinc-400 hover:text-white">
-                        <Menu className="w-6 h-6" />
+            {/* Main Content Area */}
+            <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
+                {/* Header */}
+                <header className="sticky top-0 z-10 h-16 bg-[#0D1425]/90 backdrop-blur-md border-b border-[#1E2D45] px-6 flex items-center justify-between">
+                    <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 text-zinc-400 hover:text-white">
+                        <Menu className="w-5 h-5" />
                     </button>
-                    <span className="text-sm font-bold text-white">Revio Studio</span>
-                    <div className="w-6" />
-                </div>
-                <main className="flex-1 p-4 md:p-8 text-white">
+                    <div className="flex-1 max-w-md ml-4">
+                        <div
+                            onClick={() => {
+                                const event = new KeyboardEvent('keydown', { key: 'k', metaKey: true });
+                                window.dispatchEvent(event);
+                            }}
+                            className="flex items-center justify-between px-3.5 py-1.5 bg-[#111827] border border-[#1E2D45] rounded-xl text-xs text-zinc-400 hover:border-orange-500/40 cursor-pointer transition-all"
+                        >
+                            <span>Search commands or Jump to section...</span>
+                            <kbd className="px-1.5 py-0.5 bg-[#1E2D45] rounded text-[10px] text-zinc-300 font-mono">⌘K</kbd>
+                        </div>
+                    </div>
+                </header>
+                <main className="p-6 flex-1">
                     {children}
                 </main>
             </div>
