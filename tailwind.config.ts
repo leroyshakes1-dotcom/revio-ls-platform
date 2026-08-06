@@ -10,14 +10,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Surfaces — Rich Deep Charcoal Grey System
+        // Surfaces — Elephant Grey Palette (Warm Slate Charcoal)
         surface: {
-          base:    "#121722",  // rich dark charcoal slate background
-          raised:  "#182030",  // dark elevated card panels
-          card:    "#182030",  // dark card background
-          overlay: "#202B40",  // modals / drawers
-          border:  "#283650",  // crisp charcoal borders
-          muted:   "#64748b",  // muted text
+          base:    "#2E3440",  // Elephant grey page background
+          raised:  "#3B4252",  // Elevated elephant grey panels
+          card:    "#3B4252",  // Card background
+          overlay: "#434C5E",  // Modals & drawers
+          border:  "#4C566A",  // Crisp elephant grey borders
+          muted:   "#94A3B8",  // Muted text
         },
         // Brand — Revio
         revio: {

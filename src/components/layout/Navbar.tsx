@@ -64,8 +64,8 @@ export default function Navbar() {
       <header
         className={`sticky top-0 z-50 w-full transition-all duration-300 ${
           scrolled
-            ? "bg-[#1A202C]/95 backdrop-blur-xl border-b border-[#2D3748] shadow-2xl"
-            : "bg-[#12161F] border-b border-[#2D3748]"
+            ? "bg-[#3B4252]/95 backdrop-blur-xl border-b border-[#4C566A] shadow-2xl"
+            : "bg-[#2E3440] border-b border-[#4C566A]"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -40,9 +40,9 @@ export default function SellCarSection() {
   };
 
   return (
-    <section className="bg-[#1A202C] border border-[#2D3748] rounded-3xl p-6 sm:p-10 shadow-2xl text-left space-y-8 font-sans">
+    <section className="bg-[#3B4252] border border-[#4C566A] rounded-3xl p-6 sm:p-10 shadow-2xl text-left space-y-8 font-sans">
       {/* Header Banner */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#2D3748] pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#4C566A] pb-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 rounded-full bg-revio-orange/15 text-revio-orange border border-revio-orange/30 text-xs font-black uppercase tracking-wider flex items-center gap-1">
