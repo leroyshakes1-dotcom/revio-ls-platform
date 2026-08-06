@@ -41,7 +41,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 font-semibold">
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-            <span>Weelee-Style Instant Car Bidding — Sell Your Vehicle in 2 Minutes in Namibia!</span>
+            <span>Revio Certified Automotive Platform — Buy & Sell Vehicles with 150-Point Verification in Namibia</span>
           </div>
           <div className="flex items-center gap-5 ml-auto text-xs">
             <a href="tel:+264612805500" className="flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-mono">

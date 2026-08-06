@@ -36,10 +36,10 @@ export default function LSPerformancePage() {
           </span>
         </div>
         <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight">
-          TOP GEAR MEETS MOTORTREND IN NAMIBIA
+          PREMIER AUTOMOTIVE TELEMETRY & REVIEWS
         </h1>
         <p className="text-sm sm:text-base text-zinc-300 max-w-2xl leading-relaxed">
-          High-octane automotive journalism, 9,000 RPM track telemetry, desert dune 4x4 testing, and unfiltered buying verdicts from chief editor Liam Steenkamp.
+          Comprehensive road tests, desert dune 4x4 evaluations, and independent buying verdicts from chief editor Liam Steenkamp.
         </p>
       </div>
 

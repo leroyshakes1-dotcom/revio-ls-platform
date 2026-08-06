@@ -28,7 +28,7 @@ export default function SellCarSection() {
         type: "instant_offer",
         vehicleTitle: `${year} ${make} ${model} (${mileage} km)`,
         location: town,
-        notes: `[WEELEE-STYLE SELLER OFFER] Photo: ${photoUrl || "None"}`
+        notes: `[REVIO-CERTIFIED-OFFER] Photo: ${photoUrl || "None"}`
       });
 
       setSubmitted(true);
@@ -50,7 +50,7 @@ export default function SellCarSection() {
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            SELL YOUR CAR IN 2 MINUTES — WEELEE PROCESS
+            SELL YOUR VEHICLE IN 2 MINUTES — REVIO CERTIFIED
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
             Upload your car once. Verified Namibian dealerships compete and bid to give you the highest cash price. Free, safe, and zero obligation.
