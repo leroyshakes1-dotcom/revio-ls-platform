@@ -21,8 +21,8 @@ export default function MarketplacePage() {
   const [selectedBadge, setSelectedBadge] = useState("all");
   const [selectedBody, setSelectedBody] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
-  const [maxPrice, setMaxPrice] = useState(4500000);
-  const [minDealScore, setMinDealScore] = useState(50);
+  const [maxPrice, setMaxPrice] = useState(10000000);
+  const [minDealScore, setMinDealScore] = useState(0);
 
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((v) => {
@@ -47,8 +47,8 @@ export default function MarketplacePage() {
     setSelectedBadge("all");
     setSelectedBody("all");
     setSelectedLocation("all");
-    setMaxPrice(4500000);
-    setMinDealScore(50);
+    setMaxPrice(10000000);
+    setMinDealScore(0);
   };
 
   return (
@@ -174,8 +174,8 @@ export default function MarketplacePage() {
             <input
               type="range"
               min="500000"
-              max="4500000"
-              step="100000"
+              max="10000000"
+              step="250000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full h-2 bg-zinc-900 rounded-lg appearance-none cursor-pointer accent-orange-500"
@@ -186,13 +186,13 @@ export default function MarketplacePage() {
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-zinc-300">Min Deal Score</span>
-              <span className="text-emerald-400">{minDealScore}+ / 100</span>
+              <span className="text-emerald-400">{minDealScore}+ / 10</span>
             </div>
             <input
               type="range"
-              min="50"
-              max="95"
-              step="5"
+              min="0"
+              max="10"
+              step="0.5"
               value={minDealScore}
               onChange={(e) => setMinDealScore(Number(e.target.value))}
               className="w-full h-2 bg-zinc-900 rounded-lg appearance-none cursor-pointer accent-emerald-500"

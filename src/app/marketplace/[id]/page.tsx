@@ -43,23 +43,30 @@ export default function VehicleDetailPage() {
   useEffect(() => {
     if (id) {
       getVehicleById(id).then((data) => {
-        if (data) setVehicle(data as unknown as Vehicle);
+        if (data) {
+          setVehicle(data as unknown as Vehicle);
+        } else {
+          const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
+          setVehicle(found);
+        }
       }).catch(() => {
-        const found = MOCK_VEHICLES.find((v) => v.id === id);
-        if (found) setVehicle(found);
+        const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
+        setVehicle(found);
       });
     }
   }, [id]);
 
+  const currentVehicle = vehicle || MOCK_VEHICLES[0];
+
   const dealResult = calculateDealScore({
-    price: vehicle.price,
-    marketPrice: vehicle.marketPrice,
-    mileage: vehicle.mileage,
-    year: vehicle.year,
-    conditionClass: vehicle.conditionBadge,
-    serviceHistory: vehicle.serviceHistory,
-    owners: vehicle.owners,
-    inspectionScore: vehicle.inspectionScore,
+    price: currentVehicle?.price || 895000,
+    marketPrice: currentVehicle?.marketPrice || 940000,
+    mileage: currentVehicle?.mileage || 12500,
+    year: currentVehicle?.year || 2024,
+    conditionClass: currentVehicle?.conditionBadge || "Platinum",
+    serviceHistory: currentVehicle?.serviceHistory || "Full Dealership",
+    owners: currentVehicle?.owners || 1,
+    inspectionScore: currentVehicle?.inspectionScore || 95,
   });
 
   const handleTestDriveSubmit = async (e: React.FormEvent) => {
@@ -119,7 +126,14 @@ export default function VehicleDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left 2 Cols: 360 Photo Studio Gallery */}
         <div className="lg:col-span-2 space-y-6">
-          <PhotoGallery360 images={vehicle.images} title={vehicle.title} />
+          <PhotoGallery360
+            images={
+              currentVehicle.images && currentVehicle.images.length > 0
+                ? currentVehicle.images
+                : [currentVehicle.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"]
+            }
+            title={currentVehicle.title || "Vehicle"}
+          />
 
           {/* Details Tab Buttons */}
           <div className="flex border-b border-zinc-800 space-x-6 text-sm font-bold pt-4">
