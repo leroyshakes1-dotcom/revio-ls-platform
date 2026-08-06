@@ -106,13 +106,23 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
       {/* ── BODY ── */}
       <div className="p-4 space-y-3 flex-1">
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium mb-0.5">
-            <span>{vehicle.year}</span>
-            <span>·</span>
-            <span>{vehicle.make}</span>
-            <span>·</span>
-            <MapPin className="w-3 h-3" />
-            <span>{vehicle.location}</span>
+          <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium mb-0.5">
+            <div className="flex items-center gap-1.5 truncate">
+              <span>{vehicle.year}</span>
+              <span>·</span>
+              <span>{vehicle.make}</span>
+              <span>·</span>
+              <MapPin className="w-3 h-3 text-revio-orange" />
+              <span>{vehicle.location}</span>
+            </div>
+            {vehicle.dealership && (
+              <Link
+                href={`/dealers/${vehicle.dealership.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                className="text-[10px] text-revio-orange font-bold hover:underline truncate max-w-[120px]"
+              >
+                {vehicle.dealership}
+              </Link>
+            )}
           </div>
           <h3 className="text-sm font-bold text-white group-hover:text-revio-orange transition-colors line-clamp-1">
             {vehicle.title}
