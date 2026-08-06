@@ -22,7 +22,7 @@ export const MOCK_REVIEWS: LSReview[] = [
     subtitle: "Testing high-speed dune suspension telemetry and twin-turbo performance in Swakopmund.",
     summary: "We pushed both performance bakkies through extreme desert trails, dunes, and gravel roads. Watch full telemetry video analysis.",
     category: "Performance Bakkies",
-    coverImage: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    coverImage: "https://img.youtube.com/vi/tgbNymZ7vqY/maxresdefault.jpg",
     videoUrl: "https://www.youtube.com/embed/tgbNymZ7vqY",
     youtubeId: "tgbNymZ7vqY",
     rating: 9.6,

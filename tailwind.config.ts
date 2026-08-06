@@ -10,14 +10,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Surfaces — High Contrast Slate Grey System
+        // Surfaces — Rich Deep Charcoal Grey System
         surface: {
-          base:    "#0f172a",  // slate-900 page background
-          raised:  "#1e293b",  // slate-800 elevated panels
-          card:    "#1e293b",  // slate-800 card background
-          overlay: "#334155",  // slate-700 modals
-          border:  "#334155",  // slate-700 subtle borders
-          muted:   "#64748b",  // slate-500 muted text
+          base:    "#121722",  // rich dark charcoal slate background
+          raised:  "#182030",  // dark elevated card panels
+          card:    "#182030",  // dark card background
+          overlay: "#202B40",  // modals / drawers
+          border:  "#283650",  // crisp charcoal borders
+          muted:   "#64748b",  // muted text
         },
         // Brand — Revio
         revio: {

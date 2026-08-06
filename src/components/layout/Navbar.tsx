@@ -71,17 +71,17 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* ── LOGO ── */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-xl bg-revio-gradient flex items-center justify-center text-white shadow-glow-orange group-hover:scale-105 transition-transform">
+            <Link href="/" className="flex items-center gap-3.5 group flex-shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-revio-gradient flex items-center justify-center text-white shadow-glow-orange group-hover:scale-105 transition-transform border border-white/20">
                 <Car className="w-5 h-5" />
               </div>
               <div className="flex flex-col leading-tight">
-                <div className="flex items-center gap-1">
-                  <span className="font-display font-black text-white text-lg tracking-tight">Revio</span>
-                  <span className="text-zinc-600 mx-0.5">|</span>
-                  <span className="font-display font-black text-red-500 text-lg tracking-tight">L.S Performance</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display font-black text-white text-xl tracking-tight">Revio</span>
+                  <span className="text-zinc-600 font-light">|</span>
+                  <span className="font-display font-black text-red-500 text-xl tracking-tight">L.S Performance</span>
                 </div>
-                <span className="text-[9px] font-bold text-zinc-400 tracking-widest uppercase">
+                <span className="text-[9px] font-extrabold text-orange-400 tracking-widest uppercase">
                   Namibia Premier Auto Platform
                 </span>
               </div>
