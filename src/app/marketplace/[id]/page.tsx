@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { getVehicleById } from "@/lib/data";
+import { notifyStaff } from "@/lib/notifications";
 import { supabase } from "@/lib/supabase";
 import { calculateDealScore } from "@/lib/dealScore";
 import { formatCurrency, formatNumber } from "@/lib/utils";
@@ -63,14 +64,16 @@ export default function VehicleDetailPage() {
 
   const handleTestDriveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTestDriveBooked(true);
-    await supabase.from("leads").insert([{
-      name: tdName,
+    await notifyStaff({
+      type: "booking",
+      customerName: tdName,
       phone: tdPhone,
-      notes: `Test drive: ${vehicle.title} on ${tdDate}`,
-      source: "test_drive",
-      vehicle_id: vehicle.id,
-    }]);
+      vehicleTitle: vehicle.title,
+      preferredDate: tdDate,
+      location: vehicle.location,
+      notes: `VIP Test Drive Booking for ${vehicle.title} (${vehicle.id})`,
+    });
+    setTestDriveBooked(true);
     setTimeout(() => {
       setTestDriveBooked(false);
       setTestDriveModalOpen(false);
