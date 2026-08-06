@@ -1,5 +1,8 @@
 "use client";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 import React, { useState, useMemo, useEffect } from "react";
 import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
@@ -25,21 +28,32 @@ export default function MarketplacePage() {
   const [minDealScore, setMinDealScore] = useState(0);
 
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter((v) => {
+    return vehicles.filter((v: any) => {
+      const title = String(v.title || `${v.year || ""} ${v.make || ""} ${v.model || ""}`);
+      const make = String(v.make || "");
+      const model = String(v.model || "");
+      const price = Number(v.price ?? v.price_nad ?? 0);
+      const dealScore = Number(v.dealScore ?? v.deal_score ?? 9);
+      const conditionBadge = String(v.conditionBadge || v.condition_tier || "Platinum");
+      const bodyType = String(v.bodyType || v.body_type || "SUV");
+      const location = String(v.location || v.location_city || "Windhoek");
+
       const matchSearch =
-        v.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        v.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        v.model.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchMake = selectedMake === "all" || v.make === selectedMake;
-      const matchBadge = selectedBadge === "all" || v.conditionBadge === selectedBadge;
-      const matchBody = selectedBody === "all" || v.bodyType === selectedBody;
-      const matchLocation = selectedLocation === "all" || v.location === selectedLocation;
-      const matchPrice = v.price <= maxPrice;
-      const matchScore = v.dealScore >= minDealScore;
+        !searchTerm ||
+        title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        make.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        model.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchMake = selectedMake === "all" || make.toLowerCase() === selectedMake.toLowerCase();
+      const matchBadge = selectedBadge === "all" || conditionBadge.toLowerCase() === selectedBadge.toLowerCase();
+      const matchBody = selectedBody === "all" || bodyType.toLowerCase() === selectedBody.toLowerCase();
+      const matchLocation = selectedLocation === "all" || location.toLowerCase() === selectedLocation.toLowerCase();
+      const matchPrice = price === 0 || price <= maxPrice;
+      const matchScore = dealScore >= minDealScore;
 
       return matchSearch && matchMake && matchBadge && matchBody && matchLocation && matchPrice && matchScore;
     });
-  }, [searchTerm, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore]);
+  }, [vehicles, searchTerm, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore]);
 
   const resetFilters = () => {
     setSearchTerm("");
