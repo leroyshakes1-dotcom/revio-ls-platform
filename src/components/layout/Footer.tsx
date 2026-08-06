@@ -99,10 +99,9 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} Revio Automotive | L.S Performance — Namibia. All Rights Reserved.</p>
           <div className="flex gap-5">
             {[
-              ["/dashboard",  "Admin Portal"],
-              ["/dashboard",  "Dealer Portal"],
-              ["#",           "Privacy Policy"],
-              ["#",           "Terms of Service"],
+              ["/cms",      "Staff CMS Hub"],
+              ["/privacy",  "Privacy Policy"],
+              ["/terms",    "Terms of Service"],
             ].map(([href, label]) => (
               <Link key={label} href={href} className="hover:text-slate-400 transition-colors">{label}</Link>
             ))}
