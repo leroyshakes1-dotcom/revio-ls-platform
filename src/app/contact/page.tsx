@@ -6,6 +6,8 @@ import { MapPin, Phone, Mail, Clock, Send, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
+import { notifyOwner } from "@/lib/ownerNotifications";
+
 export default function ContactPage() {
     const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
     const [loading, setLoading] = useState(false);
@@ -15,18 +17,22 @@ export default function ContactPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true); setError(null);
-        const { error: dbError } = await supabase.from("leads").insert([{
-            name: form.name,
-            email: form.email,
-            phone: form.phone,
-            notes: `Subject: ${form.subject}\n\n${form.message}`,
-            lead_type: "contact",
-            source: "contact-page",
-            status: "new",
-        }]);
-        if (dbError) { setError("Something went wrong. Please try again."); }
-        else { setSuccess(true); setForm({ name: "", email: "", phone: "", subject: "", message: "" }); }
-        setLoading(false);
+        
+        try {
+            await notifyOwner({
+                name: form.name,
+                email: form.email,
+                phone: form.phone || "+264 81 684 3094",
+                type: "consultation",
+                notes: `Subject: ${form.subject}\n\n${form.message}`
+            });
+            setSuccess(true);
+            setForm({ name: "", email: "", phone: "", subject: "", message: "" });
+        } catch {
+            setError("Something went wrong. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -43,8 +49,8 @@ export default function ContactPage() {
                 <div className="space-y-4">
                     {[
                         { icon: <MapPin className="w-5 h-5" />, label: "Head Office", value: "Windhoek, Namibia" },
-                        { icon: <Phone className="w-5 h-5" />, label: "Phone", value: "+264 61 280 5500" },
-                        { icon: <Mail className="w-5 h-5" />, label: "Email", value: "info@revio.na" },
+                        { icon: <Phone className="w-5 h-5" />, label: "Phone", value: "+264 81 684 3094" },
+                        { icon: <Mail className="w-5 h-5" />, label: "Email", value: "revioautomotivecc@gmail.com" },
                         { icon: <Clock className="w-5 h-5" />, label: "Hours", value: "Mon–Fri 8am–6pm · Sat 9am–2pm" },
                     ].map((item) => (
                         <div key={item.label} className="p-5 bg-surface-card border border-surface-border rounded-2xl flex items-start gap-4">

@@ -77,25 +77,19 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Locations */}
+          {/* Locations & Official Contact */}
           <div className="space-y-3">
             <h4 className="text-white font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-slate-500" /> Our Hubs
+              <MapPin className="w-3.5 h-3.5 text-revio-orange" /> Contact & HQ
             </h4>
-            <div className="space-y-4 text-xs">
+            <div className="space-y-3 text-xs">
               <div>
-                <p className="font-semibold text-slate-300 mb-0.5">Windhoek HQ</p>
-                <p>Independence Avenue, CBD</p>
-                <p className="text-slate-600 flex items-center gap-1 mt-0.5">
-                  <Phone className="w-3 h-3" /> +264 61 280 5500
+                <p className="font-bold text-white mb-0.5">Windhoek HQ — Namibia</p>
+                <p className="text-slate-300">Independence Avenue, CBD</p>
+                <p className="text-white font-mono font-bold flex items-center gap-1 mt-1">
+                  <Phone className="w-3 h-3 text-revio-orange" /> +264 81 684 3094
                 </p>
-              </div>
-              <div>
-                <p className="font-semibold text-slate-300 mb-0.5">Swakopmund</p>
-                <p>Sam Nujoma Avenue</p>
-                <p className="text-slate-600 flex items-center gap-1 mt-0.5">
-                  <Phone className="w-3 h-3" /> +264 64 402 1100
-                </p>
+                <p className="text-slate-300 text-[11px] mt-0.5">revioautomotivecc@gmail.com</p>
               </div>
             </div>
           </div>

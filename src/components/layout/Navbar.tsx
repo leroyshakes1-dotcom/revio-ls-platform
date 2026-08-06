@@ -44,8 +44,11 @@ export default function Navbar() {
             <span>Revio Certified Automotive Platform — Buy & Sell Vehicles with 150-Point Verification in Namibia</span>
           </div>
           <div className="flex items-center gap-5 ml-auto text-xs">
-            <a href="tel:+264612805500" className="flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-mono">
-              <Phone className="w-3.5 h-3.5" /> +264 61 280 5500
+            <a href="tel:+264816843094" className="flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-mono font-bold">
+              <Phone className="w-3.5 h-3.5" /> +264 81 684 3094
+            </a>
+            <a href="mailto:revioautomotivecc@gmail.com" className="hidden md:flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-bold">
+              revioautomotivecc@gmail.com
             </a>
             <button
               onClick={() => setConsultationOpen(true)}
@@ -110,33 +113,45 @@ export default function Navbar() {
                   More Services <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {servicesOpen && (
-                  <div className="absolute left-0 top-full mt-1 w-60 bg-[#1A202C] border border-[#2D3748] rounded-2xl shadow-2xl p-2 z-50">
+                  <div className="absolute left-0 top-full mt-1 w-64 bg-[#1e293b] border border-[#334155] rounded-2xl shadow-2xl p-2 z-50">
                     <Link
-                      href="/sell"
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-zinc-200 hover:bg-revio-orange/15 hover:text-revio-orange font-bold transition-colors"
+                      href="/marketplace"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
                     >
-                      <DollarSign className="w-4 h-4 text-revio-orange" /> Instant Dealer Bidding
+                      <Car className="w-4 h-4 text-revio-orange" /> Vehicle Marketplace
                     </Link>
                     <Link
                       href="/inspection"
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-zinc-200 hover:bg-revio-orange/15 hover:text-revio-orange font-bold transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
                     >
-                      <ShieldCheck className="w-4 h-4 text-revio-orange" /> 150-Point Inspection
+                      <ShieldCheck className="w-4 h-4 text-revio-orange" /> Book 150-Point Inspection
                     </Link>
                     <button
                       onClick={() => {
                         setServicesOpen(false);
                         setConsultationOpen(true);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-zinc-200 hover:bg-revio-orange/15 hover:text-revio-orange font-bold transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors text-left"
                     >
-                      <UserCheck className="w-4 h-4 text-revio-orange" /> Book Advisory Call
+                      <UserCheck className="w-4 h-4 text-revio-orange" /> Book Free Advisory Call
                     </button>
                     <Link
-                      href="/compare"
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-zinc-200 hover:bg-revio-orange/15 hover:text-revio-orange font-bold transition-colors"
+                      href="/sell"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
                     >
-                      <GitCompare className="w-4 h-4 text-revio-orange" /> Vehicle Comparison
+                      <DollarSign className="w-4 h-4 text-revio-orange" /> Sell / Value Your Vehicle
+                    </Link>
+                    <Link
+                      href="/compare"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
+                    >
+                      <GitCompare className="w-4 h-4 text-revio-orange" /> Compare Vehicles
+                    </Link>
+                    <Link
+                      href="/manufacturers"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
+                    >
+                      <Car className="w-4 h-4 text-revio-orange" /> Manufacturer Intelligence
                     </Link>
                   </div>
                 )}
