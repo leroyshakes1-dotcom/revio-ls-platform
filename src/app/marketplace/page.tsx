@@ -1,8 +1,5 @@
 "use client";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
 import React, { useState, useMemo, useEffect } from "react";
 import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
