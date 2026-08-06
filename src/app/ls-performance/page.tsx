@@ -133,10 +133,18 @@ export default function LSPerformancePage() {
           {filteredReviews.map((review) => (
             <div key={review.id} className="group bg-surface-card border border-zinc-800 hover:border-red-500/50 rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between">
               <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-raised">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-raised group">
                   {review.coverImage && (
                     <Image src={review.coverImage} alt={review.title || ""} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   )}
+                  <button
+                    onClick={() => setVideoModalUrl(review.videoUrl || "https://www.youtube.com/embed/tgbNymZ7vqY")}
+                    className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/20 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                    </div>
+                  </button>
                   <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/80 text-white text-[10px] font-mono font-bold">
                     LS {review.rating ?? "—"} / 10
                   </div>

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Plus, Pencil, Trash2, Eye, X, CheckCircle2, Flame, Video, Image } from "lucide-react";
 
+import YouTubeAutoSync from "@/components/common/YouTubeAutoSync";
+
 const EMPTY_REVIEW = { title: "", subtitle: "", author: "Liam Steenkamp", category: "Performance Reviews", summary: "", video_url: "", cover_image: "", rating: 8.5, make: "", model: "", published: true, trending: false };
 
 export default function AdminLSPerformancePage() {
@@ -52,13 +54,16 @@ export default function AdminLSPerformancePage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-black text-white flex items-center gap-2"><Flame className="w-6 h-6 text-red-500" />L.S Performance</h1>
-                    <p className="text-zinc-400 text-sm">{reviews.length} reviews published</p>
+                    <h1 className="text-2xl font-black text-white flex items-center gap-2"><Flame className="w-6 h-6 text-red-500" />L.S Performance Studio</h1>
+                    <p className="text-zinc-400 text-sm">{reviews.length} reviews & video embeds active</p>
                 </div>
                 <button onClick={openNew} className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-all">
-                    <Plus className="w-4 h-4" /> Publish Review
+                    <Plus className="w-4 h-4" /> Publish Video Review
                 </button>
             </div>
+
+            {/* YouTube Auto-Sync Banner */}
+            <YouTubeAutoSync onSyncComplete={load} />
 
             <div className="grid grid-cols-1 gap-4">
                 {loading ? <div className="py-12 text-center text-zinc-500">Loading...</div> :
