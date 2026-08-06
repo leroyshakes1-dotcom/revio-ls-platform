@@ -53,24 +53,33 @@ export async function getVehicles() {
     const { data, error } = await supabase
       .from("vehicles")
       .select("*")
-      .eq("status", "published")
       .order("created_at", { ascending: false });
-    if (error || !data || data.length === 0) return MOCK_VEHICLES.map(normalizeVehicle);
+    if (error) {
+      console.warn("Supabase vehicles fetch note:", error.message);
+    }
+    if (!data || data.length === 0) {
+      return MOCK_VEHICLES.map(normalizeVehicle);
+    }
     return data.map(normalizeVehicle);
-  } catch {
+  } catch (err) {
+    console.warn("Supabase connection fallback to mock inventory:", err);
     return MOCK_VEHICLES.map(normalizeVehicle);
   }
 }
 
 export async function getVehicleById(id: string) {
   try {
-    const { data, error } = await supabase.from("vehicles").select("*").eq("id", id).single();
-    if (error || !data) {
+    const { data, error } = await supabase.from("vehicles").select("*").eq("id", id).maybeSingle();
+    if (error) {
+      console.warn(`Supabase getVehicleById(${id}) note:`, error.message);
+    }
+    if (!data) {
       const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
       return normalizeVehicle(found);
     }
     return normalizeVehicle(data);
-  } catch {
+  } catch (err) {
+    console.warn(`Supabase getVehicleById(${id}) error:`, err);
     const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
     return normalizeVehicle(found);
   }
