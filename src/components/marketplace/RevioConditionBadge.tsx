@@ -2,12 +2,14 @@ import React from "react";
 import { ShieldCheck, Award, Sparkles } from "lucide-react";
 
 interface RevioConditionBadgeProps {
-  condition: "Platinum" | "Gold" | "Silver";
+  condition: string;
   size?: "sm" | "md" | "lg";
   showTooltip?: boolean;
 }
 
 export default function RevioConditionBadge({ condition, size = "md", showTooltip = false }: RevioConditionBadgeProps) {
+  const activeCondition = (condition === "Platinum" || condition === "Gold" || condition === "Silver") ? condition : "Gold";
+
   const styles = {
     Platinum: {
       bg: "bg-cyan-950/60 border-badge-platinum/50 text-badge-platinum",
@@ -27,7 +29,7 @@ export default function RevioConditionBadge({ condition, size = "md", showToolti
       label: "Silver Quality",
       tip: "Roadworthy and mechanically sound. Average wear items documented.",
     },
-  }[condition];
+  }[activeCondition];
 
   const sizeClasses = {
     sm: "px-2 py-0.5 text-[10px] gap-1",

@@ -10,14 +10,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Surfaces — deep layered dark system
+        // Surfaces — Charcoal Grey System
         surface: {
-          base:    "#020817",  // page background
-          raised:  "#0D1425",  // slight elevation
-          card:    "#111827",  // card background
-          overlay: "#1A2236",  // modals, drawers
-          border:  "#1E2D45",  // borders
-          muted:   "#334155",  // muted borders
+          base:    "#12161F",  // page background - charcoal slate
+          raised:  "#1A202C",  // elevated cards / panels
+          card:    "#242C3D",  // card background
+          overlay: "#2D3748",  // modals / drawers
+          border:  "#2D3748",  // borders
+          muted:   "#4A5568",  // muted text/borders
         },
         // Brand — Revio
         revio: {

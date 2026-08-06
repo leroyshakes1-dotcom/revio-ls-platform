@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { notifyOwner } from "@/lib/ownerNotifications";
+import { CheckCircle2, ShieldCheck, Phone, User, Mail, MapPin, MessageSquare, X } from "lucide-react";
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -24,90 +25,182 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null); setSubmitted(true);
-    const { error: insertError } = await supabase.from("leads").insert([{
-      name, email, phone, location, notes,
-      source: "consultation", category,
-      lead_type: "consultation", status: "new",
-    }]);
-    if (insertError) {
-      setError("Failed to submit. Please try again.");
-      setSubmitted(false); return;
+    setError(null);
+    setSubmitted(true);
+
+    try {
+      // Dispatch personal owner notification
+      await notifyOwner({
+        name,
+        email,
+        phone,
+        location,
+        type: category === "diagnostic" ? "inspection" : "consultation",
+        notes: `[Category: ${category.toUpperCase()}] ${notes}`
+      });
+
+      setSuccess(true);
+      setTimeout(() => {
+        setSuccess(false);
+        setSubmitted(false);
+        onClose();
+        setName("");
+        setEmail("");
+        setPhone("");
+        setNotes("");
+      }, 2500);
+    } catch (err: any) {
+      setError("Unable to submit. Please check your phone number and try again.");
+      setSubmitted(false);
     }
-    setSuccess(true);
-    setTimeout(() => { setSuccess(false); setSubmitted(false); onClose(); setName(""); setEmail(""); setPhone(""); setNotes(""); }, 2500);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-[#0D1425] border border-[#1E2D45] rounded-2xl shadow-2xl p-6 relative space-y-5 text-left">
-        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-400 hover:text-white text-2xl leading-none font-bold">×</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in font-sans">
+      <div className="w-full max-w-lg bg-[#1A202C] border border-[#2D3748] rounded-3xl shadow-2xl p-6 sm:p-8 relative space-y-6 text-left">
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 text-zinc-400 hover:text-white p-1 rounded-xl transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
 
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400 font-bold text-lg">📋</div>
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-revio-orange/15 border border-revio-orange/30 flex items-center justify-center text-revio-orange shadow-glow-orange">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
           <div>
-            <h3 className="text-lg font-bold text-white">Book Professional Consultation</h3>
-            <p className="text-xs text-zinc-400">Our team will contact you within 24 hours.</p>
+            <h3 className="text-xl font-black text-white">Book Professional Consultation</h3>
+            <p className="text-xs text-zinc-400">Direct 1-on-1 assistance with Revio automotive specialists.</p>
           </div>
         </div>
 
         {success ? (
-          <div className="py-8 text-center">
-            <div className="text-4xl mb-3">✅</div>
-            <p className="text-emerald-400 font-bold text-lg">Consultation Booked!</p>
-            <p className="text-zinc-400 text-sm mt-1">We'll contact you shortly on {phone}.</p>
+          <div className="py-8 text-center space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <p className="text-emerald-400 font-extrabold text-lg">Consultation Request Dispatched!</p>
+            <p className="text-zinc-300 text-xs max-w-xs mx-auto">
+              Our team has been notified personally and will contact you directly on <strong className="text-white">{phone}</strong>.
+            </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <div className="p-3 bg-red-950/50 border border-red-700 rounded-xl text-red-400 text-sm">{error}</div>}
+            {error && (
+              <div className="p-3 bg-red-950/60 border border-red-500/40 rounded-xl text-red-300 text-xs">
+                {error}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
-              {[["diagnostic", "🛠️ Diagnostic"], ["buying", "🚙 Buying"], ["selling", "💼 Selling"], ["valuation", "📊 Valuation"]].map(([val, label]) => (
-                <button key={val} type="button" onClick={() => setCategory(val as any)}
-                  className={`p-2.5 rounded-xl border font-bold text-sm text-left transition-all ${category === val ? "border-revio-orange bg-orange-500/10 text-orange-400" : "border-zinc-700 text-zinc-400 hover:border-zinc-500"}`}>
+              {[
+                ["buying", "🚙 Vehicle Purchase"],
+                ["selling", "💼 Sell / Trade-In"],
+                ["diagnostic", "🛠️ 150-Pt Inspection"],
+                ["valuation", "📊 Market Valuation"]
+              ].map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setCategory(val as any)}
+                  className={`p-3 rounded-2xl border font-bold text-xs text-left transition-all ${
+                    category === val
+                      ? "border-revio-orange bg-revio-orange/15 text-revio-orange shadow-glow-orange"
+                      : "border-[#2D3748] bg-[#12161F] text-zinc-400 hover:border-zinc-500 hover:text-white"
+                  }`}
+                >
                   {label}
                 </button>
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-zinc-400 block mb-1">Full Name *</label>
-                <input required value={name} onChange={e => setName(e.target.value)} placeholder="Johan Steenkamp"
-                  className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl p-2.5 text-white text-sm" />
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Full Name *</label>
+                <div className="relative">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <input
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Liam Steenkamp"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="text-xs font-bold text-zinc-400 block mb-1">Email Address</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"
-                  className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl p-2.5 text-white text-sm" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-zinc-300 block mb-1">Phone Number (WhatsApp) *</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                    <input
+                      required
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+264 81 123 4567"
+                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-zinc-300 block mb-1">Email Address</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                    />
+                  </div>
+                </div>
               </div>
+
               <div>
-                <label className="text-xs font-bold text-zinc-400 block mb-1">Phone Number *</label>
-                <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+264 81 ..."
-                  className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl p-2.5 text-white text-sm" />
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Town / Location</label>
+                <div className="relative">
+                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <select
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs focus:outline-none focus:border-revio-orange"
+                  >
+                    <option>Windhoek</option>
+                    <option>Swakopmund</option>
+                    <option>Walvis Bay</option>
+                    <option>Ondangwa</option>
+                    <option>Otjiwarongo</option>
+                    <option>Keetmanshoop</option>
+                  </select>
+                </div>
               </div>
+
               <div>
-                <label className="text-xs font-bold text-zinc-400 block mb-1">Location</label>
-                <select value={location} onChange={e => setLocation(e.target.value)}
-                  className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl p-2.5 text-white text-sm">
-                  <option>Windhoek</option>
-                  <option>Swakopmund</option>
-                  <option>Walvis Bay</option>
-                  <option>Ondangwa</option>
-                </select>
+                <label className="text-xs font-bold text-zinc-300 block mb-1">Specific Questions / Requirements</label>
+                <div className="relative">
+                  <MessageSquare className="absolute left-3.5 top-3 w-4 h-4 text-zinc-500" />
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Describe what vehicle model or service you are interested in..."
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange resize-none"
+                  />
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-zinc-400 block mb-1">Details / Questions</label>
-              <textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)}
-                placeholder="Tell us what you need help with..."
-                className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl p-2.5 text-white text-sm resize-none" />
-            </div>
-
-            <button type="submit" disabled={submitted}
-              className="w-full py-3 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all active:scale-95">
-              {submitted ? "Submitting..." : "Confirm Consultation"}
+            <button
+              type="submit"
+              disabled={submitted}
+              className="w-full py-3.5 px-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange transition-all active:scale-95 flex items-center justify-center gap-2"
+            >
+              {submitted ? "Dispatching Notification..." : "Submit Consultation Request"}
             </button>
           </form>
         )}

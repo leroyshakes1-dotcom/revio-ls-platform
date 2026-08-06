@@ -1,7 +1,7 @@
 export interface DealScoreResult {
   score: number; // 0 - 100
   ratingText: "Exceptional Deal" | "Great Price" | "Fair Market Value" | "Above Market";
-  badgeClass: "Platinum" | "Gold" | "Silver";
+  badgeClass: string;
   marketDeltaPercentage: number; // e.g. -8.5 means 8.5% below market value
   estimatedMarketPrice: number;
   pros: string[];
@@ -14,7 +14,7 @@ export function calculateDealScore(params: {
   marketPrice: number;
   mileage: number;
   year: number;
-  conditionClass: "Platinum" | "Gold" | "Silver";
+  conditionClass: string;
   serviceHistory: "Full Dealership" | "Partial" | "Private";
   owners: number;
   inspectionScore: number; // 0 - 100

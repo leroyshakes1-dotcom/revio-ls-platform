@@ -4,12 +4,14 @@ export interface LSReview {
   subtitle?: string;
   summary: string;
   category: string;
-  coverImage: string;
-  videoUrl: string;
-  rating: number;
-  readTime: string;
-  author: string;
+  coverImage?: string;
+  videoUrl?: string;
+  rating?: number;
+  readTime?: string;
+  author?: string;
   youtubeId?: string;
+  date?: string;
+  image?: string;
   [key: string]: any;
 }
 
