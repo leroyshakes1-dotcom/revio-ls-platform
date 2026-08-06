@@ -195,11 +195,11 @@ export const MOCK_VEHICLES: Vehicle[] = [
     horsepower: 188,
     color: "Valencia Orange",
     vin: "MP1TFR87JPT012984",
-    conditionBadge: "Gold",
+    conditionBadge: "Silver",
     sellerType: "Certified Dealer",
     listingCategory: "used",
     heroImage: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
+    featured: true,
     dealScore: 9.1
   },
   {
@@ -223,7 +223,7 @@ export const MOCK_VEHICLES: Vehicle[] = [
     sellerType: "Certified Dealer",
     listingCategory: "used",
     heroImage: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
+    featured: true,
     dealScore: 9.3
   }
 ];

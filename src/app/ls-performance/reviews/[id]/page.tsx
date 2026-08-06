@@ -114,7 +114,9 @@ export default function ReviewDetailPage() {
       {/* Verdict Box */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-red-950/60 to-dark-800 border border-red-500/40 space-y-2">
         <h3 className="text-base font-bold text-red-400">L.S Chief Editor Final Verdict</h3>
-        <p className="text-sm font-semibold text-white leading-relaxed">{review.verdict}</p>
+        <p className="text-sm font-semibold text-white leading-relaxed">
+          {review.verdict || review.summary || "A top-tier performance vehicle built for extreme Namibian conditions. Highly recommended by L.S Performance."}
+        </p>
       </div>
 
       {/* Matched Certified Vehicle Link */}

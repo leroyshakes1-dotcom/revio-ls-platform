@@ -45,7 +45,7 @@ export default function Footer() {
               {[
                 ["/marketplace",     "Vehicle Marketplace"],
                 ["/inspection",      "Book 150-Pt Inspection"],
-                ["/services#sell",   "Sell Your Vehicle"],
+                ["/sell",            "Sell Your Vehicle"],
                 ["/finance",         "Finance Calculator"],
                 ["/advice",          "Buying Advice"],
                 ["/manufacturers",   "Manufacturer Intel"],

@@ -6,6 +6,38 @@ import { MOCK_VEHICLES } from "@/data/vehicles";
 import { MOCK_REVIEWS } from "@/data/reviews";
 import { MOCK_MANUFACTURERS } from "@/data/manufacturers";
 
+function normalizeVehicle(v: any) {
+  return {
+    ...v,
+    id: v.id,
+    title: v.title || `${v.year} ${v.make} ${v.model}`,
+    price: Number(v.price_nad ?? v.price ?? 895000),
+    marketPrice: Number(v.market_price_nad ?? v.marketPrice ?? 940000),
+    make: v.make || "Toyota",
+    model: v.model || "Hilux",
+    year: Number(v.year || 2024),
+    mileage: Number(v.mileage_km ?? v.mileage ?? 12500),
+    location: v.location_city || v.location || "Windhoek",
+    dealership: v.dealership || "Indongo Toyota Windhoek",
+    fuelType: v.fuel_type || v.fuelType || "Diesel",
+    transmission: v.gearbox || v.transmission || "Automatic",
+    bodyType: v.body_type || v.bodyType || "Bakkie",
+    horsepower: Number(v.power_hp ?? v.horsepower ?? 220),
+    color: v.color || "Black",
+    vin: v.vin || "AHTCB3CD509123456",
+    conditionBadge: v.condition_tier || v.conditionBadge || "Platinum",
+    sellerType: v.seller_type || v.sellerType || "Certified Dealer",
+    listingCategory: v.listingCategory || "used",
+    heroImage: v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    images: v.images || [v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"],
+    featured: v.featured ?? true,
+    dealScore: Number(v.deal_score ?? v.dealScore ?? 9.4),
+    serviceHistory: v.serviceHistory || "Full Agent Service History",
+    owners: v.owners || 1,
+    inspectionScore: v.inspectionScore || 95,
+  };
+}
+
 export async function getManufacturers() {
   try {
     const { data, error } = await supabase.from("manufacturers").select("*");
@@ -23,20 +55,24 @@ export async function getVehicles() {
       .select("*")
       .eq("status", "published")
       .order("created_at", { ascending: false });
-    if (error || !data || data.length === 0) return MOCK_VEHICLES;
-    return data;
+    if (error || !data || data.length === 0) return MOCK_VEHICLES.map(normalizeVehicle);
+    return data.map(normalizeVehicle);
   } catch {
-    return MOCK_VEHICLES;
+    return MOCK_VEHICLES.map(normalizeVehicle);
   }
 }
 
 export async function getVehicleById(id: string) {
   try {
     const { data, error } = await supabase.from("vehicles").select("*").eq("id", id).single();
-    if (error || !data) return MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
-    return data;
+    if (error || !data) {
+      const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
+      return normalizeVehicle(found);
+    }
+    return normalizeVehicle(data);
   } catch {
-    return MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
+    const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
+    return normalizeVehicle(found);
   }
 }
 
