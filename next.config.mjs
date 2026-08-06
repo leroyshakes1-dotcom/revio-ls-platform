@@ -9,7 +9,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '<your-project-id>.supabase.co',
+        hostname: 'img.youtube.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.supabase.co',
       },
     ],
   },
