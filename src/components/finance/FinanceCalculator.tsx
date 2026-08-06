@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Calculator, DollarSign, Fuel, ShieldAlert, Wrench, ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { notifyStaff } from "@/lib/notifications";
 
 interface FinanceCalculatorProps {
   initialPrice?: number;
@@ -211,13 +212,31 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
             </div>
           </div>
 
-          <button
-            onClick={() => alert("Connecting to Revio Automotive Finance Advisors in Windhoek...")}
-            className="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-ambient-glow transition-all flex items-center justify-center gap-2"
-          >
-            Apply for Pre-Approved Namibian Finance
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="space-y-3">
+            <button
+              onClick={async () => {
+                const name = prompt("Enter your Full Name for Finance Pre-Approval:");
+                if (!name) return;
+                const phone = prompt("Enter your Namibian Phone Number (+264...):");
+                if (!phone) return;
+                await notifyStaff({
+                  type: "lead",
+                  customerName: name,
+                  phone,
+                  vehicleTitle: `Finance Pre-Approval for N$ ${vehiclePrice.toLocaleString()}`,
+                  notes: `Finance Pre-Approval Request: Monthly Installment N$ ${totalMonthlyPayment.toLocaleString()} / mo over ${loanTermMonths} months @ ${interestRate}% rate. Deposit: N$ ${deposit.toLocaleString()}`,
+                });
+                alert("Thank you! Your Finance Pre-Approval Application has been submitted to Revio Automotive Advisors.");
+              }}
+              className="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-ambient-glow transition-all flex items-center justify-center gap-2"
+            >
+              Apply for Pre-Approved Namibian Finance
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <p className="text-[10px] text-zinc-400 text-center leading-relaxed">
+              ⚠️ <strong>Legal Disclaimer:</strong> Figures are estimates for budgeting purposes only. Actual interest rates, credit approvals, and monthly installments are determined upon formal loan application with authorized Namibian financial institutions.
+            </p>
+          </div>
         </div>
       </div>
     </div>
