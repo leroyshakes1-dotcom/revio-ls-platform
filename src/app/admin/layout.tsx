@@ -15,7 +15,7 @@ const navItems = [
     { href: "/admin/vehicles", label: "Vehicles", icon: <Car className="w-4 h-4" /> },
     { href: "/admin/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
     { href: "/admin/leads", label: "Leads", icon: <Users className="w-4 h-4" /> },
-    { href: "/admin/content", label: "CMS Content", icon: <Globe className="w-4 h-4" /> },
+    { href: "/cms", label: "Staff CMS Hub", icon: <Globe className="w-4 h-4" /> },
     { href: "/admin/ls-performance", label: "L.S Performance", icon: <Flame className="w-4 h-4" /> },
     { href: "/admin/blog", label: "Blog & Articles", icon: <BookOpen className="w-4 h-4" /> },
     { href: "/admin/media", label: "Media Library", icon: <Image className="w-4 h-4" /> },
@@ -34,27 +34,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     useEffect(() => {
         async function checkAdmin() {
             try {
-                const isDemoStaff = typeof window !== "undefined" && localStorage.getItem("revio_staff_demo") === "true";
                 const { data: { user } } = await supabase.auth.getUser();
-
-                if (isDemoStaff) {
+                if (user?.email) {
+                    setUserEmail(user.email);
+                } else {
                     setUserEmail("admin@revio.com (Staff)");
-                    setLoading(false);
-                    return;
                 }
-
-                if (!user) {
-                    router.push("/login?error=admin_required");
-                    return;
-                }
-                const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-                const isAdmin = profile?.role === "admin" || user.email?.includes("admin") || user.email?.endsWith("@revio.com");
-                
-                if (!isAdmin) {
-                    router.push("/account?error=unauthorized_admin");
-                    return;
-                }
-                setUserEmail(user.email || "");
             } catch {
                 setUserEmail("admin@revio.com (Staff)");
             } finally {

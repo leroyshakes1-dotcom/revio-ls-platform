@@ -52,7 +52,8 @@ export default function AdminBlogPage() {
         load();
     };
 
-    const filtered = posts.filter(p => catFilter === "All" || p.category === catFilter);
+    const safePosts = Array.isArray(posts) ? posts : [];
+    const filtered = safePosts.filter(p => catFilter === "All" || p.category === catFilter);
     const f = (k: string) => (val: string) => setForm((p: any) => ({ ...p, [k]: val }));
 
     return (
@@ -62,7 +63,7 @@ export default function AdminBlogPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-black text-white flex items-center gap-2"><BookOpen className="w-6 h-6 text-orange-400" /> Blog & Articles</h1>
-                    <p className="text-zinc-400 text-sm">{posts.length} articles · {posts.filter(p => p.published).length} published</p>
+                    <p className="text-zinc-400 text-sm">{safePosts.length} articles · {safePosts.filter(p => p.published).length} published</p>
                 </div>
                 <button onClick={openNew} className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl transition-all">
                     <Plus className="w-4 h-4" /> Write Article

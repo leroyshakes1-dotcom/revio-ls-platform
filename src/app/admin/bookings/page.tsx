@@ -41,7 +41,9 @@ export default function AdminBookingsPage() {
         load();
     };
 
-    const filteredBookings = bookings.filter(b =>
+    const safeBookings = Array.isArray(bookings) ? bookings : [];
+    const safeLeads = Array.isArray(leads) ? leads : [];
+    const filteredBookings = safeBookings.filter(b =>
         (typeFilter === "All" || b.type === typeFilter) &&
         (statusFilter === "All" || b.status === statusFilter)
     );
@@ -56,7 +58,7 @@ export default function AdminBookingsPage() {
         <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-black text-white">Bookings & Leads</h1>
-                <p className="text-zinc-400 text-sm">{bookings.length} bookings · {leads.length} leads & enquiries</p>
+                <p className="text-zinc-400 text-sm">{safeBookings.length} bookings · {safeLeads.length} leads & enquiries</p>
             </div>
 
             {/* Tabs */}
@@ -64,7 +66,7 @@ export default function AdminBookingsPage() {
                 {["bookings", "leads"].map(t => (
                     <button key={t} onClick={() => setTab(t as any)}
                         className={`px-5 py-2.5 text-sm font-bold border-b-2 capitalize transition-all ${tab === t ? "border-orange-500 text-orange-400" : "border-transparent text-zinc-500 hover:text-zinc-300"}`}>
-                        {t} {t === "bookings" ? `(${bookings.length})` : `(${leads.length})`}
+                        {t} {t === "bookings" ? `(${safeBookings.length})` : `(${safeLeads.length})`}
                     </button>
                 ))}
             </div>
@@ -131,8 +133,8 @@ export default function AdminBookingsPage() {
             {tab === "leads" && (
                 <div className="space-y-3">
                     {loading ? <div className="py-12 text-center text-zinc-500">Loading...</div> :
-                        leads.length === 0 ? <div className="py-12 text-center text-zinc-500">No leads yet.</div> :
-                            leads.map((l) => (
+                        safeLeads.length === 0 ? <div className="py-12 text-center text-zinc-500">No leads yet.</div> :
+                            safeLeads.map((l) => (
                                 <div key={l.id} className="bg-[#0D1425] border border-[#1E2D45] rounded-2xl p-5 flex items-start justify-between gap-4">
                                     <div className="flex-1">
                                         <div className="flex items-center gap-2 mb-1">

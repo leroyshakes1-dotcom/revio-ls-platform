@@ -70,7 +70,7 @@ export default function AdminDashboard() {
                         { label: "Add Vehicle", href: "/admin/vehicles?action=new" },
                         { label: "View Bookings", href: "/admin/bookings" },
                         { label: "View Leads", href: "/admin/leads" },
-                        { label: "Manage Content", href: "/admin/content" },
+                        { label: "Staff CMS Hub", href: "/cms" },
                     ].map((a) => (
                         <Link key={a.label} href={a.href}
                             className="p-4 bg-[#0D1425] border border-[#1E2D45] hover:border-orange-500/40 rounded-2xl text-sm font-bold text-zinc-300 hover:text-orange-400 transition-all text-center">

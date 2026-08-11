@@ -19,7 +19,8 @@ export default function CMSLeadsPage() {
     load();
   }, []);
 
-  const filtered = leads.filter(
+  const safeLeads = Array.isArray(leads) ? leads : [];
+  const filtered = safeLeads.filter(
     (l) =>
       (l.customer_name || l.name || "").toLowerCase().includes(search.toLowerCase()) ||
       (l.phone || "").includes(search)
@@ -58,30 +59,36 @@ export default function CMSLeadsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#4C566A] text-zinc-200">
-              {filtered.map((l, idx) => (
-                <tr key={l.id || idx} className="hover:bg-[#434C5E]/50">
-                  <td className="p-4 font-bold text-white flex items-center gap-2">
-                    <Users className="w-4 h-4 text-emerald-400" />
-                    <span>{l.customer_name || l.name || "Customer Lead"}</span>
-                  </td>
-                  <td className="p-4 font-mono">
-                    <a href={`tel:${l.phone}`} className="text-revio-orange hover:underline">
-                      {l.phone}
-                    </a>
-                  </td>
-                  <td className="p-4 uppercase text-[10px] font-bold text-zinc-300">
-                    {l.lead_type || l.source || "sell_form"}
-                  </td>
-                  <td className="p-4 max-w-xs truncate text-zinc-400">
-                    {l.notes || l.vehicle_title || "General Enquiry"}
-                  </td>
-                  <td className="p-4">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
-                      {l.status || "new"}
-                    </span>
-                  </td>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-4 text-center text-zinc-400">No leads found.</td>
                 </tr>
-              ))}
+              ) : (
+                filtered.map((l, idx) => (
+                  <tr key={l.id || idx} className="hover:bg-[#434C5E]/50">
+                    <td className="p-4 font-bold text-white flex items-center gap-2">
+                      <Users className="w-4 h-4 text-emerald-400" />
+                      <span>{l.customer_name || l.name || "Customer Lead"}</span>
+                    </td>
+                    <td className="p-4 font-mono">
+                      <a href={`tel:${l.phone}`} className="text-revio-orange hover:underline">
+                        {l.phone}
+                      </a>
+                    </td>
+                    <td className="p-4 uppercase text-[10px] font-bold text-zinc-300">
+                      {l.lead_type || l.source || "sell_form"}
+                    </td>
+                    <td className="p-4 max-w-xs truncate text-zinc-400">
+                      {l.notes || l.vehicle_title || "General Enquiry"}
+                    </td>
+                    <td className="p-4">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                        {l.status || "new"}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

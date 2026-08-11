@@ -64,7 +64,8 @@ export default function CMSListingsPage() {
     }
   };
 
-  const filtered = vehicles.filter((v) =>
+  const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+  const filtered = safeVehicles.filter((v) =>
     (v.title || "").toLowerCase().includes(search.toLowerCase()) ||
     (v.make || "").toLowerCase().includes(search.toLowerCase())
   );
@@ -113,30 +114,36 @@ export default function CMSListingsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#4C566A] text-zinc-200">
-              {filtered.map((v) => (
-                <tr key={v.id} className="hover:bg-[#434C5E]/50">
-                  <td className="p-4 font-bold text-white flex items-center gap-3">
-                    <Car className="w-4 h-4 text-revio-orange flex-shrink-0" />
-                    <span>{v.title}</span>
-                  </td>
-                  <td className="p-4">{v.year} · {formatNumber(v.mileage_km || v.mileage || 0)} km</td>
-                  <td className="p-4 font-mono font-bold text-white">{formatCurrency(v.price_nad || v.price || 0)}</td>
-                  <td className="p-4 text-zinc-400">{v.dealership || "Certified Dealer"}</td>
-                  <td className="p-4">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
-                      {v.status || "published"}
-                    </span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <button
-                      onClick={() => handleDelete(v.id)}
-                      className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-4 text-center text-zinc-400">No vehicles found.</td>
                 </tr>
-              ))}
+              ) : (
+                filtered.map((v) => (
+                  <tr key={v.id} className="hover:bg-[#434C5E]/50">
+                    <td className="p-4 font-bold text-white flex items-center gap-3">
+                      <Car className="w-4 h-4 text-revio-orange flex-shrink-0" />
+                      <span>{v.title}</span>
+                    </td>
+                    <td className="p-4">{v.year} A {formatNumber(v.mileage_km || v.mileage || 0)} km</td>
+                    <td className="p-4 font-mono font-bold text-white">{formatCurrency(v.price_nad || v.price || 0)}</td>
+                    <td className="p-4 text-zinc-400">{v.dealership || "Certified Dealer"}</td>
+                    <td className="p-4">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                        {v.status || "published"}
+                      </span>
+                    </td>
+                    <td className="p-4 text-right">
+                      <button
+                        onClick={() => handleDelete(v.id)}
+                        className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -25,7 +25,8 @@ export default function AdminUsersPage() {
         setUsers(prev => prev.map(u => u.id === id ? { ...u, role } : u));
     };
 
-    const filtered = users.filter(u => !search ||
+    const safeUsers = Array.isArray(users) ? users : [];
+    const filtered = safeUsers.filter(u => !search ||
         u.email?.toLowerCase().includes(search.toLowerCase()) ||
         u.name?.toLowerCase().includes(search.toLowerCase())
     );
@@ -34,7 +35,7 @@ export default function AdminUsersPage() {
         <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-black text-white">User Management</h1>
-                <p className="text-zinc-400 text-sm">{users.length} registered users</p>
+                <p className="text-zinc-400 text-sm">{safeUsers.length} registered users</p>
             </div>
 
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or email..."

@@ -28,6 +28,14 @@ export default function SellCarSection() {
     setSubmitting(true);
 
     try {
+      const { supabase } = await import("@/lib/supabase");
+      await supabase.from('leads').insert([{
+        name,
+        phone,
+        type: "valuation",
+        notes: `[UNIFIED-SELL-REQUEST] Vehicle: ${year} ${make} ${model} (${mileage} km) | Location: ${town} | Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"}`
+      }]);
+
       await notifyStaff({
         type: "valuation",
         customerName: name,
@@ -40,6 +48,7 @@ export default function SellCarSection() {
       setSubmitted(true);
     } catch (err) {
       // Fallback
+      console.error(err);
     } finally {
       setSubmitting(false);
     }

@@ -31,8 +31,8 @@ export default function HomePage() {
     getReviews().then((d) => { if (d && d.length > 0) setReviews(d as unknown as LSReview[]); }).catch(() => { });
   }, []);
 
-  const featuredVehicles = vehicles.filter((v) => v.featured);
-  const featuredReview = reviews[0];
+  const featuredVehicles = Array.isArray(vehicles) ? vehicles.filter((v) => v.featured) : [];
+  const featuredReview = Array.isArray(reviews) ? reviews[0] : undefined;
 
   return (
     <div className="bg-surface-base min-h-screen">
@@ -400,7 +400,7 @@ export default function HomePage() {
                 <span className="text-slate-500 font-bold">/ 10</span>
                 <span className="text-xs text-slate-500">L.S Expert Rating</span>
               </div>
-              <Link href={`/ls-performance/reviews/${featuredReview?.id}`}
+              <Link href={featuredReview?.id ? `/ls-performance/reviews/${featuredReview.id}` : "/ls-performance"}
                 className="btn-ls inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-xs">
                 Read Full Review <ArrowRight className="w-4 h-4" />
               </Link>

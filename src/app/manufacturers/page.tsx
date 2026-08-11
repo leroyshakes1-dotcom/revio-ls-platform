@@ -53,7 +53,7 @@ export default function ManufacturersIndexPage() {
                 <AlertTriangle className="w-3.5 h-3.5" /> Common Mechanical Failure Points
               </span>
               <ul className="space-y-1 text-zinc-400 text-[11px]">
-                {brand.commonIssues.map((issue, idx) => (
+                {(brand.commonIssues || []).map((issue, idx) => (
                   <li key={idx}>• {issue}</li>
                 ))}
               </ul>

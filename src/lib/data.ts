@@ -29,7 +29,7 @@ function normalizeVehicle(v: any) {
     sellerType: v.seller_type || v.sellerType || "Certified Dealer",
     listingCategory: v.listingCategory || "used",
     heroImage: v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
-    images: v.images || [v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"],
+    images: Array.isArray(v.images) && v.images.length > 0 ? v.images : [v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"],
     featured: v.featured ?? true,
     dealScore: Number(v.deal_score ?? v.dealScore ?? 9.4),
     serviceHistory: v.serviceHistory || "Full Agent Service History",
@@ -41,7 +41,7 @@ function normalizeVehicle(v: any) {
 export async function getManufacturers() {
   try {
     const { data, error } = await supabase.from("manufacturers").select("*");
-    if (error || !data || data.length === 0) return MOCK_MANUFACTURERS;
+    if (error || !data || !Array.isArray(data) || data.length === 0) return MOCK_MANUFACTURERS;
     return data;
   } catch {
     return MOCK_MANUFACTURERS;
@@ -57,13 +57,13 @@ export async function getVehicles() {
     if (error) {
       console.warn("Supabase vehicles fetch note:", error.message);
     }
-    if (!data || data.length === 0) {
-      return MOCK_VEHICLES.map(normalizeVehicle);
+    if (!data || !Array.isArray(data) || data.length === 0) {
+      return (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).map(normalizeVehicle);
     }
     return data.map(normalizeVehicle);
   } catch (err) {
     console.warn("Supabase connection fallback to mock inventory:", err);
-    return MOCK_VEHICLES.map(normalizeVehicle);
+    return (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).map(normalizeVehicle);
   }
 }
 
@@ -74,21 +74,21 @@ export async function getVehicleById(id: string) {
       console.warn(`Supabase getVehicleById(${id}) note:`, error.message);
     }
     if (!data) {
-      const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
-      return normalizeVehicle(found);
+      const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || (MOCK_VEHICLES && MOCK_VEHICLES[0]);
+      return found ? normalizeVehicle(found) : null;
     }
     return normalizeVehicle(data);
   } catch (err) {
     console.warn(`Supabase getVehicleById(${id}) error:`, err);
-    const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
-    return normalizeVehicle(found);
+    const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || (MOCK_VEHICLES && MOCK_VEHICLES[0]);
+    return found ? normalizeVehicle(found) : null;
   }
 }
 
 export async function getDealers() {
   try {
     const { data, error } = await supabase.from("dealers").select("*").order("company_name");
-    if (error || !data) return [];
+    if (error || !data || !Array.isArray(data)) return [];
     return data;
   } catch {
     return [];
@@ -108,7 +108,7 @@ export async function getDealerBySlug(slug: string) {
 export async function getReviews() {
   try {
     const { data, error } = await supabase.from("reviews").select("*").order("created_at", { ascending: false });
-    if (error || !data || data.length === 0) return MOCK_REVIEWS;
+    if (error || !data || !Array.isArray(data) || data.length === 0) return MOCK_REVIEWS;
     return data;
   } catch {
     return MOCK_REVIEWS;
@@ -118,17 +118,17 @@ export async function getReviews() {
 export async function getReviewById(id: string) {
   try {
     const { data, error } = await supabase.from("reviews").select("*").eq("id", id).single();
-    if (error || !data) return MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0];
+    if (error || !data) return (Array.isArray(MOCK_REVIEWS) ? MOCK_REVIEWS : []).find((r) => r.id === id) || MOCK_REVIEWS[0];
     return data;
   } catch {
-    return MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0];
+    return (Array.isArray(MOCK_REVIEWS) ? MOCK_REVIEWS : []).find((r) => r.id === id) || MOCK_REVIEWS[0];
   }
 }
 
 export async function getInspections() {
   try {
     const { data, error } = await supabase.from("inspections").select("*");
-    if (error || !data) return [];
+    if (error || !data || !Array.isArray(data)) return [];
     return data;
   } catch {
     return [];
@@ -138,7 +138,7 @@ export async function getInspections() {
 export async function getLeads() {
   try {
     const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
-    if (error || !data) return [];
+    if (error || !data || !Array.isArray(data)) return [];
     return data;
   } catch {
     return [];

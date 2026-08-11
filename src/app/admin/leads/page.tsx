@@ -31,7 +31,8 @@ export default function AdminLeadsPage() {
         setTimeout(() => setSuccess(null), 3000);
     };
 
-    const filtered = leads.filter(l =>
+    const safeLeads = Array.isArray(leads) ? leads : [];
+    const filtered = safeLeads.filter(l =>
         (statusFilter === "All" || l.status === statusFilter) &&
         (!search || l.name?.toLowerCase().includes(search.toLowerCase()) || l.email?.toLowerCase().includes(search.toLowerCase()) || l.phone?.includes(search))
     );
@@ -45,7 +46,7 @@ export default function AdminLeadsPage() {
 
     const exportCSV = () => {
         const header = "Name,Email,Phone,Type,Source,Status,Location,Notes,Created\n";
-        const rows = leads.map(l => `"${l.name}","${l.email || ""}","${l.phone || ""}","${l.lead_type || ""}","${l.source || ""}","${l.status}","${l.location || ""}","${(l.notes || "").replace(/"/g, '""')}","${l.created_at}"`).join("\n");
+        const rows = safeLeads.map(l => `"${l.name}","${l.email || ""}","${l.phone || ""}","${l.lead_type || ""}","${l.source || ""}","${l.status}","${l.location || ""}","${(l.notes || "").replace(/"/g, '""')}","${l.created_at}"`).join("\n");
         const blob = new Blob([header + rows], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a"); a.href = url; a.download = `revio-leads-${new Date().toISOString().split("T")[0]}.csv`; a.click();
@@ -58,7 +59,7 @@ export default function AdminLeadsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-black text-white flex items-center gap-2"><Users className="w-6 h-6 text-cyan-400" /> Lead Manager</h1>
-                    <p className="text-zinc-400 text-sm">{leads.length} total leads · {leads.filter(l => l.status === "new").length} new</p>
+                    <p className="text-zinc-400 text-sm">{safeLeads.length} total leads · {safeLeads.filter(l => l.status === "new").length} new</p>
                 </div>
                 <button onClick={exportCSV} className="flex items-center gap-2 px-4 py-2 bg-[#0D1425] border border-[#1E2D45] text-zinc-300 text-sm font-bold rounded-xl hover:border-orange-500/30 transition-all">
                     <Download className="w-4 h-4" /> Export CSV

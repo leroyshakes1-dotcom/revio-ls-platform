@@ -109,7 +109,7 @@ export default function Navbar() {
                 onMouseEnter={() => setServicesOpen(true)}
                 onMouseLeave={() => setServicesOpen(false)}
               >
-                <button className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white hover:bg-[#242C3D] transition-all">
+                <button onClick={() => setServicesOpen(!servicesOpen)} className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white hover:bg-[#242C3D] transition-all">
                   More Services <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {servicesOpen && (

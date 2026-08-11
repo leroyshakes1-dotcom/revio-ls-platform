@@ -134,7 +134,7 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
           {[
             { label: "Mileage", value: `${formatNumber(vehicle.mileage)} km` },
             { label: "Power",   value: `${vehicle.horsepower} HP` },
-            { label: "Gearbox", value: vehicle.transmission.split("-")[0] },
+            { label: "Gearbox", value: vehicle.transmission?.split("-")[0] || "N/A" },
           ].map(({ label, value }) => (
             <div key={label} className="bg-surface-overlay border border-surface-border p-1.5 rounded-lg text-center">
               <span className="text-slate-500 block text-[9px] uppercase font-bold">{label}</span>

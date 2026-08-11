@@ -63,6 +63,8 @@ export default function CMSDealersPage() {
 
       {loading ? (
         <p className="text-xs text-zinc-400 py-10 text-center">Loading dealer storefronts...</p>
+      ) : (!Array.isArray(dealers) || dealers.length === 0) ? (
+        <p className="text-xs text-zinc-400 py-10 text-center">No dealers found.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {dealers.map((d) => (
@@ -72,16 +74,16 @@ export default function CMSDealersPage() {
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-sm">{d.company_name}</h4>
+                  <h4 className="font-bold text-white text-sm">{d?.company_name || 'Unknown'}</h4>
                   <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" /> Revio Verified Partner
                   </span>
                 </div>
               </div>
               <div className="space-y-1 text-xs text-zinc-300 pt-2 border-t border-[#4C566A]">
-                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-revio-orange" /> {d.city}, Namibia</p>
-                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-revio-orange" /> {d.phone}</p>
-                <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-revio-orange" /> {d.email}</p>
+                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-revio-orange" /> {d?.city || 'N/A'}, Namibia</p>
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-revio-orange" /> {d?.phone || 'N/A'}</p>
+                <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-revio-orange" /> {d?.email || 'N/A'}</p>
               </div>
             </div>
           ))}

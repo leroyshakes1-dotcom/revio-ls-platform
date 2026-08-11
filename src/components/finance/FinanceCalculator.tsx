@@ -219,6 +219,19 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
                 if (!name) return;
                 const phone = prompt("Enter your Namibian Phone Number (+264...):");
                 if (!phone) return;
+
+                try {
+                  const { supabase } = await import("@/lib/supabase");
+                  await supabase.from('leads').insert([{
+                    name,
+                    phone,
+                    type: "finance_application",
+                    notes: `Finance Pre-Approval Request: Monthly Installment N$ ${totalMonthlyPayment.toLocaleString()} / mo over ${loanTermMonths} months @ ${interestRate}% rate. Deposit: N$ ${deposit.toLocaleString()}`
+                  }]);
+                } catch (e) {
+                  console.error(e);
+                }
+
                 await notifyStaff({
                   type: "lead",
                   customerName: name,

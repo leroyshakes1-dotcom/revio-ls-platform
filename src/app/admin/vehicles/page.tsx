@@ -129,7 +129,8 @@ export default function AdminVehiclesPage() {
     );
   };
 
-  const filtered = vehicles.filter(
+  const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+  const filtered = safeVehicles.filter(
     (v) =>
       !search ||
       v.title?.toLowerCase().includes(search.toLowerCase()) ||

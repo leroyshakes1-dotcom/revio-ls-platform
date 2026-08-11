@@ -48,6 +48,8 @@ export default function AdminLSPerformancePage() {
 
     const f = (k: string) => (val: string) => setForm((p: any) => ({ ...p, [k]: val }));
 
+    const safeReviews = Array.isArray(reviews) ? reviews : [];
+    
     return (
         <div className="space-y-6">
             {success && <div className="fixed top-6 right-6 z-50 px-5 py-3 bg-emerald-600 text-white rounded-xl font-bold shadow-xl flex items-center gap-2"><CheckCircle2 className="w-4 h-4" />{success}</div>}
@@ -55,7 +57,7 @@ export default function AdminLSPerformancePage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-black text-white flex items-center gap-2"><Flame className="w-6 h-6 text-red-500" />L.S Performance Studio</h1>
-                    <p className="text-zinc-400 text-sm">{reviews.length} reviews & video embeds active</p>
+                    <p className="text-zinc-400 text-sm">{safeReviews.length} reviews & video embeds active</p>
                 </div>
                 <button onClick={openNew} className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-all">
                     <Plus className="w-4 h-4" /> Publish Video Review
@@ -67,8 +69,8 @@ export default function AdminLSPerformancePage() {
 
             <div className="grid grid-cols-1 gap-4">
                 {loading ? <div className="py-12 text-center text-zinc-500">Loading...</div> :
-                    reviews.length === 0 ? <div className="py-12 text-center text-zinc-500">No reviews yet. Publish your first review above.</div> :
-                        reviews.map((r) => (
+                    safeReviews.length === 0 ? <div className="py-12 text-center text-zinc-500">No reviews yet. Publish your first review above.</div> :
+                        safeReviews.map((r) => (
                             <div key={r.id} className="bg-[#0D1425] border border-[#1E2D45] rounded-2xl p-5 flex items-start gap-4">
                                 {r.cover_image && <img src={r.cover_image} alt={r.title} className="w-24 h-16 object-cover rounded-xl flex-shrink-0" />}
                                 <div className="flex-1">

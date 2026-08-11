@@ -37,7 +37,8 @@ export default function AdminMediaPage() {
         load();
     };
 
-    const filtered = items.filter(i => typeFilter === "All" || i.type === typeFilter);
+    const safeItems = Array.isArray(items) ? items : [];
+    const filtered = safeItems.filter(i => typeFilter === "All" || i.type === typeFilter);
     const f = (k: string) => (val: string) => setForm((p: any) => ({ ...p, [k]: val }));
 
     const typeIcon = (type: string) => {
@@ -56,7 +57,7 @@ export default function AdminMediaPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-black text-white">Media Library</h1>
-                    <p className="text-zinc-400 text-sm">{items.length} media items</p>
+                    <p className="text-zinc-400 text-sm">{safeItems.length} media items</p>
                 </div>
                 <button onClick={() => setShowForm(true)} className="flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl transition-all">
                     <Plus className="w-4 h-4" /> Add Media

@@ -55,7 +55,7 @@ export default function ManufacturerDetailPage() {
             Known Namibian Failure Points & Maintenance
           </h3>
           <ul className="space-y-2.5 text-xs text-zinc-300">
-            {brand.commonIssues.map((issue, idx) => (
+            {(brand.commonIssues || []).map((issue, idx) => (
               <li key={idx} className="flex items-start gap-2 bg-dark-900 p-3 rounded-xl border border-zinc-800">
                 <span className="text-amber-400 font-bold">•</span>
                 <span>{issue}</span>

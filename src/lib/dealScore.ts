@@ -10,16 +10,25 @@ export interface DealScoreResult {
 }
 
 export function calculateDealScore(params: {
-  price: number;
-  marketPrice: number;
-  mileage: number;
-  year: number;
-  conditionClass: string;
-  serviceHistory: "Full Dealership" | "Partial" | "Private";
-  owners: number;
-  inspectionScore: number; // 0 - 100
-}): DealScoreResult {
-  const { price, marketPrice, mileage, year, conditionClass, serviceHistory, owners, inspectionScore } = params;
+  price?: number;
+  marketPrice?: number;
+  mileage?: number;
+  year?: number;
+  conditionClass?: string;
+  serviceHistory?: string;
+  owners?: number;
+  inspectionScore?: number; // 0 - 100
+} = {}): DealScoreResult {
+  const { 
+    price = 0, 
+    marketPrice = 1, 
+    mileage = 0, 
+    year = new Date().getFullYear(), 
+    conditionClass = "Silver", 
+    serviceHistory = "Partial", 
+    owners = 1, 
+    inspectionScore = 50 
+  } = params || {};
 
   // Price factor (40% weight)
   const priceDelta = ((marketPrice - price) / marketPrice) * 100;

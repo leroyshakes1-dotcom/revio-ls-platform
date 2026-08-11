@@ -23,9 +23,13 @@ export default function MarketplacePage() {
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [maxPrice, setMaxPrice] = useState(10000000);
   const [minDealScore, setMinDealScore] = useState(0);
+  const [selectedYear, setSelectedYear] = useState("all");
+  const [selectedFuel, setSelectedFuel] = useState("all");
+  const [selectedTransmission, setSelectedTransmission] = useState("all");
+  const [sortBy, setSortBy] = useState("deal_score_desc");
 
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter((v: any) => {
+    let result = vehicles.filter((v: any) => {
       const title = String(v.title || `${v.year || ""} ${v.make || ""} ${v.model || ""}`);
       const make = String(v.make || "");
       const model = String(v.model || "");
@@ -34,6 +38,9 @@ export default function MarketplacePage() {
       const conditionBadge = String(v.conditionBadge || v.condition_tier || "Platinum");
       const bodyType = String(v.bodyType || v.body_type || "SUV");
       const location = String(v.location || v.location_city || "Windhoek");
+      const year = String(v.year || "");
+      const fuelType = String(v.fuelType || v.fuel_type || "Diesel");
+      const transmission = String(v.transmission || v.gearbox || "Automatic");
 
       const matchSearch =
         !searchTerm ||
@@ -47,10 +54,37 @@ export default function MarketplacePage() {
       const matchLocation = selectedLocation === "all" || location.toLowerCase() === selectedLocation.toLowerCase();
       const matchPrice = price === 0 || price <= maxPrice;
       const matchScore = dealScore >= minDealScore;
+      const matchYear = selectedYear === "all" || year === selectedYear;
+      const matchFuel = selectedFuel === "all" || fuelType.toLowerCase() === selectedFuel.toLowerCase();
+      const matchTransmission = selectedTransmission === "all" || transmission.toLowerCase().includes(selectedTransmission.toLowerCase());
 
-      return matchSearch && matchMake && matchBadge && matchBody && matchLocation && matchPrice && matchScore;
+      return matchSearch && matchMake && matchBadge && matchBody && matchLocation && matchPrice && matchScore && matchYear && matchFuel && matchTransmission;
     });
-  }, [vehicles, searchTerm, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore]);
+
+    // Sorting
+    result.sort((a: any, b: any) => {
+      const priceA = Number(a.price ?? a.price_nad ?? 0);
+      const priceB = Number(b.price ?? b.price_nad ?? 0);
+      const yearA = Number(a.year ?? 0);
+      const yearB = Number(b.year ?? 0);
+      const scoreA = Number(a.dealScore ?? a.deal_score ?? 0);
+      const scoreB = Number(b.dealScore ?? b.deal_score ?? 0);
+
+      switch (sortBy) {
+        case "price_asc":
+          return priceA - priceB;
+        case "price_desc":
+          return priceB - priceA;
+        case "year_desc":
+          return yearB - yearA;
+        case "deal_score_desc":
+        default:
+          return scoreB - scoreA;
+      }
+    });
+
+    return result;
+  }, [vehicles, searchTerm, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore, selectedYear, selectedFuel, selectedTransmission, sortBy]);
 
   const resetFilters = () => {
     setSearchTerm("");
@@ -60,6 +94,10 @@ export default function MarketplacePage() {
     setSelectedLocation("all");
     setMaxPrice(10000000);
     setMinDealScore(0);
+    setSelectedYear("all");
+    setSelectedFuel("all");
+    setSelectedTransmission("all");
+    setSortBy("deal_score_desc");
   };
 
   return (
@@ -160,6 +198,52 @@ export default function MarketplacePage() {
             </select>
           </div>
 
+          {/* Year */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-zinc-300">Year</label>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="w-full bg-surface-card border border-surface-border text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-revio-orange"
+            >
+              <option value="all">All Years</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+            </select>
+          </div>
+
+          {/* Fuel Type */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-zinc-300">Fuel Type</label>
+            <select
+              value={selectedFuel}
+              onChange={(e) => setSelectedFuel(e.target.value)}
+              className="w-full bg-surface-card border border-surface-border text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-revio-orange"
+            >
+              <option value="all">All Fuel Types</option>
+              <option value="petrol">Petrol</option>
+              <option value="diesel">Diesel</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="electric">Electric</option>
+            </select>
+          </div>
+
+          {/* Transmission */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-zinc-300">Transmission</label>
+            <select
+              value={selectedTransmission}
+              onChange={(e) => setSelectedTransmission(e.target.value)}
+              className="w-full bg-surface-card border border-surface-border text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:ring-1 focus:ring-revio-orange"
+            >
+              <option value="all">All Transmissions</option>
+              <option value="automatic">Automatic</option>
+              <option value="manual">Manual</option>
+            </select>
+          </div>
+
           {/* Location */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-zinc-300">Namibian Location</label>
@@ -215,6 +299,19 @@ export default function MarketplacePage() {
         <div className="lg:col-span-3 space-y-4">
           <div className="flex items-center justify-between text-xs text-zinc-400 px-1">
             <span>Showing <strong className="text-white font-bold">{filteredVehicles.length}</strong> vehicles matching criteria</span>
+            <div className="flex items-center gap-2">
+              <span className="font-bold">Sort by:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-dark-900 border border-zinc-700 text-white font-semibold p-1.5 rounded-lg outline-none"
+              >
+                <option value="deal_score_desc">Highest Deal Score</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="year_desc">Year: Newest First</option>
+              </select>
+            </div>
           </div>
 
           {filteredVehicles.length === 0 ? (

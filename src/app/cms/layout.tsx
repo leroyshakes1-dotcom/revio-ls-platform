@@ -14,12 +14,11 @@ const cmsNavItems = [
   { href: "/cms", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
   { href: "/cms/listings", label: "Vehicle Listings", icon: <Car className="w-4 h-4" /> },
   { href: "/cms/leads", label: "Leads Inbox", icon: <Users className="w-4 h-4" /> },
-  { href: "/cms/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
+  { href: "/admin/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
   { href: "/cms/reviews", label: "L.S Reviews", icon: <Flame className="w-4 h-4" /> },
-  { href: "/cms/articles", label: "Articles & Advice", icon: <BookOpen className="w-4 h-4" /> },
+  { href: "/admin/blog", label: "Articles & Advice", icon: <BookOpen className="w-4 h-4" /> },
   { href: "/cms/dealers", label: "Dealers", icon: <ShieldCheck className="w-4 h-4" /> },
-  { href: "/cms/site-content", label: "Site Content", icon: <Layers className="w-4 h-4" /> },
-  { href: "/cms/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
+  { href: "/admin/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
 ];
 
 export default function CMSLayout({ children }: { children: React.ReactNode }) {

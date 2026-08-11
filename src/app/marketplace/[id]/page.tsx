@@ -82,6 +82,7 @@ export default function VehicleDetailPage() {
     });
     setTestDriveBooked(true);
     setTimeout(() => {
+      alert("Test Drive booked successfully! We will contact you shortly.");
       setTestDriveBooked(false);
       setTestDriveModalOpen(false);
     }, 1200);

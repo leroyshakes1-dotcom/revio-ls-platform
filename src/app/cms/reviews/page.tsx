@@ -90,9 +90,11 @@ export default function CMSReviewsPage() {
 
       {/* Existing Reviews Grid */}
       <div className="space-y-4">
-        <h3 className="text-sm font-black text-white">Published Video Reviews ({reviews.length})</h3>
+        <h3 className="text-sm font-black text-white">Published Video Reviews ({(Array.isArray(reviews) ? reviews : []).length})</h3>
         {loading ? (
           <p className="text-xs text-zinc-400 py-6">Loading reviews...</p>
+        ) : (!Array.isArray(reviews) || reviews.length === 0) ? (
+          <p className="text-xs text-zinc-400 py-6 text-center">No video reviews found.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {reviews.map((r) => (
@@ -100,7 +102,7 @@ export default function CMSReviewsPage() {
                 <div className="relative aspect-video rounded-xl overflow-hidden bg-black">
                   <img
                     src={r.thumbnail_url || r.coverImage || `https://img.youtube.com/vi/${r.youtube_video_id || "tgbNymZ7vqY"}/maxresdefault.jpg`}
-                    alt={r.title}
+                    alt={r.title || "Video thumbnail"}
                     className="object-cover w-full h-full"
                   />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -110,8 +112,8 @@ export default function CMSReviewsPage() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-[9px] font-extrabold text-red-400 uppercase tracking-wider">{r.category}</span>
-                  <h4 className="text-xs font-bold text-white line-clamp-1">{r.title}</h4>
+                  <span className="text-[9px] font-extrabold text-red-400 uppercase tracking-wider">{r.category || "Uncategorized"}</span>
+                  <h4 className="text-xs font-bold text-white line-clamp-1">{r.title || "Review Video"}</h4>
                 </div>
               </div>
             ))}

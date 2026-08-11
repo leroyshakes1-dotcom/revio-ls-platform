@@ -42,8 +42,13 @@ export default function CMSDashboardPage() {
     );
   }
 
-  const newLeads = leads.filter((l) => l.status === "new" || !l.status);
-  const pendingInspections = inspections.filter((i) => i.status === "pending" || !i.status);
+  const safeLeads = Array.isArray(leads) ? leads : [];
+  const safeInspections = Array.isArray(inspections) ? inspections : [];
+  const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+  const safeReviews = Array.isArray(reviews) ? reviews : [];
+
+  const newLeads = safeLeads.filter((l) => l.status === "new" || !l.status);
+  const pendingInspections = safeInspections.filter((i) => i.status === "pending" || !i.status);
 
   return (
     <div className="space-y-8 text-left font-sans">
@@ -72,7 +77,7 @@ export default function CMSDashboardPage() {
               <Car className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-3xl font-black text-white font-mono">{vehicles.length}</p>
+          <p className="text-3xl font-black text-white font-mono">{safeVehicles.length}</p>
           <p className="text-[11px] text-zinc-400">Published marketplace cars</p>
         </div>
 
@@ -105,7 +110,7 @@ export default function CMSDashboardPage() {
               <Flame className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-3xl font-black text-red-400 font-mono">{reviews.length}</p>
+          <p className="text-3xl font-black text-red-400 font-mono">{safeReviews.length}</p>
           <p className="text-[11px] text-zinc-400">Published YouTube reviews</p>
         </div>
       </div>
@@ -124,10 +129,10 @@ export default function CMSDashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {leads.length === 0 ? (
+            {safeLeads.length === 0 ? (
               <p className="text-xs text-zinc-400 py-6 text-center">No leads received yet.</p>
             ) : (
-              leads.slice(0, 4).map((l, idx) => (
+              safeLeads.slice(0, 4).map((l, idx) => (
                 <div key={idx} className="p-3.5 rounded-xl bg-[#2E3440] border border-[#4C566A] flex items-center justify-between gap-3 text-xs">
                   <div>
                     <p className="font-bold text-white">{l.customer_name || l.name || "Customer Lead"}</p>
