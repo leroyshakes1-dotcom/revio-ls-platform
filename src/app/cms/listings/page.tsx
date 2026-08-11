@@ -125,7 +125,7 @@ export default function CMSListingsPage() {
                       <Car className="w-4 h-4 text-revio-orange flex-shrink-0" />
                       <span>{v.title}</span>
                     </td>
-                    <td className="p-4">{v.year} A {formatNumber(v.mileage_km || v.mileage || 0)} km</td>
+                    <td className="p-4">{v.year} · {formatNumber(v.mileage_km || v.mileage || 0)} km</td>
                     <td className="p-4 font-mono font-bold text-white">{formatCurrency(v.price_nad || v.price || 0)}</td>
                     <td className="p-4 text-zinc-400">{v.dealership || "Certified Dealer"}</td>
                     <td className="p-4">
