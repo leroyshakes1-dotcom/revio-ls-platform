@@ -26,6 +26,7 @@ const EMPTY_VEHICLE = {
   listing_type: "used",
   featured: false,
   hero_image: "",
+  youtube_video_id: "",
 };
 
 export default function AdminVehiclesPage() {
@@ -368,6 +369,7 @@ export default function AdminVehiclesPage() {
                   ["vin", "VIN Code", "text", false],
                   ["dealership", "Dealership", "text", false],
                   ["location", "Location", "text", false],
+                  ["youtube_video_id", "YouTube Review Video ID", "text", false],
                 ].map(([key, label, type, required]) => (
                   <div key={key as string}>
                     <label className="text-xs font-bold text-zinc-400 block mb-1">

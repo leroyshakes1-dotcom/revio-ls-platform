@@ -7,6 +7,7 @@ import {
   Car, ShieldCheck, Phone, ChevronDown, Menu, X, DollarSign, GitCompare, UserCheck, Sparkles
 } from "lucide-react";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
+import CurrencySelector from "@/components/common/CurrencySelector";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -160,6 +161,7 @@ export default function Navbar() {
 
             {/* ── RIGHT ACTION BUTTONS ── */}
             <div className="hidden lg:flex items-center gap-3">
+              <CurrencySelector />
               <Link
                 href="/sell"
                 className="px-4 py-2 rounded-xl text-xs font-extrabold text-revio-orange bg-revio-orange/10 border border-revio-orange/30 hover:bg-revio-orange/20 transition-all"

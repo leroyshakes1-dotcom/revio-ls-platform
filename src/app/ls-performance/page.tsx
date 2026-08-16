@@ -13,9 +13,38 @@ export default function LSPerformancePage() {
   const [videoModalUrl, setVideoModalUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    getReviews().then((data) => {
-      if (data && data.length > 0) setReviews(data as unknown as LSReview[]);
-    }).catch(() => { });
+    // Fetch from YouTube API route
+    fetch('/api/youtube')
+      .then(r => r.json())
+      .then(data => {
+        if (data.videos && data.videos.length > 0) {
+          // Map YouTube videos to LSReview format
+          const ytReviews = data.videos.map((v: any) => ({
+            id: v.id,
+            title: v.title,
+            summary: v.description,
+            coverImage: v.thumbnail,
+            videoUrl: `https://www.youtube.com/embed/${v.id}`,
+            category: 'YouTube Review',
+            rating: null,
+            readTime: '5 min',
+            author: 'L.S Performance',
+            date: v.publishedAt
+          }));
+          setReviews(ytReviews);
+        } else {
+          // Keep MOCK_REVIEWS as fallback if no videos returned
+          getReviews().then((data) => {
+            if (data && data.length > 0) setReviews(data as unknown as LSReview[]);
+          }).catch(() => { });
+        }
+      })
+      .catch(() => {
+        // Fallback to getReviews and MOCK_REVIEWS on error
+        getReviews().then((data) => {
+          if (data && data.length > 0) setReviews(data as unknown as LSReview[]);
+        }).catch(() => { });
+      });
   }, []);
 
   const categories = ["All", "Supercars", "4x4 & Offroad", "Performance Bakkies"];

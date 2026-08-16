@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { DollarSign, ShieldCheck, CheckCircle2, ArrowRight, Zap, Award, UploadCloud, Camera } from "lucide-react";
-import { notifyStaff } from "@/lib/notifications";
 
 export default function SellCarSection() {
   const [make, setMake] = useState("Toyota");
@@ -28,22 +27,24 @@ export default function SellCarSection() {
     setSubmitting(true);
 
     try {
-      const { supabase } = await import("@/lib/supabase");
-      await supabase.from('leads').insert([{
-        name,
-        phone,
-        type: "valuation",
-        notes: `[UNIFIED-SELL-REQUEST] Vehicle: ${year} ${make} ${model} (${mileage} km) | Location: ${town} | Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"}`
-      }]);
-
-      await notifyStaff({
-        type: "valuation",
-        customerName: name,
-        phone,
-        vehicleTitle: `${year} ${make} ${model} (${mileage} km)`,
-        location: town,
-        notes: `[UNIFIED-SELL-REQUEST] Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"}`
+      const response = await fetch('/api/sell', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name,
+          phone: phone,
+          make: make,
+          model: model,
+          year: year,
+          mileage: mileage,
+          email: "",
+          notes: `[UNIFIED-SELL-REQUEST] Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"} | Location: ${town}`
+        })
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit valuation request');
+      }
 
       setSubmitted(true);
     } catch (err) {

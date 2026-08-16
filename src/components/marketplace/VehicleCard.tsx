@@ -10,6 +10,7 @@ import RevioConditionBadge from "./RevioConditionBadge";
 import DealScoreGauge from "./DealScoreGauge";
 import { calculateDealScore } from "@/lib/dealScore";
 import { supabase } from "@/lib/supabase";
+import { useCurrency } from "@/lib/currencyContext";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -18,6 +19,8 @@ interface VehicleCardProps {
 }
 
 export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: VehicleCardProps) {
+  const { selectedCurrency, formatConverted } = useCurrency();
+
   const dealResult = calculateDealScore({
     price: vehicle.price,
     marketPrice: vehicle.marketPrice,
@@ -98,6 +101,9 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
           <div>
             <p className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">{vehicle.listingCategory}</p>
             <p className="text-xl font-display font-bold text-white">{formatCurrency(vehicle.price)}</p>
+            {selectedCurrency !== 'NAD' && (
+              <p className="text-[10px] text-zinc-400">{formatConverted(vehicle.price)}</p>
+            )}
           </div>
           <DealScoreGauge dealScore={vehicle.dealScore} dealResult={dealResult} size="sm" />
         </div>

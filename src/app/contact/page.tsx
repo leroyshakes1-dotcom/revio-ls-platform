@@ -19,18 +19,22 @@ export default function ContactPage() {
         setLoading(true); setError(null);
         
         try {
-            // Write to Supabase leads table
-            const { error: dbError } = await supabase.from('leads').insert([{
-                name: form.name,
-                email: form.email,
-                phone: form.phone || "+264 81 684 3094",
-                type: "consultation",
-                notes: `Subject: ${form.subject}\n\n${form.message}`
-            }]);
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: form.name,
+                    email: form.email,
+                    phone: form.phone || "+264 81 684 3094",
+                    subject: form.subject,
+                    message: form.message
+                })
+            });
 
-            if (dbError) {
-                console.error("Supabase insert error:", dbError);
-                throw new Error("Failed to submit to database");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Failed to submit form");
             }
 
             await notifyOwner({

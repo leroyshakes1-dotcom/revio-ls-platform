@@ -28,12 +28,14 @@ import DealScoreGauge from "@/components/marketplace/DealScoreGauge";
 import PhotoGallery360 from "@/components/marketplace/PhotoGallery360";
 import InspectionReportTab from "@/components/marketplace/InspectionReportTab";
 import FinanceCalculator from "@/components/finance/FinanceCalculator";
+import { useCurrency } from "@/lib/currencyContext";
 
 export default function VehicleDetailPage() {
   const params = useParams();
   const id = params?.id as string;
   const [vehicle, setVehicle] = useState<Vehicle>(MOCK_VEHICLES[0]);
   const [activeTab, setActiveTab] = useState<"overview" | "inspection" | "finance">("overview");
+  const { selectedCurrency, formatConverted } = useCurrency();
   const [testDriveModalOpen, setTestDriveModalOpen] = useState(false);
   const [testDriveBooked, setTestDriveBooked] = useState(false);
   const [tdName, setTdName] = useState("");
@@ -118,6 +120,9 @@ export default function VehicleDetailPage() {
           <div>
             <span className="text-xs uppercase font-bold text-zinc-400 block">Revio Certified Price</span>
             <p className="text-3xl font-black text-white">{formatCurrency(vehicle.price)}</p>
+            {selectedCurrency !== 'NAD' && (
+              <p className="text-sm font-bold text-zinc-400 mt-1">{formatConverted(vehicle.price)}</p>
+            )}
           </div>
           <DealScoreGauge dealScore={vehicle.dealScore} dealResult={dealResult} size="lg" />
         </div>

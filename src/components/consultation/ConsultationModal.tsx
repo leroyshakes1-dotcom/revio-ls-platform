@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { notifyOwner } from "@/lib/ownerNotifications";
 import { CheckCircle2, ShieldCheck, Phone, User, Mail, MapPin, MessageSquare, X } from "lucide-react";
 
 interface ConsultationModalProps {
@@ -29,15 +28,23 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
     setSubmitted(true);
 
     try {
-      // Dispatch personal owner notification
-      await notifyOwner({
-        name,
-        email,
-        phone,
-        location,
-        type: category === "diagnostic" ? "inspection" : "consultation",
-        notes: `[Category: ${category.toUpperCase()}] ${notes}`
+      // Dispatch personal owner notification via server API
+      const response = await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: name,
+          email,
+          phone,
+          location,
+          type: category === "diagnostic" ? "inspection" : "consultation",
+          notes: `[Category: ${category.toUpperCase()}] ${notes}`
+        })
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit consultation request');
+      }
 
       setSuccess(true);
       setTimeout(() => {

@@ -23,15 +23,21 @@ export default function InspectionPage() {
     setError(null);
 
     try {
-      const { supabase } = await import("@/lib/supabase");
-      const { error: dbError } = await supabase.from('bookings').insert([{
-        user_id: null,
-        vehicle_id: formData.vehicle, // Using vehicle name as id for now
-        status: "pending",
-        date: formData.date
-        // We're omitting full schema matches for brevity, assume flexible schema or generic booking
-      }]);
-      if (dbError) console.error("Supabase error:", dbError);
+      const response = await fetch('/api/notify-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vehicle: formData.vehicle,
+          location: formData.location,
+          packageType: formData.package,
+          date: formData.date,
+          contactInfo: formData.contactInfo
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit booking');
+      }
     } catch (err) {
       console.error(err);
     }
