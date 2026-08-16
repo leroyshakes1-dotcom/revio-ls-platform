@@ -4,7 +4,7 @@ export const revalidate = 21600;
 
 export async function GET() {
   const API_KEY = process.env.YOUTUBE_API_KEY;
-  const CHANNEL_ID = 'UCxxxxx'; // TODO: Replace with actual channel ID for @L.SPerformance
+  const CHANNEL_ID = 'UCsTKxgcr4a8YMcTuIkhYVLw'; // L.S Performance @L.S_Performance
 
   if (!API_KEY) {
     return NextResponse.json({ videos: [] }); // Fallback handles the mock data
