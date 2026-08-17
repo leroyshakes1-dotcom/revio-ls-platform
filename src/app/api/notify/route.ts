@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { sendSMSNotification } from '@/lib/sms';
 
 const rateLimitMap = new Map<string, number>();
 
@@ -60,6 +61,10 @@ export async function POST(request: Request) {
          console.error('Resend error:', await emailRes.text());
       }
     }
+
+    // Send instant SMS alert to staff
+    const smsText = `REVIO ALERT: New ${type || 'Lead'} from ${customerName} (${phone}). Check CMS: https://revio-ls-platform.vercel.app/cms/leads`;
+    await sendSMSNotification(smsText);
 
     return NextResponse.json({ success: true, id: dbData?.id });
   } catch (err: any) {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { sendSMSNotification } from '@/lib/sms';
 
 export async function POST(request: Request) {
   try {
@@ -39,7 +40,11 @@ export async function POST(request: Request) {
       console.error('Supabase error:', error);
       return NextResponse.json({ error: 'Failed to submit form' }, { status: 500 });
     }
-    
+
+    // Send instant SMS alert to staff
+    const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} from ${name} (${phone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
+    await sendSMSNotification(smsText);
+
     return NextResponse.json({ success: true, id: data.id });
     
   } catch (err) {
