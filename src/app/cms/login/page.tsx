@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Lock, KeyRound, Mail, ShieldCheck, ArrowRight, Car, AlertCircle, CheckCircle2 } from "lucide-react";
 
-export default function CMSLoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams?.get("redirect") || "/cms";
@@ -223,5 +223,19 @@ export default function CMSLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CMSLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#2E3440] flex items-center justify-center p-4">
+          <div className="w-8 h-8 border-2 border-revio-orange border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
