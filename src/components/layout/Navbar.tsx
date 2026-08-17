@@ -51,6 +51,9 @@ export default function Navbar() {
             <a href="mailto:revioautomotivecc@gmail.com" className="hidden md:flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-bold">
               revioautomotivecc@gmail.com
             </a>
+            <Link href="/cms" className="opacity-40 hover:opacity-100 transition-opacity p-1 text-white/80" title="Staff Portal">
+              <ShieldCheck className="w-3.5 h-3.5" />
+            </Link>
             <button
               onClick={() => setConsultationOpen(true)}
               className="hidden sm:flex items-center gap-1 font-bold text-white hover:underline bg-white/10 px-2.5 py-0.5 rounded-full"
@@ -162,14 +165,6 @@ export default function Navbar() {
             {/* ── RIGHT ACTION BUTTONS ── */}
             <div className="hidden lg:flex items-center gap-3">
               <CurrencySelector />
-              <Link
-                href="/cms"
-                className="px-3.5 py-2 rounded-xl text-xs font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 hover:border-amber-400 transition-all flex items-center gap-1.5 shadow-md group"
-                title="Staff Control Hub (CMS)"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-400 group-hover:rotate-12 transition-transform" />
-                <span>Staff CMS</span>
-              </Link>
               <Link
                 href="/sell"
                 className="px-4 py-2 rounded-xl text-xs font-extrabold text-revio-orange bg-revio-orange/10 border border-revio-orange/30 hover:bg-revio-orange/20 transition-all"

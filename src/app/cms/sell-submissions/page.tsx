@@ -2,121 +2,106 @@
 
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { getVehicles } from "@/lib/data";
+import { Send, CheckCircle2, X, Phone, Mail, MapPin, DollarSign, Calendar, Sparkles, Plus, Image as ImageIcon, ArrowUpRight, Flame, Star, Gauge } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
-import { Car, Search, Filter, Phone, CheckCircle2, Clock, Sparkles, Send, ExternalLink, ArrowRight, ShieldCheck } from "lucide-react";
 
-const fmtDate = (d: string) => new Date(d).toLocaleString('en-NA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-export default function SellSubmissionsPage() {
-  const [leads, setLeads] = useState<any[]>([]);
+export default function CMSSellSubmissionsPage() {
+  const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
-
-  // Modal for 1-Click Promote to Marketplace
   const [promoteModalOpen, setPromoteModalOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [publishing, setPublishing] = useState(false);
-  const [promoteForm, setPromoteForm] = useState({
+
+  const [promoteForm, setPromoteForm] = useState<any>({
     title: "",
-    make: "Toyota",
-    model: "Hilux",
+    make: "",
+    model: "",
     year: 2024,
-    price_nad: 450000,
-    mileage_km: 25000,
-    condition_tier: "Gold",
+    price_nad: 0,
+    mileage_km: 0,
+    condition_tier: "Platinum",
     location_city: "Windhoek",
-    dealership: "Revio Private Seller Verified",
     seller_type: "Private Seller",
-    hero_image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    dealership: "Revio Private Verified",
+    hero_image: "",
+    images: [],
     fuel_type: "Diesel",
-    transmission: "Automatic",
+    transmission: "8-Speed Automatic",
+    drivetrain: "4x4 / AWD",
+    horsepower: 220,
+    torque_nm: 500,
+    deal_score: 9.4,
+    inspection_score: 95,
     youtube_video_id: "",
-    notes: "",
+    description: "",
   });
 
   useEffect(() => {
-    fetchLeads();
+    loadSubmissions();
   }, []);
 
-  async function fetchLeads() {
+  async function loadSubmissions() {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('leads')
-        .select('*')
-        .eq('type', 'valuation')
-        .order('created_at', { ascending: false });
+        .from("sell_submissions")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-      if (error) throw error;
-      setLeads(Array.isArray(data) ? data : []);
+      if (error) {
+        console.warn("Supabase fetch sell_submissions error:", error.message);
+      }
+      setSubmissions(data && Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error("Error fetching valuation leads:", err);
+      console.warn("Error fetching sell_submissions:", err);
     } finally {
       setLoading(false);
     }
   }
 
-  const handleUpdateStatus = async (id: string, status: string) => {
-    try {
-      const { error } = await supabase
-        .from('leads')
-        .update({ status })
-        .eq('id', id);
-
-      if (error) throw error;
-      setLeads(leads.map(l => l.id === id ? { ...l, status } : l));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const openPromoteModal = (lead: any) => {
-    // Parse notes to pre-fill make, model, year, asking price if possible
-    const notesText = lead.notes || "";
-    let extractedTitle = lead.vehicle_title || "";
-    let extractedMake = "Toyota";
-    let extractedModel = "Hilux";
-    let extractedYear = 2024;
-    let extractedPrice = 450000;
-
-    if (extractedTitle) {
-      const parts = extractedTitle.split(" ");
-      if (parts.length >= 3) {
-        const potentialYear = parseInt(parts[0]);
-        if (!isNaN(potentialYear) && potentialYear > 1990) {
-          extractedYear = potentialYear;
-          extractedMake = parts[1] || "Toyota";
-          extractedModel = parts.slice(2).join(" ") || "Model";
-        }
-      }
-    }
+  const openPromoteModal = (sub: any) => {
+    setSelectedLead(sub);
+    const photos = Array.isArray(sub.photo_urls) && sub.photo_urls.length > 0 ? sub.photo_urls : [];
+    const firstPhoto = photos[0] || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80";
 
     setPromoteForm({
-      title: extractedTitle || `${extractedYear} ${extractedMake} ${extractedModel}`,
-      make: extractedMake,
-      model: extractedModel,
-      year: extractedYear,
-      price_nad: extractedPrice,
-      mileage_km: 25000,
-      condition_tier: "Gold",
-      location_city: lead.location || "Windhoek",
-      dealership: "Revio Private Seller Verified",
+      title: `${sub.year || 2024} ${sub.make} ${sub.model}`,
+      make: sub.make || "Toyota",
+      model: sub.model || "Hilux",
+      year: sub.year || 2024,
+      price_nad: sub.asking_price || 450000,
+      mileage_km: sub.mileage || 15000,
+      condition_tier: "Platinum",
+      location_city: sub.town || "Windhoek",
       seller_type: "Private Seller",
-      hero_image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+      dealership: "Revio Private Verified",
+      hero_image: firstPhoto,
+      images: photos.length > 0 ? photos : [firstPhoto],
       fuel_type: "Diesel",
-      transmission: "Automatic",
+      transmission: "8-Speed Automatic",
+      drivetrain: "4x4 / AWD",
+      horsepower: 220,
+      torque_nm: 500,
+      deal_score: 9.4,
+      inspection_score: 95,
       youtube_video_id: "",
-      notes: notesText,
+      description: sub.notes || `Direct verified customer listing from ${sub.seller_name} in ${sub.town || "Windhoek"}.`,
     });
-
-    setSelectedLead(lead);
     setPromoteModalOpen(true);
   };
 
-  const handlePromoteToMarketplace = async (e: React.FormEvent) => {
+  const handleUpdateStatus = async (id: string, status: string) => {
+    try {
+      await supabase.from("sell_submissions").update({ status }).eq("id", id);
+      setSubmissions(submissions.map((s) => (s.id === id ? { ...s, status } : s)));
+    } catch (err: any) {
+      alert("Error updating status: " + err.message);
+    }
+  };
+
+  const handlePromoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedLead) return;
     setPublishing(true);
 
     const vehicleId = `veh-${Date.now()}`;
@@ -142,12 +127,18 @@ export default function SellSubmissionsPage() {
       seller_type: promoteForm.seller_type,
       dealership: promoteForm.dealership,
       hero_image: promoteForm.hero_image,
-      images: [promoteForm.hero_image],
+      images: Array.isArray(promoteForm.images) && promoteForm.images.length > 0 ? promoteForm.images : [promoteForm.hero_image],
       fuel_type: promoteForm.fuel_type,
       transmission: promoteForm.transmission,
       gearbox: promoteForm.transmission,
+      drivetrain: promoteForm.drivetrain,
+      horsepower: Number(promoteForm.horsepower) || 220,
+      power_hp: Number(promoteForm.horsepower) || 220,
+      torque_nm: Number(promoteForm.torque_nm) || 500,
       youtube_video_id: promoteForm.youtube_video_id,
-      deal_score: 9.2,
+      deal_score: Number(promoteForm.deal_score) || 9.4,
+      inspection_score: Number(promoteForm.inspection_score) || 95,
+      description: promoteForm.description,
       status: "published",
       featured: true,
     };
@@ -180,132 +171,82 @@ export default function SellSubmissionsPage() {
     }
   };
 
-  const filteredLeads = leads.filter(l => {
-    const matchesSearch = (l.name || '').toLowerCase().includes(search.toLowerCase()) || 
-                          (l.phone || '').includes(search) ||
-                          (l.notes || '').toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = filterStatus === "all" || l.status === filterStatus;
-    return matchesSearch && matchesStatus;
-  });
-
   return (
     <div className="space-y-6 text-left font-sans">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-5">
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <Car className="w-6 h-6 text-revio-orange" /> Sell Submissions & Valuations
+            <Send className="w-6 h-6 text-emerald-400" /> Customer Sell & Valuation Requests
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Review customer car submissions and promote verified vehicles directly to the marketplace.</p>
-        </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-          <input
-            type="text"
-            placeholder="Search by name, phone, or vehicle info..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange"
-          />
-        </div>
-        <div className="relative w-full sm:w-48">
-          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange appearance-none cursor-pointer"
-          >
-            <option value="all">All Statuses</option>
-            <option value="new">New</option>
-            <option value="contacted">Contacted</option>
-            <option value="listed">Listed (Live)</option>
-            <option value="declined">Declined</option>
-          </select>
+          <p className="text-xs text-zinc-400 mt-1">Review car valuation submissions and promote customer listings directly to the live marketplace.</p>
         </div>
       </div>
 
       {loading ? (
-        <div className="p-12 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-revio-orange border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-zinc-400 font-bold">Loading sell requests...</p>
-        </div>
-      ) : filteredLeads.length === 0 ? (
-        <div className="p-12 text-center text-zinc-400 bg-[#2E3440] rounded-2xl border border-[#4C566A]">
-          No sell submissions found matching your criteria.
+        <div className="p-12 text-center text-zinc-400 font-bold">Loading seller submissions...</div>
+      ) : submissions.length === 0 ? (
+        <div className="p-12 text-center text-zinc-400 bg-[#3B4252] rounded-2xl border border-[#4C566A]">
+          No seller submissions received yet. Customer submissions from `/sell` will appear here instantly!
         </div>
       ) : (
-        <div className="grid gap-4">
-          {filteredLeads.map((lead) => (
-            <div key={lead.id} className="bg-[#2E3440] border border-[#4C566A] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row gap-4 sm:items-start justify-between hover:border-revio-orange/40 transition-all">
-              <div className="space-y-3 flex-1">
-                <div className="flex items-center gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {submissions.map((sub) => (
+            <div key={sub.id} className="p-5 rounded-2xl bg-[#3B4252] border border-[#4C566A] space-y-4 flex flex-col justify-between hover:border-emerald-500/40 transition-all">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
                   <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                    lead.status === 'new' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' :
-                    lead.status === 'contacted' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' :
-                    lead.status === 'listed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                    'bg-red-500/10 text-red-400 border border-red-500/20'
+                    sub.status === "listed" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" :
+                    sub.status === "declined" ? "bg-red-500/10 text-red-400 border border-red-500/20" :
+                    "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                   }`}>
-                    {lead.status === 'listed' ? 'Live Marketplace Listing' : (lead.status || 'new')}
+                    {sub.status || "new"}
                   </span>
-                  <span className="text-[10px] text-zinc-500 font-medium">
-                    {lead.created_at ? fmtDate(lead.created_at) : ''}
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    {sub.created_at ? new Date(sub.created_at).toLocaleDateString() : "Recent"}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-white">{lead.name || 'Unknown Seller'}</h3>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                    {lead.phone && (
-                      <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
-                        <Phone className="w-3.5 h-3.5 text-revio-orange" /> {lead.phone}
-                      </a>
-                    )}
-                    {lead.email && (
-                      <span className="text-xs text-zinc-400">
-                        {lead.email}
-                      </span>
-                    )}
-                  </div>
+                  <h3 className="text-base font-bold text-white">
+                    {sub.year} {sub.make} {sub.model}
+                  </h3>
+                  <p className="text-xs text-emerald-400 font-mono font-bold mt-0.5">
+                    Asking Price: {formatCurrency(sub.asking_price || 0)}
+                  </p>
                 </div>
 
-                {lead.notes && (
-                  <div className="p-3 rounded-xl bg-[#3B4252] border border-[#4C566A] text-xs text-zinc-300">
-                    <span className="font-bold text-zinc-400 block mb-1">Vehicle & Valuation Details:</span>
-                    {lead.notes}
-                  </div>
-                )}
+                <div className="space-y-1 text-xs text-zinc-300 pt-2 border-t border-[#4C566A]">
+                  <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-revio-orange" /> {sub.town || "Windhoek"}</p>
+                  <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-revio-orange" /> {sub.whatsapp_number} (Seller: {sub.seller_name})</p>
+                  {sub.email && <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-revio-orange" /> {sub.email}</p>}
+                </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row md:flex-col gap-2 min-w-[170px]">
-                {/* 1-Click Promote Button */}
-                <button
-                  onClick={() => openPromoteModal(lead)}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-revio-orange hover:bg-orange-500 text-white rounded-xl text-xs font-extrabold shadow-glow-orange transition-all"
+              <div className="pt-3 border-t border-[#4C566A] flex items-center justify-between gap-2">
+                <select
+                  value={sub.status || "new"}
+                  onChange={(e) => handleUpdateStatus(sub.id, e.target.value)}
+                  className="bg-[#2E3440] border border-[#4C566A] text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none"
                 >
-                  <Sparkles className="w-4 h-4" /> Promote to Marketplace
-                </button>
+                  <option value="new">New Submission</option>
+                  <option value="contacted">Contacted Seller</option>
+                  <option value="listed">Listed on Marketplace</option>
+                  <option value="declined">Declined</option>
+                </select>
 
-                <div className="flex items-center gap-2">
-                  <select
-                    value={lead.status || 'new'}
-                    onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
-                    className="w-full px-3 py-2 bg-[#3B4252] border border-[#4C566A] rounded-xl text-xs font-bold text-white focus:outline-none focus:border-revio-orange cursor-pointer"
-                  >
-                    <option value="new">Status: New</option>
-                    <option value="contacted">Status: Contacted</option>
-                    <option value="listed">Status: Listed (Live)</option>
-                    <option value="declined">Status: Declined</option>
-                  </select>
-                </div>
+                <button
+                  onClick={() => openPromoteModal(sub)}
+                  className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center gap-1.5 transition-all"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Promote to Marketplace Card
+                </button>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* ── 1-CLICK PROMOTE TO MARKETPLACE MODAL ── */}
+      {/* ── 1-CLICK PROMOTION MODAL ── */}
       {promoteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div className="w-full max-w-2xl bg-[#3B4252] border border-[#4C566A] rounded-3xl p-6 sm:p-8 relative space-y-4 max-h-[90vh] overflow-y-auto">
@@ -317,16 +258,13 @@ export default function SellSubmissionsPage() {
             </button>
 
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-revio-orange text-xs font-extrabold uppercase">
-                <Sparkles className="w-4 h-4 animate-pulse" /> 1-Click Seller Promotion
+              <div className="flex items-center gap-2 text-emerald-400 text-xs font-extrabold uppercase">
+                <Sparkles className="w-4 h-4" /> 1-Click Seller Promotion Engine
               </div>
-              <h3 className="text-xl font-black text-white">Publish Vehicle to Live Marketplace</h3>
-              <p className="text-xs text-zinc-400">
-                Promoting seller submission for <strong className="text-white">{selectedLead?.name}</strong> ({selectedLead?.phone}).
-              </p>
+              <h3 className="text-xl font-black text-white">Publish Seller Submission to Marketplace</h3>
             </div>
 
-            <form onSubmit={handlePromoteToMarketplace} className="space-y-4 text-xs">
+            <form onSubmit={handlePromoteSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-zinc-300 font-bold block mb-1">Listing Title</label>
                 <input
@@ -334,7 +272,7 @@ export default function SellSubmissionsPage() {
                   required
                   value={promoteForm.title}
                   onChange={(e) => setPromoteForm({ ...promoteForm, title: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold text-sm"
                 />
               </div>
 
@@ -366,14 +304,14 @@ export default function SellSubmissionsPage() {
                     required
                     value={promoteForm.year}
                     onChange={(e) => setPromoteForm({ ...promoteForm, year: Number(e.target.value) })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Asking Retail Price (N$)</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Retail Price (N$)</label>
                   <input
                     type="number"
                     required
@@ -391,6 +329,56 @@ export default function SellSubmissionsPage() {
                     onChange={(e) => setPromoteForm({ ...promoteForm, mileage_km: Number(e.target.value) })}
                     className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
                   />
+                </div>
+              </div>
+
+              {/* Card Scores in Promotion Modal */}
+              <div className="p-3 rounded-2xl bg-[#2E3440] border border-emerald-500/30 space-y-2">
+                <h4 className="text-[11px] font-black text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5" /> Card Display Scores & Telemetry
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div>
+                    <label className="text-zinc-300 font-bold block mb-1">Deal Score</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      max={10}
+                      min={0}
+                      value={promoteForm.deal_score}
+                      onChange={(e) => setPromoteForm({ ...promoteForm, deal_score: Number(e.target.value) })}
+                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-emerald-400 font-mono font-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-zinc-300 font-bold block mb-1">150-Pt Score</label>
+                    <input
+                      type="number"
+                      max={100}
+                      min={0}
+                      value={promoteForm.inspection_score}
+                      onChange={(e) => setPromoteForm({ ...promoteForm, inspection_score: Number(e.target.value) })}
+                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-purple-400 font-mono font-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-zinc-300 font-bold block mb-1">Horsepower (hp)</label>
+                    <input
+                      type="number"
+                      value={promoteForm.horsepower}
+                      onChange={(e) => setPromoteForm({ ...promoteForm, horsepower: Number(e.target.value) })}
+                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-white font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-zinc-300 font-bold block mb-1">Gearbox</label>
+                    <input
+                      type="text"
+                      value={promoteForm.transmission}
+                      onChange={(e) => setPromoteForm({ ...promoteForm, transmission: e.target.value })}
+                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-white"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -461,6 +449,16 @@ export default function SellSubmissionsPage() {
                 />
               </div>
 
+              <div>
+                <label className="text-zinc-300 font-bold block mb-1">Vehicle Description</label>
+                <textarea
+                  rows={2}
+                  value={promoteForm.description}
+                  onChange={(e) => setPromoteForm({ ...promoteForm, description: e.target.value })}
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                />
+              </div>
+
               <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#4C566A]">
                 <button
                   type="button"
@@ -472,13 +470,9 @@ export default function SellSubmissionsPage() {
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="px-6 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold rounded-xl shadow-glow-orange flex items-center gap-2"
+                  className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl shadow-glow-orange flex items-center gap-2"
                 >
-                  {publishing ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>Publish Live to Marketplace <ArrowRight className="w-4 h-4" /></>
-                  )}
+                  {publishing ? "Publishing..." : "Publish Live to Marketplace"}
                 </button>
               </div>
             </form>
