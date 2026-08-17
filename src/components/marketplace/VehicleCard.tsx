@@ -38,7 +38,7 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
       {/* ── IMAGE ── */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-overlay">
         <Image
-          src={vehicle.heroImage}
+          src={vehicle.youtube_video_id ? `https://img.youtube.com/vi/${vehicle.youtube_video_id}/maxresdefault.jpg` : vehicle.heroImage}
           alt={vehicle.title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-700"
@@ -48,7 +48,14 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
 
         {/* Top badges */}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-          <RevioConditionBadge condition={vehicle.conditionBadge} size="sm" />
+          <div className="flex items-center gap-1">
+            <RevioConditionBadge condition={vehicle.conditionBadge} size="sm" />
+            {vehicle.youtube_video_id && (
+              <span className="px-2 py-0.5 rounded-full bg-red-600/90 text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-1 shadow-md">
+                <Flame className="w-3 h-3 fill-current" /> Video Review
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 backdrop-blur-sm ${
               vehicle.sellerType === "Certified Dealer"

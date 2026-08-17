@@ -469,12 +469,22 @@ export default function CMSListingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">L.S YouTube Video ID (optional)</label>
+                  <label className="text-zinc-300 font-bold block mb-1">L.S YouTube Link or Video ID (optional)</label>
                   <input
                     type="text"
-                    placeholder="e.g. HWoyFd2jaZw"
+                    placeholder="e.g. https://www.youtube.com/watch?v=HWoyFd2jaZw"
                     value={formData.youtube_video_id}
-                    onChange={(e) => setFormData({ ...formData, youtube_video_id: e.target.value })}
+                    onChange={(e) => {
+                      const input = e.target.value;
+                      const match = input.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+                      const videoId = match && match[2].length === 11 ? match[2] : input.trim();
+                      const ytThumb = videoId.length === 11 ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : "";
+                      setFormData({
+                        ...formData,
+                        youtube_video_id: videoId,
+                        hero_image: (!formData.hero_image || formData.hero_image.includes("unsplash")) && ytThumb ? ytThumb : formData.hero_image,
+                      });
+                    }}
                     className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
                   />
                 </div>

@@ -233,6 +233,28 @@ export default function VehicleDetailPage() {
                   ))}
                 </div>
               </div>
+              {/* L.S Performance Video Review Embed */}
+              {currentVehicle.youtube_video_id && (
+                <div className="p-6 bg-dark-800 border border-red-500/30 rounded-2xl space-y-4 shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-black text-white flex items-center gap-2">
+                      <Flame className="w-5 h-5 text-red-500" /> L.S Performance Video Analysis
+                    </h3>
+                    <span className="px-2.5 py-0.5 rounded-full bg-red-600/20 text-red-400 text-[10px] font-black uppercase tracking-wider">
+                      Official Review
+                    </span>
+                  </div>
+                  <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-zinc-700">
+                    <iframe
+                      src={`https://www.youtube.com/embed/${currentVehicle.youtube_video_id}?autoplay=0&rel=0`}
+                      title="L.S Performance Video Review"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
