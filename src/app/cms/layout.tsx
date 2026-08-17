@@ -13,6 +13,7 @@ import CommandPalette from "@/components/common/CommandPalette";
 const cmsNavItems = [
   { href: "/cms", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
   { href: "/cms/listings", label: "Vehicle Listings", icon: <Car className="w-4 h-4" /> },
+  { href: "/cms/inspections", label: "150-Pt Inspections", icon: <ShieldCheck className="w-4 h-4" /> },
   { href: "/cms/sell-submissions", label: "Sell Requests", icon: <Send className="w-4 h-4" /> },
   { href: "/cms/leads", label: "Leads Inbox", icon: <Users className="w-4 h-4" /> },
   { href: "/cms/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
