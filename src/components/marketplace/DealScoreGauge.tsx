@@ -18,10 +18,12 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
   const radius = size === "lg" ? 44 : size === "md" ? 28 : 18;
   const sw = size === "lg" ? 8 : size === "md" ? 5 : 3.5;
   const circ = 2 * Math.PI * radius;
-  const offset = circ - (dealScore / 100) * circ;
+  const normScore = dealScore <= 10 ? Math.round(dealScore * 10) : Math.round(dealScore);
+  const offset = circ - (normScore / 100) * circ;
 
-  const color = dealScore >= 90 ? "#22C55E" : dealScore >= 75 ? "#F59E0B" : "#EF4444";
-  const label = dealScore >= 90 ? "Exceptional" : dealScore >= 75 ? "Great Price" : "Fair Value";
+  const color = normScore >= 90 ? "#22C55E" : normScore >= 75 ? "#F59E0B" : "#3B82F6";
+  const label = normScore >= 90 ? "Exceptional" : normScore >= 75 ? "Great Price" : "Fair Value";
+  const displayScore = (normScore / 10).toFixed(1);
 
   return (
     <>
@@ -50,7 +52,7 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
               transformOrigin: `${radius + sw}px ${radius + sw}px`,
             }}
           >
-            {dealScore}
+            {displayScore}
           </text>
         </svg>
         <div className="flex flex-col text-left">

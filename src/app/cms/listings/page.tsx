@@ -41,6 +41,14 @@ export default function CMSListingsPage() {
     const newVehicle = {
       id: `veh-${Date.now()}`,
       ...formData,
+      price: formData.price_nad,
+      price_nad: formData.price_nad,
+      mileage: formData.mileage_km,
+      mileage_km: formData.mileage_km,
+      location: formData.location_city,
+      location_city: formData.location_city,
+      condition_badge: formData.condition_tier,
+      condition_tier: formData.condition_tier,
       status: "published",
       deal_score: 9.5,
     };

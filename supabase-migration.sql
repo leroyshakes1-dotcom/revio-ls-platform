@@ -30,40 +30,91 @@ create table if not exists public.profiles (
   created_at timestamptz default now()
 );
 
--- vehicles (add youtube_video_id)
+-- vehicles table
 create table if not exists public.vehicles (
   id text primary key,
   title text,
   make text,
   model text,
   year integer,
+  price numeric,
   price_nad numeric,
+  market_price numeric,
+  market_price_nad numeric,
+  mileage integer,
   mileage_km integer,
+  location text,
+  location_city text,
+  dealership text,
   fuel_type text,
   transmission text,
+  gearbox text,
+  body_type text,
+  horsepower integer,
+  power_hp integer,
+  torque_nm integer,
+  drivetrain text,
+  color text,
+  vin text,
+  condition_badge text,
   condition_tier text,
   seller_type text,
-  dealership text,
+  listing_type text,
   hero_image text,
   images jsonb,
   features jsonb,
   engine text,
-  power_hp integer,
-  torque_nm integer,
-  drivetrain text,
   fuel_consumption text,
-  deal_score integer,
+  deal_score numeric,
   status text default 'published',
   featured boolean default false,
   sold boolean default false,
-  youtube_video_id text, -- NEW: link to L.S Performance review video
+  youtube_video_id text,
+  description text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 
--- alter vehicles to add youtube_video_id if table already exists
-alter table if exists public.vehicles
-  add column if not exists youtube_video_id text;
+-- Ensure ALL columns exist even if public.vehicles pre-existed with missing columns
+alter table public.vehicles add column if not exists title text;
+alter table public.vehicles add column if not exists make text;
+alter table public.vehicles add column if not exists model text;
+alter table public.vehicles add column if not exists year integer;
+alter table public.vehicles add column if not exists price numeric;
+alter table public.vehicles add column if not exists price_nad numeric;
+alter table public.vehicles add column if not exists market_price numeric;
+alter table public.vehicles add column if not exists market_price_nad numeric;
+alter table public.vehicles add column if not exists mileage integer;
+alter table public.vehicles add column if not exists mileage_km integer;
+alter table public.vehicles add column if not exists location text;
+alter table public.vehicles add column if not exists location_city text;
+alter table public.vehicles add column if not exists dealership text;
+alter table public.vehicles add column if not exists fuel_type text;
+alter table public.vehicles add column if not exists transmission text;
+alter table public.vehicles add column if not exists gearbox text;
+alter table public.vehicles add column if not exists body_type text;
+alter table public.vehicles add column if not exists horsepower integer;
+alter table public.vehicles add column if not exists power_hp integer;
+alter table public.vehicles add column if not exists torque_nm integer;
+alter table public.vehicles add column if not exists drivetrain text;
+alter table public.vehicles add column if not exists color text;
+alter table public.vehicles add column if not exists vin text;
+alter table public.vehicles add column if not exists condition_badge text;
+alter table public.vehicles add column if not exists condition_tier text;
+alter table public.vehicles add column if not exists seller_type text;
+alter table public.vehicles add column if not exists listing_type text;
+alter table public.vehicles add column if not exists hero_image text;
+alter table public.vehicles add column if not exists images jsonb;
+alter table public.vehicles add column if not exists features jsonb;
+alter table public.vehicles add column if not exists engine text;
+alter table public.vehicles add column if not exists fuel_consumption text;
+alter table public.vehicles add column if not exists deal_score numeric;
+alter table public.vehicles add column if not exists status text default 'published';
+alter table public.vehicles add column if not exists featured boolean default false;
+alter table public.vehicles add column if not exists sold boolean default false;
+alter table public.vehicles add column if not exists youtube_video_id text;
+alter table public.vehicles add column if not exists description text;
+alter table public.vehicles add column if not exists updated_at timestamptz default now();
 
 -- leads
 create table if not exists public.leads (

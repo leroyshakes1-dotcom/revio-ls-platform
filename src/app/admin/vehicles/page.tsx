@@ -72,12 +72,27 @@ export default function AdminVehiclesPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    const numericPrice = Number(form.price) || 0;
+    const numericMarketPrice = Number(form.market_price) || numericPrice || 0;
+    const numericMileage = Number(form.mileage) || 0;
+    const numericHp = Number(form.horsepower) || 0;
+
     const payload = {
       ...form,
-      price: Number(form.price) || 0,
-      market_price: Number(form.market_price) || Number(form.price) || 0,
-      mileage: Number(form.mileage) || 0,
-      horsepower: Number(form.horsepower) || 0,
+      price: numericPrice,
+      price_nad: numericPrice,
+      market_price: numericMarketPrice,
+      market_price_nad: numericMarketPrice,
+      mileage: numericMileage,
+      mileage_km: numericMileage,
+      horsepower: numericHp,
+      power_hp: numericHp,
+      condition_badge: form.condition_badge || "Gold",
+      condition_tier: form.condition_badge || "Gold",
+      location: form.location || "Windhoek",
+      location_city: form.location || "Windhoek",
+      transmission: form.transmission || "Automatic",
+      gearbox: form.transmission || "Automatic",
     };
 
     const { error } = editId
