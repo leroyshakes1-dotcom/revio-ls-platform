@@ -365,9 +365,8 @@ export default function AdminVehiclesPage() {
             <form onSubmit={handleSave} className="space-y-4">
               {/* Drag and Drop Image Uploader */}
               <ImageUploader
-                value={form.hero_image || ""}
-                onChange={(url) => setForm((p: any) => ({ ...p, hero_image: url }))}
-                label="Vehicle Featured Photo"
+                images={form.hero_image ? [form.hero_image] : []}
+                onChange={(urls) => setForm((p: any) => ({ ...p, hero_image: urls[0] || "" }))}
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -5,6 +5,7 @@ import { getVehicles } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 import { Car, Plus, Trash2, Edit3, ShieldCheck, Check, Search, Star, Eye, X, CheckCircle2, Sparkles, Filter } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
+import ImageUploader from "@/components/common/ImageUploader";
 
 const EMPTY_FORM = {
   title: "",
@@ -432,6 +433,18 @@ export default function CMSListingsPage() {
                   />
                 </div>
               </div>
+
+              <ImageUploader
+                images={Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : formData.hero_image ? [formData.hero_image] : []}
+                onChange={(urls) => {
+                  const firstUrl = urls[0] || formData.hero_image;
+                  setFormData({
+                    ...formData,
+                    hero_image: firstUrl,
+                    images: urls,
+                  });
+                }}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>

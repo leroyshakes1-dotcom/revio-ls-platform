@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare, Heart } from "lucide-react";
 import { Vehicle } from "@/data/vehicles";
-import { formatCurrency, formatNumber } from "@/lib/utils";
+import { formatCurrency, formatNumber, calculateMonthlyInstalment } from "@/lib/utils";
 import RevioConditionBadge from "./RevioConditionBadge";
 import DealScoreGauge from "./DealScoreGauge";
 import { calculateDealScore } from "@/lib/dealScore";
@@ -101,6 +101,9 @@ export default function VehicleCard({ vehicle, onCompareAdd, isInCompare }: Vehi
           <div>
             <p className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">{vehicle.listingCategory}</p>
             <p className="text-xl font-display font-bold text-white">{formatCurrency(vehicle.price)}</p>
+            <p className="text-[10px] font-extrabold text-revio-orange font-mono tracking-tight">
+              {calculateMonthlyInstalment(vehicle.price)}
+            </p>
             {selectedCurrency !== 'NAD' && (
               <p className="text-[10px] text-zinc-400">{formatConverted(vehicle.price)}</p>
             )}

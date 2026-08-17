@@ -1,127 +1,135 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { Upload, X, Image as ImageIcon, Link as LinkIcon, Check } from "lucide-react";
+import React, { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { UploadCloud, X, Image as ImageIcon, CheckCircle2 } from "lucide-react";
 
 interface ImageUploaderProps {
-  value: string;
-  onChange: (url: string) => void;
-  label?: string;
+  images: string[];
+  onChange: (images: string[]) => void;
+  maxImages?: number;
 }
 
-export default function ImageUploader({ value, onChange, label = "Vehicle Photo / Image" }: ImageUploaderProps) {
-  const [mode, setMode] = useState<"file" | "url">("file");
-  const [dragging, setDragging] = useState(false);
-  const [preview, setPreview] = useState<string>(value || "");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+export default function ImageUploader({ images = [], onChange, maxImages = 10 }: ImageUploaderProps) {
+  const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
-  const handleFileChange = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image file (PNG, JPG, WEBP).");
-      return;
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+
+    const uploadedUrls: string[] = [...images];
+
+    for (let i = 0; i < files.length; i++) {
+      if (uploadedUrls.length >= maxImages) break;
+      const file = files[i];
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `listings/${fileName}`;
+
+      try {
+        // Try uploading to Supabase Storage bucket 'vehicle-photos'
+        const { data, error } = await supabase.storage
+          .from("vehicle-photos")
+          .upload(filePath, file);
+
+        if (!error && data) {
+          const { data: publicUrlData } = supabase.storage
+            .from("vehicle-photos")
+            .getPublicUrl(filePath);
+
+          if (publicUrlData?.publicUrl) {
+            uploadedUrls.push(publicUrlData.publicUrl);
+            continue;
+          }
+        }
+        // Fallback if storage bucket is not configured: generate Object URL / Data URL for seamless preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (e.target?.result) {
+            uploadedUrls.push(e.target.result as string);
+            onChange([...uploadedUrls]);
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        console.warn("Storage upload fallback to Data URL preview:", err);
+        const objectUrl = URL.createObjectURL(file);
+        uploadedUrls.push(objectUrl);
+      }
     }
-    // Convert to Base64 Data URL for instant client-side preview & inline storage
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      setPreview(result);
-      onChange(result);
-    };
-    reader.readAsDataURL(file);
+
+    onChange(uploadedUrls);
+    setUploading(false);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileChange(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleRemove = () => {
-    setPreview("");
-    onChange("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+  const removeImage = (index: number) => {
+    const updated = images.filter((_, i) => i !== index);
+    onChange(updated);
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3 font-sans text-left">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-zinc-300 flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-revio-orange" /> {label}
+        <label className="text-zinc-300 font-bold text-xs flex items-center gap-1.5">
+          <ImageIcon className="w-4 h-4 text-revio-orange" /> Vehicle Photos ({images.length}/{maxImages})
         </label>
-        <div className="flex items-center gap-1 bg-[#111827] p-0.5 rounded-lg border border-[#1E2D45]">
-          <button
-            type="button"
-            onClick={() => setMode("file")}
-            className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-              mode === "file" ? "bg-revio-orange text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            Upload File
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("url")}
-            className={`px-2 py-0.5 text-[10px] font-bold rounded ${
-              mode === "url" ? "bg-revio-orange text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            URL Link
-          </button>
-        </div>
+        <span className="text-[10px] text-zinc-400">Drag & drop or select files</span>
       </div>
 
-      {preview ? (
-        <div className="relative rounded-2xl overflow-hidden border border-[#1E2D45] group bg-black/40 aspect-video flex items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview} alt="Preview" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={handleRemove}
-              className="p-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-lg"
-            >
-              <X className="w-4 h-4" /> Remove Photo
-            </button>
-          </div>
-          <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold rounded-md flex items-center gap-1">
-            <Check className="w-3 h-3" /> Image Loaded
-          </span>
-        </div>
-      ) : mode === "file" ? (
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
-            dragging
-              ? "border-revio-orange bg-orange-500/10"
-              : "border-[#1E2D45] bg-[#111827] hover:border-zinc-500"
-          }`}
-        >
-          <input
-            type="file"
-            ref={fileInputRef}
-            accept="image/*"
-            onChange={(e) => e.target.files?.[0] && handleFileChange(e.target.files[0])}
-            className="hidden"
-          />
-          <Upload className="w-8 h-8 text-zinc-500 mx-auto mb-2 group-hover:text-revio-orange transition-colors" />
-          <p className="text-xs font-bold text-white mb-0.5">Drag & drop photo or click to browse</p>
-          <p className="text-[10px] text-zinc-500">Supports JPG, PNG, WEBP up to 10MB</p>
-        </div>
-      ) : (
-        <div className="relative">
-          <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-          <input
-            type="url"
-            value={value}
-            onChange={(e) => { setPreview(e.target.value); onChange(e.target.value); }}
-            placeholder="https://images.unsplash.com/photo-..."
-            className="w-full bg-[#111827] border border-[#1E2D45] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
-          />
+      {/* Drag & Drop Zone */}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragActive(false);
+          handleFiles(e.dataTransfer.files);
+        }}
+        className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all ${
+          dragActive
+            ? "border-revio-orange bg-revio-orange/10"
+            : "border-[#4C566A] hover:border-revio-orange/50 bg-[#2E3440]"
+        }`}
+      >
+        <input
+          type="file"
+          multiple
+          accept="image/*"
+          onChange={(e) => handleFiles(e.target.files)}
+          className="hidden"
+          id="photo-file-input"
+        />
+        <label htmlFor="photo-file-input" className="cursor-pointer block space-y-1.5">
+          <UploadCloud className={`w-7 h-7 mx-auto ${dragActive ? "text-revio-orange animate-bounce" : "text-zinc-400"}`} />
+          <p className="text-xs font-bold text-white">
+            {uploading ? "Uploading & Processing Photos..." : "Click or drag vehicle photos here"}
+          </p>
+          <p className="text-[10px] text-zinc-400">Supports JPG, PNG, WEBP (Max 10 photos)</p>
+        </label>
+      </div>
+
+      {/* Thumbnails Grid */}
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 pt-1">
+          {images.map((url, idx) => (
+            <div key={idx} className="relative group aspect-square rounded-xl overflow-hidden bg-[#2E3440] border border-[#4C566A]">
+              <img src={url} alt={`Vehicle upload ${idx + 1}`} className="w-full h-full object-cover" />
+              {idx === 0 && (
+                <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-revio-orange text-white text-[8px] font-black uppercase">
+                  Hero
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => removeImage(idx)}
+                className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white hover:bg-red-600 transition-colors opacity-90 group-hover:opacity-100"
+                title="Remove Photo"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </div>
