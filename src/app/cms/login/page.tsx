@@ -148,7 +148,7 @@ function LoginForm() {
                 />
               </div>
               <p className="text-[10px] text-zinc-400 pt-1">
-                Default Master Passcode: <code className="text-revio-orange font-mono font-bold">REVIO2026</code>
+                Enter your assigned staff passcode to sign in.
               </p>
             </div>
 

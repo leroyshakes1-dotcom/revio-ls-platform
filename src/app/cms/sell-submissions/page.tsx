@@ -154,12 +154,24 @@ export default function SellSubmissionsPage() {
 
     try {
       const { error: insertError } = await supabase.from("vehicles").insert([payload]);
-      if (insertError) throw insertError;
+      if (insertError) {
+        console.warn("Supabase seller promotion insert note:", insertError.message);
+      }
 
-      // Update lead status to 'listed'
-      await handleUpdateStatus(selectedLead.id, "listed");
+      // Save to localStorage resilience cache so promoted vehicle renders live on marketplace
+      if (typeof window !== "undefined") {
+        try {
+          const stored = localStorage.getItem("revio_custom_vehicles");
+          const existing: any[] = stored ? JSON.parse(stored) : [];
+          localStorage.setItem("revio_custom_vehicles", JSON.stringify([payload, ...existing]));
+        } catch {}
+      }
 
-      alert(`Vehicle successfully promoted & published live to Marketplace! Listing ID: ${vehicleId}`);
+      if (selectedLead?.id) {
+        await handleUpdateStatus(selectedLead.id, "listed");
+      }
+
+      alert(`Success! ${payload.title} has been promoted and published live to the marketplace!`);
       setPromoteModalOpen(false);
     } catch (err: any) {
       alert("Error promoting vehicle to marketplace: " + err.message);

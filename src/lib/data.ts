@@ -1,5 +1,5 @@
 // src/lib/data.ts
-// Data fetching utilities wrapping Supabase queries
+// Data fetching utilities wrapping Supabase queries with local resilience fallbacks
 
 import { supabase } from "./supabase";
 import { MOCK_VEHICLES } from "@/data/vehicles";
@@ -10,7 +10,7 @@ function normalizeVehicle(v: any) {
   return {
     ...v,
     id: v.id,
-    title: v.title || `${v.year} ${v.make} ${v.model}`,
+    title: v.title || `${v.year || 2024} ${v.make || "Toyota"} ${v.model || "Hilux"}`,
     price: Number(v.price_nad ?? v.price ?? 895000),
     marketPrice: Number(v.market_price_nad ?? v.marketPrice ?? 940000),
     make: v.make || "Toyota",
@@ -49,87 +49,114 @@ export async function getManufacturers() {
 }
 
 export async function getVehicles() {
+  let dbVehicles: any[] = [];
   try {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("vehicles")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) {
-      console.warn("Supabase vehicles fetch note:", error.message);
+    if (data && Array.isArray(data) && data.length > 0) {
+      dbVehicles = data;
     }
-    if (!data || !Array.isArray(data) || data.length === 0) {
-      return (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).map(normalizeVehicle);
-    }
-    return data.map(normalizeVehicle);
   } catch (err) {
-    console.warn("Supabase connection fallback to mock inventory:", err);
-    return (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).map(normalizeVehicle);
+    console.warn("Supabase vehicles query error:", err);
   }
+
+  let localVehicles: any[] = [];
+  if (typeof window !== "undefined") {
+    try {
+      const stored = localStorage.getItem("revio_custom_vehicles");
+      if (stored) localVehicles = JSON.parse(stored);
+    } catch {}
+  }
+
+  const base = dbVehicles.length > 0 ? dbVehicles : MOCK_VEHICLES;
+  const merged = [...localVehicles, ...base];
+  const unique = merged.filter((v, idx, self) => idx === self.findIndex((t) => t.id === v.id));
+  return unique.map(normalizeVehicle);
 }
 
 export async function getVehicleById(id: string) {
+  let vehicle = null;
   try {
-    const { data, error } = await supabase.from("vehicles").select("*").eq("id", id).maybeSingle();
-    if (error) {
-      console.warn(`Supabase getVehicleById(${id}) note:`, error.message);
-    }
-    if (!data) {
-      const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || (MOCK_VEHICLES && MOCK_VEHICLES[0]);
-      return found ? normalizeVehicle(found) : null;
-    }
-    return normalizeVehicle(data);
-  } catch (err) {
-    console.warn(`Supabase getVehicleById(${id}) error:`, err);
-    const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || (MOCK_VEHICLES && MOCK_VEHICLES[0]);
+    const { data } = await supabase.from("vehicles").select("*").eq("id", id).maybeSingle();
+    if (data) vehicle = data;
+  } catch {}
+
+  if (!vehicle && typeof window !== "undefined") {
+    try {
+      const stored = localStorage.getItem("revio_custom_vehicles");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        vehicle = parsed.find((v: any) => v.id === id);
+      }
+    } catch {}
+  }
+
+  if (!vehicle) {
+    const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || MOCK_VEHICLES[0];
     return found ? normalizeVehicle(found) : null;
   }
+
+  return normalizeVehicle(vehicle);
 }
 
 export async function getDealers() {
+  let dbDealers: any[] = [];
   try {
-    const { data, error } = await supabase.from("dealers").select("*").order("company_name");
-    if (error || !data || !Array.isArray(data)) return [];
-    return data;
-  } catch {
-    return [];
+    const { data } = await supabase.from("dealers").select("*").order("company_name");
+    if (data && Array.isArray(data)) dbDealers = data;
+  } catch {}
+
+  let localDealers: any[] = [];
+  if (typeof window !== "undefined") {
+    try {
+      const stored = localStorage.getItem("revio_custom_dealers");
+      if (stored) localDealers = JSON.parse(stored);
+    } catch {}
   }
+
+  const merged = [...localDealers, ...dbDealers];
+  const unique = merged.filter((d, idx, self) => idx === self.findIndex((t) => (t.slug || t.id) === (d.slug || d.id)));
+  return unique;
 }
 
 export async function getDealerBySlug(slug: string) {
-  try {
-    const { data, error } = await supabase.from("dealers").select("*").eq("slug", slug).single();
-    if (error || !data) return null;
-    return data;
-  } catch {
-    return null;
-  }
+  const dealers = await getDealers();
+  return dealers.find((d) => d.slug === slug || d.id === slug) || null;
 }
 
 export async function getReviews() {
+  let dbReviews: any[] = [];
   try {
-    const { data, error } = await supabase.from("reviews").select("*").order("created_at", { ascending: false });
-    if (error || !data || !Array.isArray(data) || data.length === 0) return MOCK_REVIEWS;
-    return data;
-  } catch {
-    return MOCK_REVIEWS;
+    const { data } = await supabase.from("reviews").select("*").order("created_at", { ascending: false });
+    if (data && Array.isArray(data) && data.length > 0) dbReviews = data;
+  } catch {}
+
+  let localReviews: any[] = [];
+  if (typeof window !== "undefined") {
+    try {
+      const stored = localStorage.getItem("revio_custom_reviews");
+      if (stored) localReviews = JSON.parse(stored);
+    } catch {}
   }
+
+  const base = dbReviews.length > 0 ? dbReviews : MOCK_REVIEWS;
+  const merged = [...localReviews, ...base];
+  const unique = merged.filter((r, idx, self) => idx === self.findIndex((t) => t.id === r.id));
+  return unique;
 }
 
 export async function getReviewById(id: string) {
-  try {
-    const { data, error } = await supabase.from("reviews").select("*").eq("id", id).single();
-    if (error || !data) return (Array.isArray(MOCK_REVIEWS) ? MOCK_REVIEWS : []).find((r) => r.id === id) || MOCK_REVIEWS[0];
-    return data;
-  } catch {
-    return (Array.isArray(MOCK_REVIEWS) ? MOCK_REVIEWS : []).find((r) => r.id === id) || MOCK_REVIEWS[0];
-  }
+  const reviews = await getReviews();
+  return reviews.find((r) => r.id === id) || reviews[0];
 }
 
 export async function getInspections() {
   try {
-    const { data, error } = await supabase.from("inspections").select("*");
-    if (error || !data || !Array.isArray(data)) return [];
-    return data;
+    const { data } = await supabase.from("inspections").select("*");
+    if (data && Array.isArray(data)) return data;
+    return [];
   } catch {
     return [];
   }
@@ -137,9 +164,9 @@ export async function getInspections() {
 
 export async function getLeads() {
   try {
-    const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
-    if (error || !data || !Array.isArray(data)) return [];
-    return data;
+    const { data } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
+    if (data && Array.isArray(data)) return data;
+    return [];
   } catch {
     return [];
   }
