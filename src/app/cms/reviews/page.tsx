@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { getReviews } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
-import { Flame, Plus, Play, ExternalLink, RefreshCw } from "lucide-react";
+import { Flame, Plus, Play, ExternalLink, RefreshCw, Trash2 } from "lucide-react";
 
 export default function CMSReviewsPage() {
   const [reviews, setReviews] = useState<any[]>([]);
@@ -18,7 +18,7 @@ export default function CMSReviewsPage() {
   async function loadReviews() {
     setLoading(true);
     const data = await getReviews();
-    setReviews(data);
+    setReviews(Array.isArray(data) ? data : []);
     setLoading(false);
   }
 
@@ -28,7 +28,7 @@ export default function CMSReviewsPage() {
     // Extract video ID from URL
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
     const match = youtubeUrl.match(regExp);
-    const videoId = match && match[2].length === 11 ? match[2] : "tgbNymZ7vqY";
+    const videoId = match && match[2].length === 11 ? match[2] : "HWoyFd2jaZw";
 
     const newReview = {
       id: `rev-${Date.now()}`,
@@ -37,15 +37,16 @@ export default function CMSReviewsPage() {
       youtube_url: youtubeUrl,
       youtube_video_id: videoId,
       thumbnail_url: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-      coverImage: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+      cover_image: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
       rating: 9.8,
-      category: "Supercars",
+      category: "Performance Review",
       author: "Liam Steenkamp",
-      status: "published",
+      published: true,
     };
 
     try {
-      await supabase.from("reviews").insert([newReview]);
+      const { error } = await supabase.from("reviews").insert([newReview]);
+      if (error) throw error;
       setReviews([newReview, ...reviews]);
       setYoutubeUrl("");
       alert("YouTube Video Review Imported & Published to L.S Performance Hub!");
@@ -56,11 +57,24 @@ export default function CMSReviewsPage() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this video review?")) return;
+    try {
+      const { error } = await supabase.from("reviews").delete().eq("id", id);
+      if (error) throw error;
+      setReviews(reviews.filter((r) => r.id !== id));
+    } catch (err: any) {
+      alert("Error deleting review: " + err.message);
+    }
+  };
+
   return (
     <div className="space-y-6 text-left font-sans">
       <div className="border-b border-[#4C566A] pb-5">
-        <h1 className="text-2xl font-black text-white">L.S Performance Video Reviews CMS</h1>
-        <p className="text-xs text-zinc-400">Import YouTube URLs to auto-extract high-res video thumbnails and metadata</p>
+        <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <Flame className="w-6 h-6 text-red-500" /> L.S Performance Video Reviews CMS
+        </h1>
+        <p className="text-xs text-zinc-400 mt-1">Import YouTube URLs to auto-extract high-res video thumbnails and publish reviews.</p>
       </div>
 
       {/* Auto-Sync Form */}
@@ -72,7 +86,7 @@ export default function CMSReviewsPage() {
           <input
             required
             type="url"
-            placeholder="Paste YouTube Video URL (e.g. https://www.youtube.com/watch?v=tgbNymZ7vqY)..."
+            placeholder="Paste YouTube Video URL (e.g. https://www.youtube.com/watch?v=HWoyFd2jaZw)..."
             value={youtubeUrl}
             onChange={(e) => setYoutubeUrl(e.target.value)}
             className="flex-1 bg-[#2E3440] border border-[#4C566A] rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-400"
@@ -80,7 +94,7 @@ export default function CMSReviewsPage() {
           <button
             type="submit"
             disabled={syncing}
-            className="px-5 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center justify-center gap-2"
+            className="px-5 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center justify-center gap-2 transition-all"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Extracting..." : "Import Video Review"}
@@ -92,28 +106,41 @@ export default function CMSReviewsPage() {
       <div className="space-y-4">
         <h3 className="text-sm font-black text-white">Published Video Reviews ({(Array.isArray(reviews) ? reviews : []).length})</h3>
         {loading ? (
-          <p className="text-xs text-zinc-400 py-6">Loading reviews...</p>
+          <p className="text-xs text-zinc-400 py-6">Loading video reviews...</p>
         ) : (!Array.isArray(reviews) || reviews.length === 0) ? (
           <p className="text-xs text-zinc-400 py-6 text-center">No video reviews found.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {reviews.map((r) => (
-              <div key={r.id} className="p-4 rounded-2xl bg-[#3B4252] border border-[#4C566A] space-y-3">
-                <div className="relative aspect-video rounded-xl overflow-hidden bg-black">
-                  <img
-                    src={r.thumbnail_url || r.coverImage || `https://img.youtube.com/vi/${r.youtube_video_id || "tgbNymZ7vqY"}/maxresdefault.jpg`}
-                    alt={r.title || "Video thumbnail"}
-                    className="object-cover w-full h-full"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                    <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white">
-                      <Play className="w-5 h-5 fill-current" />
+              <div key={r.id} className="p-4 rounded-2xl bg-[#3B4252] border border-[#4C566A] space-y-3 flex flex-col justify-between hover:border-red-500/40 transition-all">
+                <div className="space-y-2">
+                  <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-[#4C566A]">
+                    <img
+                      src={r.thumbnail_url || r.cover_image || r.coverImage || `https://img.youtube.com/vi/${r.youtube_video_id || "HWoyFd2jaZw"}/maxresdefault.jpg`}
+                      alt={r.title || "Video thumbnail"}
+                      className="object-cover w-full h-full"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white shadow-lg">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </div>
                     </div>
                   </div>
+                  <div>
+                    <span className="text-[9px] font-extrabold text-red-400 uppercase tracking-wider">{r.category || "Performance Review"}</span>
+                    <h4 className="text-xs font-bold text-white line-clamp-1">{r.title || "Video Review"}</h4>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[9px] font-extrabold text-red-400 uppercase tracking-wider">{r.category || "Uncategorized"}</span>
-                  <h4 className="text-xs font-bold text-white line-clamp-1">{r.title || "Review Video"}</h4>
+
+                <div className="pt-2 border-t border-[#4C566A] flex items-center justify-between">
+                  <span className="text-[10px] text-zinc-400 font-mono">ID: {r.youtube_video_id || r.id}</span>
+                  <button
+                    onClick={() => handleDelete(r.id)}
+                    className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors"
+                    title="Delete Review"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             ))}

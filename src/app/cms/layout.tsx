@@ -6,27 +6,27 @@ import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
   Car, Calendar, Users, Settings, LogOut, Flame, Menu,
-  ChevronRight, ShieldCheck, Globe, BarChart3, BookOpen, Layers
+  ChevronRight, ShieldCheck, Globe, BarChart3, BookOpen, Send
 } from "lucide-react";
 import CommandPalette from "@/components/common/CommandPalette";
 
 const cmsNavItems = [
   { href: "/cms", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
   { href: "/cms/listings", label: "Vehicle Listings", icon: <Car className="w-4 h-4" /> },
+  { href: "/cms/sell-submissions", label: "Sell Requests", icon: <Send className="w-4 h-4" /> },
   { href: "/cms/leads", label: "Leads Inbox", icon: <Users className="w-4 h-4" /> },
   { href: "/cms/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
-  { href: "/cms/sell-submissions", label: "Sell Requests", icon: <Car className="w-4 h-4" /> },
   { href: "/cms/reviews", label: "L.S Reviews", icon: <Flame className="w-4 h-4" /> },
-  { href: "/admin/blog", label: "Articles & Advice", icon: <BookOpen className="w-4 h-4" /> },
+  { href: "/cms/articles", label: "Articles & Advice", icon: <BookOpen className="w-4 h-4" /> },
   { href: "/cms/dealers", label: "Dealers", icon: <ShieldCheck className="w-4 h-4" /> },
-  { href: "/admin/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
+  { href: "/cms/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
 ];
 
 export default function CMSLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [userEmail, setUserEmail] = useState("");
-  const [userRole, setUserRole] = useState("owner");
+  const [userRole, setUserRole] = useState("staff");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -40,25 +40,36 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
       try {
         const isDemoStaff = typeof window !== "undefined" && localStorage.getItem("revio_staff_demo") === "true";
         const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "owner" : "owner";
+        const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
         const { data: { user } } = await supabase.auth.getUser();
 
         if (isDemoStaff) {
-          setUserEmail("staff@revioautomotive.com");
+          setUserEmail(storedEmail);
           setUserRole(storedRole);
           setLoading(false);
           return;
         }
 
-        if (!user) {
-          router.push("/cms/login");
+        if (user) {
+          // Verify user in profiles
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          const role = profile?.role || "staff";
+          setUserEmail(user.email || storedEmail);
+          setUserRole(role);
+          setLoading(false);
           return;
         }
 
-        setUserEmail(user.email || "staff@revioautomotive.com");
-        setLoading(false);
-      } catch {
-        setUserEmail("staff@revioautomotive.com");
-        setLoading(false);
+        // If not logged in, redirect to /cms/login
+        router.push(`/cms/login?redirect=${encodeURIComponent(pathname)}`);
+      } catch (err) {
+        console.error("Staff auth check error:", err);
+        router.push(`/cms/login?redirect=${encodeURIComponent(pathname)}`);
       }
     }
     checkStaffAuth();
@@ -70,8 +81,9 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#2E3440] flex items-center justify-center font-sans">
+      <div className="min-h-screen bg-[#2E3440] flex flex-col items-center justify-center font-sans space-y-3">
         <div className="w-8 h-8 border-2 border-revio-orange border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-zinc-400 font-bold">Verifying Staff Authentication...</p>
       </div>
     );
   }
@@ -80,6 +92,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       localStorage.removeItem("revio_staff_demo");
       localStorage.removeItem("revio_staff_role");
+      localStorage.removeItem("revio_staff_email");
     }
     await supabase.auth.signOut();
     router.push("/cms/login");
@@ -103,12 +116,14 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
         {/* Header Logo */}
         <div className="p-5 border-b border-[#4C566A] space-y-1">
           <div className="text-[10px] font-extrabold text-revio-orange uppercase tracking-wider">
-            Single Staff CMS
+            Protected Staff Hub
           </div>
-          <div className="text-lg font-black text-white">Revio Control Hub</div>
-          <div className="text-xs text-zinc-400 truncate flex items-center justify-between">
-            <span>{userEmail}</span>
-            <span className="px-2 py-0.5 rounded bg-revio-orange/20 text-revio-orange text-[9px] font-black uppercase">
+          <div className="text-lg font-black text-white flex items-center justify-between">
+            <span>Revio Control Hub</span>
+          </div>
+          <div className="text-xs text-zinc-400 truncate flex items-center justify-between pt-1">
+            <span className="truncate max-w-[140px]">{userEmail}</span>
+            <span className="px-2 py-0.5 rounded bg-revio-orange/20 text-revio-orange text-[9px] font-black uppercase flex-shrink-0">
               {userRole}
             </span>
           </div>
@@ -149,33 +164,40 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
             onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all text-left"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-4 h-4 text-red-400" /> Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
-        {/* Header Bar */}
-        <header className="sticky top-0 z-20 h-16 bg-[#3B4252]/90 backdrop-blur-md border-b border-[#4C566A] px-6 flex items-center justify-between">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 text-zinc-300 hover:text-white">
+      {/* Main Content Area */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        {/* Top Header Bar for Mobile Toggle & Search */}
+        <header className="h-16 border-b border-[#4C566A] bg-[#3B4252]/80 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-[#434C5E]"
+          >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex-1 max-w-md ml-4">
-            <div
-              onClick={() => {
-                const event = new KeyboardEvent("keydown", { key: "k", metaKey: true });
-                window.dispatchEvent(event);
-              }}
-              className="flex items-center justify-between px-3.5 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-zinc-400 hover:border-revio-orange cursor-pointer transition-all"
+
+          <div className="flex items-center gap-2 text-xs text-zinc-400 font-bold">
+            <span className="hidden sm:inline">Portal Status:</span>
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live & Protected
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/cms/listings"
+              className="px-3.5 py-1.5 bg-revio-orange/20 text-revio-orange hover:bg-revio-orange hover:text-white font-extrabold text-xs rounded-xl border border-revio-orange/30 transition-all flex items-center gap-1.5"
             >
-              <span>Search CMS commands or jump to route...</span>
-              <kbd className="px-1.5 py-0.5 bg-[#434C5E] rounded text-[10px] text-zinc-200 font-mono">⌘K</kbd>
-            </div>
+              <Car className="w-3.5 h-3.5" /> Manage Vehicles
+            </Link>
           </div>
         </header>
 
-        <main className="p-6 sm:p-8 flex-1">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8 flex-1">{children}</main>
       </div>
     </div>
   );
