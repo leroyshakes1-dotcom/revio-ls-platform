@@ -1,3 +1,6 @@
+-- SUPERSEDED: This migration has been consolidated and superseded by 0004_reconcile_schema.sql.
+-- Do not run this file against active or fresh database environments.
+
 -- Migration 0002: Enterprise schema expansion
 -- Run in Supabase SQL Editor
 

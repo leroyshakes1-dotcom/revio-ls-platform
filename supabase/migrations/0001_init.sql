@@ -1,3 +1,6 @@
+-- SUPERSEDED: This migration has been consolidated and superseded by 0004_reconcile_schema.sql.
+-- Do not run this file against active or fresh database environments.
+
 -- Supabase migration: 0001_init.sql
 -- Tables mirroring mock data
 

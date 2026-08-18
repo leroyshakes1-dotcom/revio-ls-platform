@@ -139,12 +139,17 @@ export default function CMSListingsPage() {
 
     try {
       if (editId) {
-        await supabase.from("vehicles").update(payload).eq("id", editId);
+        const { error } = await supabase.from("vehicles").update(payload).eq("id", editId);
+        if (error) throw error;
       } else {
-        await supabase.from("vehicles").insert([newVehicleObj]);
+        const { error } = await supabase.from("vehicles").insert([newVehicleObj]);
+        if (error) throw error;
       }
     } catch (err: any) {
-      console.warn("Supabase vehicle save note (using local resilience fallback):", err);
+      console.warn("Supabase vehicle save note:", err);
+      alert("Error saving vehicle listing: " + (err.message || "Unknown error"));
+      setSaving(false);
+      return;
     }
 
     // Save to localStorage resilience cache so marketplace immediately displays it
@@ -168,7 +173,8 @@ export default function CMSListingsPage() {
   const handleToggleFeatured = async (v: any) => {
     try {
       const updated = !v.featured;
-      await supabase.from("vehicles").update({ featured: updated }).eq("id", v.id);
+      const { error } = await supabase.from("vehicles").update({ featured: updated }).eq("id", v.id);
+      if (error) throw error;
       setVehicles(vehicles.map((item) => (item.id === v.id ? { ...item, featured: updated } : item)));
     } catch (err: any) {
       alert("Error updating featured status: " + err.message);
@@ -179,7 +185,8 @@ export default function CMSListingsPage() {
     try {
       const isSold = v.status === "sold" || v.sold;
       const newStatus = isSold ? "published" : "sold";
-      await supabase.from("vehicles").update({ status: newStatus, sold: !isSold }).eq("id", v.id);
+      const { error } = await supabase.from("vehicles").update({ status: newStatus, sold: !isSold }).eq("id", v.id);
+      if (error) throw error;
       setVehicles(vehicles.map((item) => (item.id === v.id ? { ...item, status: newStatus, sold: !isSold } : item)));
     } catch (err: any) {
       alert("Error updating sold status: " + err.message);
@@ -189,8 +196,12 @@ export default function CMSListingsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this listing?")) return;
     try {
-      await supabase.from("vehicles").delete().eq("id", id);
-    } catch {}
+      const { error } = await supabase.from("vehicles").delete().eq("id", id);
+      if (error) throw error;
+    } catch (err: any) {
+      alert("Error deleting listing: " + err.message);
+      return;
+    }
 
     const updated = vehicles.filter((v) => v.id !== id);
     setVehicles(updated);

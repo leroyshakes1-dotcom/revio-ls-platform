@@ -35,20 +35,6 @@ export async function notifyOwner(submission: LeadSubmission) {
     console.warn("Supabase lead log warning:", err);
   }
 
-  // 2. Direct console logging for owner inspection
-  console.log(`
-🚨 [PERSONAL OWNER NOTIFICATION DISPATCH]
------------------------------------------
-TIME: ${timestamp}
-TYPE: ${submission.type.toUpperCase()}
-NAME: ${submission.name}
-PHONE: ${submission.phone}
-EMAIL: ${submission.email || "N/A"}
-VEHICLE: ${submission.vehicleTitle || "General Inquiry"}
-LOCATION: ${submission.location || "Windhoek"}
-DETAILS: ${submission.notes || "No extra details"}
------------------------------------------
-`);
 
   // 3. Webhook dispatch (WhatsApp / Twilio / Email gateway integration point)
   try {

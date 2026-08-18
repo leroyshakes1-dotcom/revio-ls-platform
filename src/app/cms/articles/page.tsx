@@ -88,12 +88,17 @@ export default function CMSArticlesPage() {
 
     try {
       if (editId) {
-        await supabase.from("blog_posts").update(payload).eq("id", editId);
+        const { error } = await supabase.from("blog_posts").update(payload).eq("id", editId);
+        if (error) throw error;
       } else {
-        await supabase.from("blog_posts").insert([payload]);
+        const { error } = await supabase.from("blog_posts").insert([payload]);
+        if (error) throw error;
       }
     } catch (err: any) {
-      console.warn("Supabase blog_posts insert note (using local fallback):", err);
+      console.warn("Supabase blog_posts insert warning:", err);
+      alert("Error saving article: " + (err.message || "Unknown error"));
+      setSaving(false);
+      return;
     }
 
     const updated = editId
@@ -115,8 +120,12 @@ export default function CMSArticlesPage() {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this article?")) return;
     try {
-      await supabase.from("blog_posts").delete().eq("id", id);
-    } catch {}
+      const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+      if (error) throw error;
+    } catch (err: any) {
+      alert("Error deleting article: " + err.message);
+      return;
+    }
 
     const updated = articles.filter((a) => a.id !== id);
     setArticles(updated);

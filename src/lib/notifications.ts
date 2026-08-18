@@ -55,20 +55,6 @@ export async function notifyStaff(payload: NotificationPayload) {
     }
   }
 
-  // Console alert for staff debugging & logging
-  console.log(`
-🚨 [REVIO STAFF NOTIFICATION DISPATCH]
------------------------------------------
-TIMESTAMP: ${timestamp}
-TYPE: ${payload.type.toUpperCase()}
-CUSTOMER: ${payload.customerName}
-PHONE: ${payload.phone}
-EMAIL: ${payload.email || "N/A"}
-VEHICLE: ${payload.vehicleTitle || "N/A"}
-LOCATION: ${payload.location || "Windhoek"}
-NOTES: ${payload.notes || "None"}
------------------------------------------
-`);
 
   // Webhook dispatch to staff notification channel (e.g., Slack / Resend / WhatsApp Gateway)
   try {

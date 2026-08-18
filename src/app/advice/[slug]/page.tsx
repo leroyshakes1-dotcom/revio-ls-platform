@@ -1,19 +1,14 @@
-"use client";
-
 import React from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
   Clock,
   BookOpen,
-  ShieldCheck,
   CheckCircle2,
-  AlertTriangle,
   Lightbulb,
   ArrowRight,
-  Share2
 } from "lucide-react";
+import { Metadata } from "next";
 
 interface ArticleData {
   title: string;
@@ -59,64 +54,50 @@ const ARTICLES_DATABASE: Record<string, ArticleData> = {
       "Score 7.5 - 8.9: Solid Buy with fair pricing and verified history",
       "Score <7.0: Above market price or requires mechanical re-inspection"
     ]
-  },
-  "pre-purchase-checklist": {
-    title: "The Ultimate Pre-Purchase Used Car Checklist",
-    category: "Buying Guides",
-    readTime: "10 min",
-    summary: "Step-by-step checklist for inspecting mechanical, electrical, and cosmetic components before finalizing a used vehicle purchase.",
-    content: [
-      "Before signing any sales agreement, conduct a comprehensive 5-step inspection including cold start test, transmission engagement, electrical accessory check, and chassis alignment.",
-      "1. Cold Start Test: Ensure the engine is completely cold before starting. Watch for blue or white exhaust smoke, which indicates worn valve seals or blown head gaskets.",
-      "2. Suspension & Steering: Test drive on gravel or uneven pavement to check for suspension knocking, worn shock absorbers, or steering wheel vibration.",
-      "3. Fluid Inspection: Inspect engine oil color, transmission fluid clarity, and radiator coolant for oil contamination.",
-      "4. Vehicle History: Cross-reference the odometer reading with service book stamps and NaTIS registration dates."
-    ],
-    keyTakeaways: [
-      "Perform a cold start check to detect internal engine wear",
-      "Verify VIN numbers match on engine bay plaque, chassis, and NaTIS paperwork",
-      "Check tire wear patterns for suspension misalignment",
-      "Test all air conditioning controls under Namibian desert heat"
-    ]
   }
 };
 
-const DEFAULT_ARTICLE: ArticleData = {
-  title: "Namibian Automotive Guide & Expert Advice",
-  category: "Buying Guides",
-  readTime: "5 min",
-  summary: "Comprehensive automotive advice curated by Revio certified technicians and L.S Performance motoring editors.",
-  content: [
-    "Namibia's unique geographical expanse demands reliable, well-maintained vehicles capable of handling long distances between Windhoek, Swakopmund, Erongo, and the North.",
-    "When evaluating any vehicle, prioritize regular servicing records, cooling system health, and proper tire tread depth suitable for gravel and tarmac roads.",
-    "Revio Automotive provides full transparency with 150-point diagnostic reports, verified seller registration, and escrow-backed transaction support."
-  ],
-  keyTakeaways: [
-    "Verify service history and authentic logbook stamps",
-    "Check cooling system performance for Namibian climate conditions",
-    "Book a Revio 150-point diagnostic inspection prior to purchase"
-  ]
-};
+interface Props {
+  params: { slug: string };
+}
 
-export default function ArticleDetailPage() {
-  const params = useParams();
-  const slug = (params?.slug as string) || "";
-  const article = ARTICLES_DATABASE[slug] || DEFAULT_ARTICLE;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const slug = params?.slug || "buy-used-car-namibia";
+  const article = ARTICLES_DATABASE[slug] || ARTICLES_DATABASE["buy-used-car-namibia"];
+  return {
+    title: `${article.title} | Revio Namibia Advice Hub`,
+    description: article.summary,
+  };
+}
+
+export default function ArticleDetailPage({ params }: Props) {
+  const slug = params?.slug || "buy-used-car-namibia";
+  const article = ARTICLES_DATABASE[slug];
+
+  if (!article) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <h2 className="text-xl font-bold text-white">Article Not Found</h2>
+        <Link href="/advice" className="text-orange-500 font-bold hover:underline">
+          Return to Advice Hub
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-left">
-      {/* Navigation Back Link */}
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-left font-sans">
       <Link
         href="/advice"
-        className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Advice & Knowledge Hub
+        <ArrowLeft className="w-4 h-4" /> Back to Advice & News Hub
       </Link>
 
-      {/* Article Header */}
-      <div className="p-8 sm:p-10 rounded-3xl bg-dark-800 border border-zinc-800 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <span className="px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-wider">
+      <div className="space-y-4">
+        <div className="flex items-center gap-4">
+          <span className="px-3 py-1 rounded-lg bg-orange-500/10 border border-orange-500/30 text-orange-400 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1">
+            <BookOpen className="w-3.5 h-3.5" />
             {article.category}
           </span>
           <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">

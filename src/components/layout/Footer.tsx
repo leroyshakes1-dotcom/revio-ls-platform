@@ -99,7 +99,6 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} Revio Automotive | L.S Performance — Namibia. All Rights Reserved.</p>
           <div className="flex gap-5">
             {[
-              ["/cms",      "Staff CMS Hub"],
               ["/privacy",  "Privacy Policy"],
               ["/terms",    "Terms of Service"],
             ].map(([href, label]) => (

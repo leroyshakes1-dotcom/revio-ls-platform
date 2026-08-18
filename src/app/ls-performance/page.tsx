@@ -130,8 +130,8 @@ export default function LSPerformancePage() {
       ) : (
         <div className="p-12 rounded-3xl bg-surface-card border border-dashed border-zinc-700 text-center">
           <Flame className="w-12 h-12 text-zinc-700 mx-auto mb-3" />
-          <p className="text-zinc-500 font-bold">Reviews coming soon</p>
-          <p className="text-zinc-600 text-sm mt-1">L.S Performance content will appear here once published</p>
+          <p className="text-zinc-300 font-bold">No Featured Reviews Available</p>
+          <p className="text-zinc-500 text-xs mt-1">No reviews have been published yet. Trigger the YouTube Auto-Sync in the Staff CMS Portal to pull video reviews.</p>
         </div>
       )}
 

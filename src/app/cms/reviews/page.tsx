@@ -64,13 +64,13 @@ export default function CMSReviewsPage() {
     };
 
     try {
-      // Try inserting into Supabase
       const { error } = await supabase.from("reviews").insert([newReview]);
-      if (error) {
-        console.warn("Supabase review insert warning (using local fallback):", error.message);
-      }
+      if (error) throw error;
     } catch (err: any) {
-      console.warn("Supabase connection error on review insert:", err);
+      console.warn("Supabase review insert warning:", err);
+      alert("Error importing review: " + (err.message || "Unknown error"));
+      setSyncing(false);
+      return;
     }
 
     // Always update local state and localStorage fallback
@@ -92,8 +92,12 @@ export default function CMSReviewsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this video review?")) return;
     try {
-      await supabase.from("reviews").delete().eq("id", id);
-    } catch {}
+      const { error } = await supabase.from("reviews").delete().eq("id", id);
+      if (error) throw error;
+    } catch (err: any) {
+      alert("Error deleting review: " + err.message);
+      return;
+    }
 
     const updated = reviews.filter((r) => r.id !== id);
     setReviews(updated);

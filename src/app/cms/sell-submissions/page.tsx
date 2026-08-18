@@ -93,7 +93,8 @@ export default function CMSSellSubmissionsPage() {
 
   const handleUpdateStatus = async (id: string, status: string) => {
     try {
-      await supabase.from("sell_submissions").update({ status }).eq("id", id);
+      const { error } = await supabase.from("sell_submissions").update({ status }).eq("id", id);
+      if (error) throw error;
       setSubmissions(submissions.map((s) => (s.id === id ? { ...s, status } : s)));
     } catch (err: any) {
       alert("Error updating status: " + err.message);
@@ -146,7 +147,7 @@ export default function CMSSellSubmissionsPage() {
     try {
       const { error: insertError } = await supabase.from("vehicles").insert([payload]);
       if (insertError) {
-        console.warn("Supabase seller promotion insert note:", insertError.message);
+        throw insertError;
       }
 
       // Save to localStorage resilience cache so promoted vehicle renders live on marketplace

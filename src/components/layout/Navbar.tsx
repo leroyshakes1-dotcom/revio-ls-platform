@@ -51,9 +51,6 @@ export default function Navbar() {
             <a href="mailto:revioautomotivecc@gmail.com" className="hidden md:flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-bold">
               revioautomotivecc@gmail.com
             </a>
-            <Link href="/cms" className="opacity-40 hover:opacity-100 transition-opacity p-1 text-white/80" title="Staff Portal">
-              <ShieldCheck className="w-3.5 h-3.5" />
-            </Link>
             <button
               onClick={() => setConsultationOpen(true)}
               className="hidden sm:flex items-center gap-1 font-bold text-white hover:underline bg-white/10 px-2.5 py-0.5 rounded-full"
@@ -207,13 +204,6 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="pt-2 border-t border-[#2D3748] space-y-2">
-              <Link
-                href="/cms"
-                onClick={() => setMobileOpen(false)}
-                className="w-full text-center py-2.5 rounded-xl text-xs font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 flex items-center justify-center gap-2"
-              >
-                <ShieldCheck className="w-4 h-4 text-amber-400" /> Staff CMS Control Portal
-              </Link>
               <Link
                 href="/sell"
                 onClick={() => setMobileOpen(false)}

@@ -18,24 +18,41 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const handlePasscodeLogin = (e: React.FormEvent) => {
+  const handlePasscodeLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    const masterPasscode = process.env.NEXT_PUBLIC_STAFF_PASSCODE || "REVIO2026";
-    if (passcode.trim().toUpperCase() === masterPasscode.toUpperCase()) {
+    try {
+      const res = await fetch("/api/auth/staff-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Invalid staff passcode.");
+      }
+
+      const { session } = data;
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+      });
+
+      if (sessionError) throw sessionError;
+
       if (typeof window !== "undefined") {
-        localStorage.setItem("revio_staff_demo", "true");
-        localStorage.setItem("revio_staff_role", "owner");
+        localStorage.removeItem("revio_staff_demo");
+        localStorage.setItem("revio_staff_role", "staff");
         localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
       }
       setSuccess("Staff Passcode Verified! Redirecting to CMS Control Hub...");
       setTimeout(() => {
         router.push(redirectPath);
       }, 600);
-    } else {
-      setError("Invalid Staff Passcode. Please check your credentials or contact system admin.");
+    } catch (err: any) {
+      setError(err.message || "Invalid Staff Passcode. Please check your credentials or contact system admin.");
       setLoading(false);
     }
   };

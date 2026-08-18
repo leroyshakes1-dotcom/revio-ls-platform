@@ -41,8 +41,9 @@ export default function BookingsPage() {
 
       if (error) throw error;
       setBookings(bookings.map(b => b.id === id ? { ...b, status } : b));
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      alert("Error updating booking status: " + (err.message || "Unknown error"));
     }
   };
 
@@ -55,8 +56,9 @@ export default function BookingsPage() {
 
       if (error) throw error;
       setBookings(bookings.map(b => b.id === id ? { ...b, admin_notes: notes } : b));
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      alert("Error saving booking notes: " + (err.message || "Unknown error"));
     }
   };
 

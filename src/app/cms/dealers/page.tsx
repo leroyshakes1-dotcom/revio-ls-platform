@@ -84,12 +84,17 @@ export default function CMSDealersPage() {
 
     try {
       if (editId) {
-        await supabase.from("dealers").update(newDealer).eq("slug", editId);
+        const { error } = await supabase.from("dealers").update(newDealer).eq("slug", editId);
+        if (error) throw error;
       } else {
-        await supabase.from("dealers").insert([newDealer]);
+        const { error } = await supabase.from("dealers").insert([newDealer]);
+        if (error) throw error;
       }
     } catch (err: any) {
-      console.warn("Supabase dealer insert warning (using local fallback):", err);
+      console.warn("Supabase dealer insert warning:", err);
+      alert("Error saving dealer profile: " + (err.message || "Unknown error"));
+      setSaving(false);
+      return;
     }
 
     // Always update local state and localStorage fallback
@@ -112,8 +117,12 @@ export default function CMSDealersPage() {
   const handleDelete = async (slug: string) => {
     if (!confirm("Are you sure you want to delete this dealer storefront profile?")) return;
     try {
-      await supabase.from("dealers").delete().eq("slug", slug);
-    } catch {}
+      const { error } = await supabase.from("dealers").delete().eq("slug", slug);
+      if (error) throw error;
+    } catch (err: any) {
+      alert("Error deleting dealer: " + err.message);
+      return;
+    }
 
     const updated = dealers.filter((d) => d.slug !== slug && d.id !== slug);
     setDealers(updated);
