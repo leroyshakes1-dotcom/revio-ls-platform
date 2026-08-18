@@ -28,68 +28,61 @@ export async function POST(request: Request) {
     const staffEmail = "staff@revioautomotive.com";
     const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
 
-    // Create user if not exists (ignored if user already exists)
-    try {
-      const { data: newUser } = await adminClient.auth.admin.createUser({
-        email: staffEmail,
-        password: staffPassword,
-        email_confirm: true
-      });
-
-      if (newUser?.user) {
-        // Upsert profile role
-        await adminClient.from("profiles").upsert({
-          id: newUser.user.id,
-          role: "staff",
-          full_name: "Revio Staff Account",
-          email: staffEmail
-        });
-
-        // Upsert staff_users record
-        await adminClient.from("staff_users").upsert({
-          id: newUser.user.id,
-          full_name: "Revio Staff Account",
-          email: staffEmail,
-          role: "owner"
-        });
-      }
-    } catch (err) {
-      console.warn("Staff user creation check note:", err);
-    }
-
-    // Authenticate client-side session using standard auth
+    // Authenticate directly for fast response
     const anonClient = createClient(supabaseUrl, anonKey, {
       auth: { persistSession: false }
     });
 
-    const { data: authData, error: authError } = await anonClient.auth.signInWithPassword({
+    let { data: authData, error: authError } = await anonClient.auth.signInWithPassword({
       email: staffEmail,
       password: staffPassword
     });
+
+    // If user doesn't exist yet, provision account via admin client and retry
+    if (authError || !authData.session) {
+      try {
+        const { data: newUser } = await adminClient.auth.admin.createUser({
+          email: staffEmail,
+          password: staffPassword,
+          email_confirm: true
+        });
+
+        if (newUser?.user) {
+          await Promise.all([
+            adminClient.from("profiles").upsert({
+              id: newUser.user.id,
+              role: "staff",
+              full_name: "Revio Staff Account",
+              email: staffEmail
+            }),
+            adminClient.from("staff_users").upsert({
+              id: newUser.user.id,
+              full_name: "Revio Staff Account",
+              email: staffEmail,
+              role: "owner"
+            })
+          ]);
+        }
+
+        const retry = await anonClient.auth.signInWithPassword({
+          email: staffEmail,
+          password: staffPassword
+        });
+        authData = retry.data;
+        authError = retry.error;
+      } catch (err) {
+        console.warn("User provisioning retry error:", err);
+      }
+    }
 
     if (authError || !authData.session) {
       return NextResponse.json({ success: false, error: authError?.message || "Auth failed." }, { status: 401 });
     }
 
-    // Verify database profile synchronization
-    try {
-      const userId = authData.session.user.id;
-      await adminClient.from("profiles").upsert({
-        id: userId,
-        role: "staff",
-        full_name: "Revio Staff Account",
-        email: staffEmail
-      });
-
-      await adminClient.from("staff_users").upsert({
-        id: userId,
-        full_name: "Revio Staff Account",
-        email: staffEmail,
-        role: "owner"
-      });
-    } catch (dbErr) {
-      console.warn("Staff profile check sync note:", dbErr);
-    }
+    return NextResponse.json({
+      success: true,
+      session: authData.session
+    });
 
     return NextResponse.json({
       success: true,

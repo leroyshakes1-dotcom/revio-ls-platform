@@ -52,17 +52,21 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
         }
 
         if (user) {
-          // Verify user in profiles
-          const { data: profile } = await supabase
+          const defaultRole = user.email === "staff@revioautomotive.com" ? "owner" : storedRole;
+          setUserEmail(user.email || storedEmail);
+          setUserRole(defaultRole);
+          setLoading(false);
+
+          // Update profile role in background without blocking page render
+          supabase
             .from("profiles")
             .select("role")
             .eq("id", user.id)
-            .maybeSingle();
-
-          const role = profile?.role || "staff";
-          setUserEmail(user.email || storedEmail);
-          setUserRole(role);
-          setLoading(false);
+            .maybeSingle()
+            .then(({ data: profile }) => {
+              if (profile?.role) setUserRole(profile.role);
+            })
+            .catch(() => {});
           return;
         }
 

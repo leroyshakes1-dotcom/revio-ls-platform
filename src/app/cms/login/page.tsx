@@ -47,10 +47,9 @@ function LoginForm() {
         localStorage.setItem("revio_staff_role", "staff");
         localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
       }
-      setSuccess("Staff Passcode Verified! Redirecting to CMS Control Hub...");
-      setTimeout(() => {
-        router.push(redirectPath);
-      }, 600);
+      setSuccess("Staff Passcode Verified! Redirecting...");
+      router.push(redirectPath);
+      router.refresh();
     } catch (err: any) {
       setError(err.message || "Invalid Staff Passcode. Please check your credentials or contact system admin.");
       setLoading(false);
