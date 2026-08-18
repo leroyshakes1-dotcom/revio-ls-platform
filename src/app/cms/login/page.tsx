@@ -48,8 +48,7 @@ function LoginForm() {
         localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
       }
       setSuccess("Staff Passcode Verified! Redirecting...");
-      router.push(redirectPath);
-      router.refresh();
+      window.location.href = redirectPath;
     } catch (err: any) {
       setError(err.message || "Invalid Staff Passcode. Please check your credentials or contact system admin.");
       setLoading(false);

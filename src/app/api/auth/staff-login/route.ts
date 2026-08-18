@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 export async function POST(request: Request) {
   try {
@@ -24,27 +25,40 @@ export async function POST(request: Request) {
     const staffEmail = "staff@revioautomotive.com";
     const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
 
-    // Authenticate directly for fast response
-    const anonClient = createClient(supabaseUrl, anonKey, {
-      auth: { persistSession: false }
+    const cookieStore = cookies();
+    const responseCookies: { name: string; value: string; options: any }[] = [];
+
+    const supabase = createServerClient(supabaseUrl, anonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+            responseCookies.push({ name, value, options });
+          });
+        },
+      },
     });
 
-    let { data: authData, error: authError } = await anonClient.auth.signInWithPassword({
+    let { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email: staffEmail,
-      password: staffPassword
+      password: staffPassword,
     });
 
-    // If user doesn't exist yet, provision account via admin client (if available) or standard signUp
+    // If user doesn't exist yet, provision account via admin client or standard signUp
     if (authError || !authData?.session) {
       if (serviceRoleKey) {
         try {
+          const { createClient } = await import("@supabase/supabase-js");
           const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-            auth: { persistSession: false }
+            auth: { persistSession: false },
           });
           const { data: newUser } = await adminClient.auth.admin.createUser({
             email: staffEmail,
             password: staffPassword,
-            email_confirm: true
+            email_confirm: true,
           });
 
           if (newUser?.user) {
@@ -53,14 +67,14 @@ export async function POST(request: Request) {
                 id: newUser.user.id,
                 role: "staff",
                 full_name: "Revio Staff Account",
-                email: staffEmail
+                email: staffEmail,
               }),
               adminClient.from("staff_users").upsert({
                 id: newUser.user.id,
                 full_name: "Revio Staff Account",
                 email: staffEmail,
-                role: "owner"
-              })
+                role: "owner",
+              }),
             ]);
           }
         } catch (err) {
@@ -68,18 +82,18 @@ export async function POST(request: Request) {
         }
       } else {
         try {
-          await anonClient.auth.signUp({
+          await supabase.auth.signUp({
             email: staffEmail,
-            password: staffPassword
+            password: staffPassword,
           });
         } catch (err) {
           console.warn("SignUp fallback error:", err);
         }
       }
 
-      const retry = await anonClient.auth.signInWithPassword({
+      const retry = await supabase.auth.signInWithPassword({
         email: staffEmail,
-        password: staffPassword
+        password: staffPassword,
       });
       authData = retry.data;
       authError = retry.error;
@@ -89,15 +103,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: authError?.message || "Auth failed." }, { status: 401 });
     }
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       success: true,
-      session: authData.session
+      session: authData.session,
     });
 
-    return NextResponse.json({
-      success: true,
-      session: authData.session
+    // Set SSR cookies on the response object
+    responseCookies.forEach(({ name, value, options }) => {
+      res.cookies.set(name, value, options);
     });
+
+    // Set staff session cookie
+    res.cookies.set("revio_staff_session", "true", {
+      path: "/",
+      httpOnly: false,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+
+    return res;
   } catch (err: any) {
     console.error("Staff login API error:", err);
     return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });

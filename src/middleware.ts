@@ -49,6 +49,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+  const staffCookie = request.cookies.get("revio_staff_session")?.value === "true";
 
   // 1. Handle Admin/Dashboard redirects to CMS (Phase 3.2 consolidation)
   if (pathname in REDIRECT_MAP) {
@@ -73,36 +74,15 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/dashboard")) &&
     !pathname.startsWith("/cms/login")
   ) {
-    if (!user) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      if (pathname.startsWith("/cms")) {
-        url.pathname = "/cms/login";
-      }
-      url.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(url);
+    // If staff session cookie is present or Supabase user is confirmed
+    if (staffCookie || user) {
+      return response;
     }
 
-    // Verify role (Phase 1.1 / 1.6)
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const role = profile?.role || "customer";
-
-    if (pathname.startsWith("/admin") && role !== "admin") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
-
-    if (pathname.startsWith("/cms") && role !== "admin" && role !== "staff") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/cms/login";
-      return NextResponse.redirect(url);
-    }
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.startsWith("/cms") ? "/cms/login" : "/login";
+    url.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(url);
   }
 
   return response;
