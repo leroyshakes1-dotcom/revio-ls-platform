@@ -14,16 +14,12 @@ export async function POST(request: Request) {
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
-      return NextResponse.json({ success: false, error: "Database configuration error." }, { status: 500 });
+    if (!supabaseUrl || !anonKey) {
+      return NextResponse.json({ success: false, error: "Database configuration error: Missing Supabase URL or Anon Key." }, { status: 500 });
     }
-
-    const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false }
-    });
 
     const staffEmail = "staff@revioautomotive.com";
     const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
@@ -38,44 +34,58 @@ export async function POST(request: Request) {
       password: staffPassword
     });
 
-    // If user doesn't exist yet, provision account via admin client and retry
-    if (authError || !authData.session) {
-      try {
-        const { data: newUser } = await adminClient.auth.admin.createUser({
-          email: staffEmail,
-          password: staffPassword,
-          email_confirm: true
-        });
+    // If user doesn't exist yet, provision account via admin client (if available) or standard signUp
+    if (authError || !authData?.session) {
+      if (serviceRoleKey) {
+        try {
+          const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+            auth: { persistSession: false }
+          });
+          const { data: newUser } = await adminClient.auth.admin.createUser({
+            email: staffEmail,
+            password: staffPassword,
+            email_confirm: true
+          });
 
-        if (newUser?.user) {
-          await Promise.all([
-            adminClient.from("profiles").upsert({
-              id: newUser.user.id,
-              role: "staff",
-              full_name: "Revio Staff Account",
-              email: staffEmail
-            }),
-            adminClient.from("staff_users").upsert({
-              id: newUser.user.id,
-              full_name: "Revio Staff Account",
-              email: staffEmail,
-              role: "owner"
-            })
-          ]);
+          if (newUser?.user) {
+            await Promise.all([
+              adminClient.from("profiles").upsert({
+                id: newUser.user.id,
+                role: "staff",
+                full_name: "Revio Staff Account",
+                email: staffEmail
+              }),
+              adminClient.from("staff_users").upsert({
+                id: newUser.user.id,
+                full_name: "Revio Staff Account",
+                email: staffEmail,
+                role: "owner"
+              })
+            ]);
+          }
+        } catch (err) {
+          console.warn("User provisioning retry error:", err);
         }
-
-        const retry = await anonClient.auth.signInWithPassword({
-          email: staffEmail,
-          password: staffPassword
-        });
-        authData = retry.data;
-        authError = retry.error;
-      } catch (err) {
-        console.warn("User provisioning retry error:", err);
+      } else {
+        try {
+          await anonClient.auth.signUp({
+            email: staffEmail,
+            password: staffPassword
+          });
+        } catch (err) {
+          console.warn("SignUp fallback error:", err);
+        }
       }
+
+      const retry = await anonClient.auth.signInWithPassword({
+        email: staffEmail,
+        password: staffPassword
+      });
+      authData = retry.data;
+      authError = retry.error;
     }
 
-    if (authError || !authData.session) {
+    if (authError || !authData?.session) {
       return NextResponse.json({ success: false, error: authError?.message || "Auth failed." }, { status: 401 });
     }
 
