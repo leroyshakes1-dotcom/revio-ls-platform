@@ -58,15 +58,16 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
           setLoading(false);
 
           // Update profile role in background without blocking page render
-          supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle()
-            .then(({ data: profile }) => {
+          (async () => {
+            try {
+              const { data: profile } = await supabase
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .maybeSingle();
               if (profile?.role) setUserRole(profile.role);
-            })
-            .catch(() => {});
+            } catch {}
+          })();
           return;
         }
 
