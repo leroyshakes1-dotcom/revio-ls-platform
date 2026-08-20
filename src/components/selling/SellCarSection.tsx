@@ -15,6 +15,7 @@ export default function SellCarSection() {
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -25,6 +26,7 @@ export default function SellCarSection() {
   const handleSubmitValuation = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
 
     try {
       const response = await fetch('/api/sell', {
@@ -38,18 +40,18 @@ export default function SellCarSection() {
           year: year,
           mileage: mileage,
           email: "",
-          notes: `[UNIFIED-SELL-REQUEST] Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"} | Location: ${town}`
+          notes: `Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"} | Location: ${town}`
         })
       });
 
       if (!response.ok) {
-        throw new Error('Failed to submit valuation request');
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to submit valuation request');
       }
 
       setSubmitted(true);
-    } catch (err) {
-      // Fallback
-      console.error(err);
+    } catch (err: any) {
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }

@@ -38,14 +38,15 @@ export default function InspectionPage() {
       if (!response.ok) {
         throw new Error('Failed to submit booking');
       }
-    } catch (err) {
-      console.error(err);
-    }
-
-    setTimeout(() => {
+      
       setBookingConfirmed(false);
       alert("Inspection Booking Confirmed! A Revio Master Inspector will arrive at your location in Namibia.");
-    }, 1200);
+    } catch (err) {
+      console.error(err);
+      setBookingConfirmed(false);
+      setError("Booking failed.");
+      alert("Failed to submit booking. Please try again.");
+    }
   };
 
   return (

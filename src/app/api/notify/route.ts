@@ -26,14 +26,17 @@ export async function POST(request: Request) {
         name: customerName,
         phone,
         email,
-        type: type || 'consultation',
-        notes: `[Location: ${location || 'Unknown'}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`
+        lead_type: type || 'consultation',
+        notes: `[Location: ${location || 'Unknown'}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`,
+        status: 'new',
+        source: 'website_direct'
       }])
       .select('id')
       .single();
 
     if (dbError) {
       console.error('Supabase error inserting lead:', dbError);
+      return NextResponse.json({ success: false, error: 'Failed to save submission' }, { status: 500 });
     }
 
     // Send email via Resend

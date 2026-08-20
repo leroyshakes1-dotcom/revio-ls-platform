@@ -40,9 +40,11 @@ export async function POST(request: Request) {
       {
         name,
         email,
+        phone: body.phone || '',
         notes: message,
         lead_type: 'contact',
-        status: 'new'
+        status: 'new',
+        source: 'contact_form'
       }
     ]);
     

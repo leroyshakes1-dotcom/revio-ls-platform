@@ -6,7 +6,6 @@ import { MapPin, Phone, Mail, Clock, Send, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-import { notifyOwner } from "@/lib/ownerNotifications";
 
 export default function ContactPage() {
     const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
@@ -37,13 +36,6 @@ export default function ContactPage() {
                 throw new Error(data.error || "Failed to submit form");
             }
 
-            await notifyOwner({
-                name: form.name,
-                email: form.email,
-                phone: form.phone || "+264 81 684 3094",
-                type: "consultation",
-                notes: `Subject: ${form.subject}\n\n${form.message}`
-            });
             setSuccess(true);
             setForm({ name: "", email: "", phone: "", subject: "", message: "" });
         } catch {

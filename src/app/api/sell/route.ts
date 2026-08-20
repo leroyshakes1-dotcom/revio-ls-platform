@@ -5,7 +5,7 @@ import { sendSMSNotification } from '@/lib/sms';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, phone, make, model, year, mileage, email } = body;
+    const { name, phone, make, model, year, mileage, email, notes } = body;
     
     // Server-side validation
     if (!name || typeof name !== 'string') {
@@ -24,28 +24,47 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Year and mileage must be numbers' }, { status: 400 });
     }
     
-    // Insert into Supabase leads table
-    const { data, error } = await supabase.from('leads').insert([
+    // Insert into sell_submissions table (visible in CMS → Sell Submissions)
+    const { data, error } = await supabase.from('sell_submissions').insert([
       {
-        name,
-        phone,
+        seller_name: name,
+        whatsapp_number: phone,
         email: email || '',
-        notes: `Vehicle Details: ${year} ${make} ${model}, Mileage: ${mileage}km`,
-        lead_type: 'valuation',
+        make,
+        model,
+        year: Number(year),
+        mileage: Number(mileage),
+        town: 'Windhoek',
+        notes: notes || `Asking Price: Open Offer`,
         status: 'new'
       }
     ]).select('id').single();
     
     if (error) {
-      console.error('Supabase error:', error);
-      return NextResponse.json({ error: 'Failed to submit form' }, { status: 500 });
+      console.error('Supabase sell_submissions insert error:', error);
+      // Fallback: also try inserting into leads table
+      const { error: leadErr } = await supabase.from('leads').insert([
+        {
+          name,
+          phone,
+          email: email || '',
+          notes: `Vehicle Details: ${year} ${make} ${model}, Mileage: ${mileage}km`,
+          lead_type: 'valuation',
+          status: 'new',
+          source: 'sell_form'
+        }
+      ]);
+      if (leadErr) {
+        console.error('Supabase leads fallback error:', leadErr);
+        return NextResponse.json({ error: 'Failed to submit form' }, { status: 500 });
+      }
     }
 
     // Send instant SMS alert to staff
     const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} from ${name} (${phone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
     await sendSMSNotification(smsText);
 
-    return NextResponse.json({ success: true, id: data.id });
+    return NextResponse.json({ success: true, id: data?.id });
     
   } catch (err) {
     console.error('Sell API error:', err);

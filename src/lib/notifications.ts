@@ -22,14 +22,14 @@ export async function notifyStaff(payload: NotificationPayload) {
     try {
       await supabase.from("bookings").insert([
         {
-          type: "inspection",
+          type: payload.type === "booking" ? "test_drive" : "inspection",
           customer_name: payload.customerName,
           phone: payload.phone,
           email: payload.email || "not-provided@revio.com",
-          vehicle_title: payload.vehicleTitle || "General Inspection",
+          vehicle_title: payload.vehicleTitle || "General Inquiry",
           preferred_date: payload.preferredDate || new Date().toISOString().split("T")[0],
-          location: payload.location || "Windhoek",
-          notes: payload.notes || "Standard 150-Point Inspection Request",
+          preferred_location: payload.location || "Windhoek",
+          notes: payload.notes || "Standard Booking Request",
           status: "pending",
         },
       ]);
@@ -41,7 +41,7 @@ export async function notifyStaff(payload: NotificationPayload) {
     try {
       await supabase.from("leads").insert([
         {
-          customer_name: payload.customerName,
+          name: payload.customerName,
           phone: payload.phone,
           email: payload.email || "not-provided@revio.com",
           lead_type: payload.type,

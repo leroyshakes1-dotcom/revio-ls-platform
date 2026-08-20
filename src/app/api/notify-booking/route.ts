@@ -28,21 +28,20 @@ export async function POST(request: Request) {
     const { data: dbData, error: dbError } = await supabase
       .from('bookings')
       .insert([{
-        user_id: null,
         vehicle_id: vehicle,
         status: 'pending',
-        date: date,
+        preferred_date: date,
         type: 'inspection',
         customer_name: name,
         phone: phone,
-        notes: `[Package: ${packageType}] [Location: ${location}]`,
-        requested_date: date
+        notes: `[Package: ${packageType}] [Location: ${location}]`
       }])
       .select('id')
       .single();
 
     if (dbError) {
       console.error('Supabase error inserting booking:', dbError);
+      return NextResponse.json({ success: false, error: 'Failed to save booking' }, { status: 500 });
     }
 
     // Send email via Resend
