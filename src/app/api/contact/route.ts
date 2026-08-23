@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
+import { sendSMSNotification } from '@/lib/sms';
 
-// In-memory rate limiting (for demo/simple purposes)
-// Format: { ip: timestamp }
 const rateLimitMap = new Map<string, number>();
 
 export async function POST(request: Request) {
@@ -10,17 +9,17 @@ export async function POST(request: Request) {
     const ip = request.headers.get('x-forwarded-for') || 'unknown';
     const now = Date.now();
     
-    // Rate limit: 1 submission per 60 seconds
+    // Rate limit: 3s cooldown
     const lastSubmission = rateLimitMap.get(ip);
-    if (lastSubmission && now - lastSubmission < 60000) {
+    if (lastSubmission && now - lastSubmission < 3000) {
       return NextResponse.json(
-        { error: 'Too many submissions. Please wait a minute.' },
+        { error: 'Please wait a moment before resubmitting.' },
         { status: 429 }
       );
     }
     
     const body = await request.json();
-    const { name, email, message } = body;
+    const { name, email, message, phone } = body;
     
     // Server-side validation
     if (!name || typeof name !== 'string') {
@@ -31,8 +30,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
     }
     
-    if (!message || typeof message !== 'string' || message.length < 10) {
-      return NextResponse.json({ error: 'Message must be at least 10 characters' }, { status: 400 });
+    if (!message || typeof message !== 'string' || message.length < 5) {
+      return NextResponse.json({ error: 'Message must be at least 5 characters' }, { status: 400 });
     }
     
     const supabase = getAdminSupabase();
@@ -42,7 +41,7 @@ export async function POST(request: Request) {
       {
         name,
         email,
-        phone: body.phone || '',
+        phone: phone || '+264 81 684 3094',
         notes: message,
         lead_type: 'contact',
         status: 'new',
@@ -57,6 +56,10 @@ export async function POST(request: Request) {
     
     rateLimitMap.set(ip, now);
     
+    // Send instant SMS alert to staff
+    const smsText = `REVIO ALERT: New Contact Message from ${name} (${phone || email}): ${message.slice(0, 100)}`;
+    await sendSMSNotification(smsText);
+
     return NextResponse.json({ success: true });
     
   } catch (err) {

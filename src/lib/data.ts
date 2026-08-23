@@ -70,35 +70,15 @@ export async function getVehicles() {
     } catch {}
   }
 
-  const base = dbVehicles.length > 0 ? dbVehicles : MOCK_VEHICLES;
-  const merged = [...localVehicles, ...base];
-  const unique = merged.filter((v, idx, self) => idx === self.findIndex((t) => t.id === v.id));
+  // Combine DB vehicles, local custom vehicles, and mock catalog
+  const combined = [...dbVehicles, ...localVehicles, ...MOCK_VEHICLES];
+  const unique = combined.filter((v, idx, self) => idx === self.findIndex((t) => t.id === v.id));
   return unique.map(normalizeVehicle);
 }
 
 export async function getVehicleById(id: string) {
-  let vehicle = null;
-  try {
-    const { data } = await supabase.from("vehicles").select("*").eq("id", id).maybeSingle();
-    if (data) vehicle = data;
-  } catch {}
-
-  if (!vehicle && typeof window !== "undefined") {
-    try {
-      const stored = localStorage.getItem("revio_custom_vehicles");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        vehicle = parsed.find((v: any) => v.id === id);
-      }
-    } catch {}
-  }
-
-  if (!vehicle) {
-    const found = (Array.isArray(MOCK_VEHICLES) ? MOCK_VEHICLES : []).find((v) => v.id === id) || MOCK_VEHICLES[0];
-    return found ? normalizeVehicle(found) : null;
-  }
-
-  return normalizeVehicle(vehicle);
+  const all = await getVehicles();
+  return all.find((v) => v.id === id) || null;
 }
 
 export async function getDealers() {
@@ -152,14 +132,32 @@ export async function getReviewById(id: string) {
   return reviews.find((r) => r.id === id) || reviews[0];
 }
 
+import { SAMPLE_INSPECTIONS } from "@/data/inspections";
+
 export async function getInspections() {
+  let dbInspections: any[] = [];
   try {
     const { data } = await supabase.from("inspections").select("*");
-    if (data && Array.isArray(data)) return data;
-    return [];
-  } catch {
-    return [];
-  }
+    if (data && Array.isArray(data)) dbInspections = data;
+  } catch {}
+
+  const sampleList = Object.entries(SAMPLE_INSPECTIONS).map(([vId, s]) => ({
+    id: s.id,
+    vehicle_id: s.vehicleId || vId,
+    inspector_name: s.inspectorName || "Herman van Zyl (Revio Master Inspector #04)",
+    overall_score: s.overallScore || 96,
+    exterior_score: 96,
+    interior_score: 95,
+    mechanical_score: 97,
+    paint_thickness_avg: 112,
+    diagnostic_codes: "OBD-II Clean — Zero Fault Codes",
+    notes: "Vehicle passed all 150-Point Diagnostic Checks.",
+    status: "completed",
+    created_at: new Date().toISOString()
+  }));
+
+  const combined = [...dbInspections, ...sampleList];
+  return combined.filter((i, idx, self) => idx === self.findIndex((t) => t.vehicle_id === i.vehicle_id));
 }
 
 export async function getLeads() {

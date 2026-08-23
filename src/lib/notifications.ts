@@ -1,10 +1,8 @@
 // src/lib/notifications.ts
 // Reusable Notification Pipeline for Revio Platform
 
-import { supabase } from "./supabase";
-
 export interface NotificationPayload {
-  type: "lead" | "booking" | "inquiry" | "valuation";
+  type: "lead" | "booking" | "inquiry" | "valuation" | "consultation";
   customerName: string;
   phone: string;
   email?: string;
@@ -15,62 +13,31 @@ export interface NotificationPayload {
 }
 
 export async function notifyStaff(payload: NotificationPayload) {
-  const timestamp = new Date().toLocaleString("en-US", { timeZone: "Africa/Windhoek" });
-
-  if (payload.type === "booking") {
-    // Write to Supabase bookings table
-    try {
-      await supabase.from("bookings").insert([
-        {
-          type: payload.type === "booking" ? "test_drive" : "inspection",
-          customer_name: payload.customerName,
-          phone: payload.phone,
-          email: payload.email || "not-provided@revio.com",
-          vehicle_title: payload.vehicleTitle || "General Inquiry",
-          preferred_date: payload.preferredDate || new Date().toISOString().split("T")[0],
-          preferred_location: payload.location || "Windhoek",
-          notes: payload.notes || "Standard Booking Request",
-          status: "pending",
-        },
-      ]);
-    } catch (err) {
-      console.warn("Supabase booking insert warning:", err);
-    }
-  } else {
-    // Write to Supabase leads table
-    try {
-      await supabase.from("leads").insert([
-        {
-          name: payload.customerName,
-          phone: payload.phone,
-          email: payload.email || "not-provided@revio.com",
-          lead_type: payload.type,
-          notes: `[${payload.type.toUpperCase()}] ${payload.vehicleTitle ? `Vehicle: ${payload.vehicleTitle} | ` : ""}${payload.notes || ""}`,
-          status: "new",
-          source: "website_direct",
-        },
-      ]);
-    } catch (err) {
-      console.warn("Supabase lead insert warning:", err);
-    }
-  }
-
-
-  // Webhook dispatch to staff notification channel (e.g., Slack / Resend / WhatsApp Gateway)
   try {
-    const webhookUrl = process.env.OWNER_WEBHOOK_URL;
-    if (webhookUrl) {
-      await fetch(webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: `🚨 *REVIO ${payload.type.toUpperCase()}*: ${payload.customerName} (${payload.phone}) — ${payload.vehicleTitle || "General Inquiry"}. Notes: ${payload.notes || "None"}`,
-        }),
-      });
-    }
-  } catch (err) {
-    // Non-blocking fallback
-  }
+    const res = await fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: payload.customerName,
+        phone: payload.phone,
+        email: payload.email || '',
+        vehicleTitle: payload.vehicleTitle || '',
+        location: payload.location || 'Windhoek',
+        type: payload.type,
+        notes: payload.notes || '',
+        preferredDate: payload.preferredDate || ''
+      })
+    });
 
-  return { success: true, timestamp };
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      console.warn("API /api/notify returned error:", errData);
+      return { success: false, error: errData.error || 'Server error' };
+    }
+
+    return await res.json();
+  } catch (err: any) {
+    console.warn("Failed to dispatch notifyStaff:", err);
+    return { success: false, error: err.message };
+  }
 }
