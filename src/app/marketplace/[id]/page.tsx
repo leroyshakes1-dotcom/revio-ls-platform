@@ -15,7 +15,11 @@ import {
   Heart,
   Calculator,
   FileText,
-  Check
+  Check,
+  MessageSquare,
+  UserCheck,
+  Zap,
+  ExternalLink
 } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { getVehicleById } from "@/lib/data";
@@ -28,6 +32,7 @@ import DealScoreGauge from "@/components/marketplace/DealScoreGauge";
 import PhotoGallery360 from "@/components/marketplace/PhotoGallery360";
 import InspectionReportTab from "@/components/marketplace/InspectionReportTab";
 import FinanceCalculator from "@/components/finance/FinanceCalculator";
+import ConsultationModal from "@/components/consultation/ConsultationModal";
 import { useCurrency } from "@/lib/currencyContext";
 
 export default function VehicleDetailPage() {
@@ -37,6 +42,7 @@ export default function VehicleDetailPage() {
   const [activeTab, setActiveTab] = useState<"overview" | "inspection" | "finance">("overview");
   const { selectedCurrency, formatConverted } = useCurrency();
   const [testDriveModalOpen, setTestDriveModalOpen] = useState(false);
+  const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [testDriveBooked, setTestDriveBooked] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [savingVehicle, setSavingVehicle] = useState(false);
@@ -101,7 +107,7 @@ export default function VehicleDetailPage() {
       });
       setTestDriveBooked(true);
       setTimeout(() => {
-        alert("Test Drive booked successfully! We will contact you shortly.");
+        alert("Test Drive booked successfully! A Revio representative will contact you shortly.");
         setTestDriveBooked(false);
         setTestDriveModalOpen(false);
         setTdName("");
@@ -135,11 +141,11 @@ export default function VehicleDetailPage() {
         if (isSaved) {
           list = list.filter((vId) => vId !== currentVehicle.id);
           setIsSaved(false);
-          alert(`Removed ${currentVehicle.title || "Vehicle"} from your browser favorites.`);
+          alert(`Removed ${currentVehicle.title || "Vehicle"} from your favorites.`);
         } else {
           list.push(currentVehicle.id);
           setIsSaved(true);
-          alert(`Saved ${currentVehicle.title || "Vehicle"}! Sign in to sync across all your devices.`);
+          alert(`Saved ${currentVehicle.title || "Vehicle"} to your favorites!`);
         }
         localStorage.setItem("revio_saved_vehicles", JSON.stringify(list));
       }
@@ -150,8 +156,12 @@ export default function VehicleDetailPage() {
     }
   };
 
+  const whatsappMessage = encodeURIComponent(
+    `Hello Revio Automotive, I am inquiring about the ${currentVehicle.year || 2026} ${currentVehicle.make || ''} ${currentVehicle.model || ''} (${formatCurrency(currentVehicle.price || 0)}) listed on the platform.`
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-left">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-left font-sans">
       {/* Back Link */}
       <Link
         href="/marketplace"
@@ -164,33 +174,36 @@ export default function VehicleDetailPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <RevioConditionBadge condition={vehicle.conditionBadge} size="md" showTooltip />
+            <RevioConditionBadge condition={currentVehicle.conditionBadge} size="md" showTooltip />
             <span className="text-xs font-mono text-zinc-400 bg-dark-800 px-2.5 py-1 rounded-full border border-zinc-700">
-              VIN: {vehicle.vin}
+              VIN: {currentVehicle.vin || "NAM-REVIO-VERIFIED"}
             </span>
             <span className="text-xs font-bold text-cyan-400 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" /> {vehicle.location}, Namibia
+              <MapPin className="w-3.5 h-3.5" /> {currentVehicle.location || "Windhoek"}, Namibia
+            </span>
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              {currentVehicle.sellerType || "Certified Dealer"}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-white">{vehicle.title}</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-white">{currentVehicle.title}</h1>
         </div>
 
         <div className="flex items-center gap-4">
           <div>
             <span className="text-xs uppercase font-bold text-zinc-400 block">Revio Certified Price</span>
-            <p className="text-3xl font-black text-white">{formatCurrency(vehicle.price)}</p>
+            <p className="text-3xl font-black text-orange-400 font-mono">{formatCurrency(currentVehicle.price)}</p>
             {selectedCurrency !== 'NAD' && (
-              <p className="text-sm font-bold text-zinc-400 mt-1">{formatConverted(vehicle.price)}</p>
+              <p className="text-sm font-bold text-zinc-400 mt-1">{formatConverted(currentVehicle.price)}</p>
             )}
           </div>
-          <DealScoreGauge dealScore={vehicle.dealScore} dealResult={dealResult} size="lg" />
+          <DealScoreGauge dealScore={currentVehicle.dealScore} dealResult={dealResult} size="lg" />
         </div>
       </div>
 
       {/* Gallery & Quick Specs Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        {/* Left 2 Cols: 360 Photo Studio Gallery */}
+        {/* Left 2 Cols: 360 Photo Studio Gallery & Tabs */}
         <div className="lg:col-span-2 space-y-6">
           <PhotoGallery360
             images={
@@ -205,7 +218,7 @@ export default function VehicleDetailPage() {
           <div className="flex border-b border-zinc-800 space-x-6 text-sm font-bold pt-4">
             <button
               onClick={() => setActiveTab("overview")}
-              className={`pb-3 transition-colors ${activeTab === "overview"
+              className={`pb-3 transition-colors cursor-pointer ${activeTab === "overview"
                 ? "text-orange-400 border-b-2 border-orange-500"
                 : "text-zinc-400 hover:text-white"
                 }`}
@@ -214,7 +227,7 @@ export default function VehicleDetailPage() {
             </button>
             <button
               onClick={() => setActiveTab("inspection")}
-              className={`pb-3 flex items-center gap-1.5 transition-colors ${activeTab === "inspection"
+              className={`pb-3 flex items-center gap-1.5 transition-colors cursor-pointer ${activeTab === "inspection"
                 ? "text-amber-400 border-b-2 border-amber-500"
                 : "text-zinc-400 hover:text-white"
                 }`}
@@ -224,7 +237,7 @@ export default function VehicleDetailPage() {
             </button>
             <button
               onClick={() => setActiveTab("finance")}
-              className={`pb-3 flex items-center gap-1.5 transition-colors ${activeTab === "finance"
+              className={`pb-3 flex items-center gap-1.5 transition-colors cursor-pointer ${activeTab === "finance"
                 ? "text-emerald-400 border-b-2 border-emerald-500"
                 : "text-zinc-400 hover:text-white"
                 }`}
@@ -237,68 +250,12 @@ export default function VehicleDetailPage() {
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
             <div className="space-y-6">
-              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-4">
-                <h3 className="text-base font-bold text-white">Full Technical Specifications</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Engine</span>
-                    <span className="font-bold text-white">{currentVehicle.engine || "2.8L Turbo"}</span>
-                  </div>
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Horsepower</span>
-                    <span className="font-bold text-white">{currentVehicle.horsepower || 221} HP</span>
-                  </div>
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Torque</span>
-                    <span className="font-bold text-white">{currentVehicle.torque || "500 Nm"}</span>
-                  </div>
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Fuel Economy</span>
-                    <span className="font-bold text-white">{currentVehicle.fuelConsumption || "8.5 L/100km"}</span>
-                  </div>
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Transmission</span>
-                    <span className="font-bold text-white">{currentVehicle.transmission || "Automatic"}</span>
-                  </div>
-                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
-                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Drivetrain</span>
-                    <span className="font-bold text-white">{currentVehicle.drivetrain || "4x4 / AWD"}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
-                <h3 className="text-base font-bold text-white">Vehicle Description</h3>
-                <p className="text-xs text-zinc-300 leading-relaxed">
-                  {currentVehicle.description || "Revio Certified vehicle in top mechanical condition. Inspected and verified by Namibian master automotive technicians."}
-                </p>
-              </div>
-
-              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
-                <h3 className="text-base font-bold text-white">Key Installed Equipment & Packages</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-300">
-                  {(Array.isArray(currentVehicle.features) && currentVehicle.features.length > 0
-                    ? currentVehicle.features
-                    : [
-                        "Revio 150-Point Inspection Verified",
-                        "Leather Upholstery & Climate Control",
-                        "Touchscreen Infotainment & Bluetooth",
-                        "Reverse Camera & Park Distance Control",
-                      ]
-                  ).map((feat: string, idx: number) => (
-                    <div key={idx} className="flex items-center gap-2 bg-dark-900 p-2.5 rounded-lg border border-zinc-800">
-                      <CheckCircle2 className="w-4 h-4 text-orange-400" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {/* L.S Performance Video Review Embed */}
+              {/* L.S Performance Video Review Embed (Top of Overview) */}
               {currentVehicle.youtube_video_id && (
                 <div className="p-6 bg-dark-800 border border-red-500/30 rounded-2xl space-y-4 shadow-2xl">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-black text-white flex items-center gap-2">
-                      <Flame className="w-5 h-5 text-red-500" /> L.S Performance Video Analysis
+                      <Flame className="w-5 h-5 text-red-500" /> L.S Performance Video Road Test & Review
                     </h3>
                     <span className="px-2.5 py-0.5 rounded-full bg-red-600/20 text-red-400 text-[10px] font-black uppercase tracking-wider">
                       Official Review
@@ -315,6 +272,44 @@ export default function VehicleDetailPage() {
                   </div>
                 </div>
               )}
+
+              {/* Technical Specs */}
+              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-4">
+                <h3 className="text-base font-bold text-white">Full Technical Specifications</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Engine & Powertrain</span>
+                    <span className="font-bold text-white">{currentVehicle.specs?.engine || currentVehicle.fuelType || "2.0L Turbo"}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Horsepower</span>
+                    <span className="font-bold text-orange-400 font-mono">{currentVehicle.specs?.horsepower || currentVehicle.horsepower || 200} HP</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Torque</span>
+                    <span className="font-bold text-white font-mono">{currentVehicle.specs?.torque || 400} Nm</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Fuel Consumption</span>
+                    <span className="font-bold text-white">{currentVehicle.specs?.fuelConsumption || "8.2 L/100km"}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Transmission</span>
+                    <span className="font-bold text-white">{currentVehicle.transmission || "Automatic"}</span>
+                  </div>
+                  <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
+                    <span className="text-zinc-400 text-[10px] block uppercase font-bold">Drivetrain</span>
+                    <span className="font-bold text-white">{currentVehicle.specs?.drivetrain || "4x4 / AWD"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
+                <h3 className="text-base font-bold text-white">Vehicle Description & History</h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  {currentVehicle.description || "Revio Certified vehicle in top mechanical condition. Inspected and verified by Namibian master automotive technicians."}
+                </p>
+              </div>
             </div>
           )}
 
@@ -325,49 +320,68 @@ export default function VehicleDetailPage() {
           {activeTab === "finance" && <FinanceCalculator initialPrice={currentVehicle.price} />}
         </div>
 
-        {/* Right 1 Col: Seller & Booking Action Card */}
+        {/* Right 1 Col: Comprehensive Enquiry & Action Box */}
         <div className="lg:col-span-1 space-y-6">
           <div className="p-6 bg-dark-800/90 border border-zinc-800 rounded-3xl space-y-6 shadow-2xl sticky top-24">
             <div className="space-y-3 border-b border-zinc-700/60 pb-4">
               <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider block">
-                Seller Information
+                Direct Seller & Vehicle Information
               </span>
-              <h4 className="text-base font-bold text-white">{currentVehicle.sellerName || currentVehicle.dealership || "Indongo Toyota Windhoek"}</h4>
+              <h4 className="text-base font-bold text-white">{currentVehicle.dealership || currentVehicle.sellerName || "Indongo Toyota Windhoek"}</h4>
               <p className="text-xs text-zinc-400">{currentVehicle.sellerType || "Certified Dealer"} • {currentVehicle.location || "Windhoek"}</p>
               <div className="flex items-center gap-2 text-xs text-zinc-300 font-mono">
                 <Phone className="w-4 h-4 text-emerald-400" />
-                <span>{currentVehicle.sellerPhone || "+264 81 684 3094"}</span>
+                <span>+264 81 684 3094</span>
               </div>
             </div>
 
+            {/* ACTION ENQUIRY BUTTONS */}
             <div className="space-y-3">
               <button
                 onClick={() => setTestDriveModalOpen(true)}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs shadow-ambient-glow transition-all active:scale-95 flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs shadow-ambient-glow transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Calendar className="w-4 h-4" />
-                Book VIP Test Drive in {currentVehicle.location || "Windhoek"}
+                Book VIP Test Drive
               </button>
 
               <button
+                onClick={() => setConsultationModalOpen(true)}
+                className="w-full py-3 rounded-xl bg-[#2E3440] hover:bg-[#3B4252] border border-[#4C566A] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <UserCheck className="w-4 h-4 text-orange-400" />
+                Book Vehicle Advisory Consultation
+              </button>
+
+              <a
+                href={`https://wa.me/264816843094?text=${whatsappMessage}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+              >
+                <MessageSquare className="w-4 h-4" />
+                WhatsApp Dealer / Seller Directly
+              </a>
+
+              <button
                 onClick={() => setActiveTab("inspection")}
-                className="w-full py-3 rounded-xl bg-dark-700 hover:bg-dark-600 border border-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
+                className="w-full py-2.5 rounded-xl bg-dark-700 hover:bg-dark-600 border border-zinc-700 text-zinc-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
-                View Certified Inspection Report
+                View 150-Point Diagnostic Report
               </button>
 
               <button
                 onClick={handleToggleSave}
                 disabled={savingVehicle}
-                className={`w-full py-2.5 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all ${
+                className={`w-full py-2.5 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   isSaved 
                     ? "bg-rose-500/20 border-rose-500/50 text-rose-300 hover:bg-rose-500/30" 
                     : "bg-dark-900 hover:bg-dark-800 border-zinc-800 text-zinc-300 hover:text-white"
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isSaved ? "text-rose-500 fill-rose-500" : "text-rose-500"}`} />
-                {savingVehicle ? "Updating..." : isSaved ? "Saved in Your Dashboard" : "Save Vehicle to Dashboard"}
+                {savingVehicle ? "Updating..." : isSaved ? "Saved in Your Dashboard" : "Save Vehicle to Favorites"}
               </button>
             </div>
 
@@ -381,6 +395,10 @@ export default function VehicleDetailPage() {
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Verified Namibian Registration & VIN</span>
               </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span>150-Point Master Diagnostic Checked</span>
+              </div>
             </div>
           </div>
         </div>
@@ -392,7 +410,7 @@ export default function VehicleDetailPage() {
           <div className="w-full max-w-md bg-dark-900 border border-zinc-700 rounded-3xl p-6 relative space-y-4 text-left">
             <button
               onClick={() => setTestDriveModalOpen(false)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl font-bold"
+              className="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl font-bold cursor-pointer"
             >
               ×
             </button>
@@ -400,7 +418,7 @@ export default function VehicleDetailPage() {
               <Calendar className="w-5 h-5 text-orange-400" /> Book VIP Test Drive
             </h3>
             <p className="text-xs text-zinc-400">
-              Schedule a test drive for <strong className="text-white">{currentVehicle.title}</strong> at {currentVehicle.location}.
+              Schedule a test drive for <strong className="text-white">{currentVehicle.title}</strong> in {currentVehicle.location || "Windhoek"}.
             </p>
 
             <form onSubmit={handleTestDriveSubmit} className="space-y-3 text-xs">
@@ -450,6 +468,13 @@ export default function VehicleDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Consultation Modal */}
+      <ConsultationModal
+        isOpen={consultationModalOpen}
+        onClose={() => setConsultationModalOpen(false)}
+        initialCategory="buying"
+      />
     </div>
   );
 }

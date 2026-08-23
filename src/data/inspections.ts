@@ -119,5 +119,6 @@ export const SAMPLE_INSPECTIONS: Record<string, InspectionReport> = {
   "veh-m340i-2026": createSampleReport("M340I-2026", "veh-m340i-2026", "Platinum", 98),
   "veh-tasman-2026": createSampleReport("TAS-2026", "veh-tasman-2026", "Platinum", 96),
   "veh-tunland-g7": createSampleReport("TUN-G7", "veh-tunland-g7", "Gold", 94),
-  "veh-tunland-v7": createSampleReport("TUN-V7", "veh-tunland-v7", "Gold", 95)
+  "veh-tunland-v7": createSampleReport("TUN-V7", "veh-tunland-v7", "Gold", 95),
+  "veh-private-1": createSampleReport("DMAX-VC", "veh-private-1", "Platinum", 95)
 };
