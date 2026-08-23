@@ -38,7 +38,7 @@ export async function notifyOwner(submission: LeadSubmission) {
 
   // 3. Webhook dispatch (WhatsApp / Twilio / Email gateway integration point)
   try {
-    const webhookUrl = process.env.NEXT_PUBLIC_OWNER_WEBHOOK_URL;
+    const webhookUrl = process.env.OWNER_WEBHOOK_URL;
     if (webhookUrl) {
       await fetch(webhookUrl, {
         method: "POST",

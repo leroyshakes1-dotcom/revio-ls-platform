@@ -55,8 +55,36 @@ export default function TermsOfServicePage() {
           </p>
         </section>
 
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">5. Marketplace Intermediary Notice</h2>
+          <p>
+            Revio Automotive CC operates as a technology marketplace platform and advertising intermediary. Revio does not own, possess, inspect (unless specifically commissioned), warrant, or guarantee vehicles listed by third-party dealers or private sellers. All vehicle transactions are concluded directly between the buyer and the seller. Revio assumes no liability for the condition, title, or fitness of any vehicle.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">6. Limitation of Liability</h2>
+          <p>
+            To the maximum extent permitted by Namibian law, Revio Automotive CC, its directors, employees, and agents shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform, including but not limited to loss of profits, data, or goodwill. Our total aggregate liability shall not exceed the fees paid by you to Revio in the twelve (12) months preceding the event giving rise to the claim.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">7. Acceptable Use</h2>
+          <p>
+            Users may not: submit false vehicle information, use automated bots or scrapers, attempt to gain unauthorized access to staff systems, harass other users or staff, use the platform for money laundering or fraud.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">8. Dispute Resolution</h2>
+          <p>
+            Any dispute arising from these terms shall first be submitted to mediation in Windhoek, Namibia. If mediation fails within 30 days, either party may submit the dispute to the courts of competent jurisdiction in the Republic of Namibia.
+          </p>
+        </section>
+
         <section className="space-y-2 border-t border-[#4C566A] pt-4">
-          <h2 className="text-base font-bold text-white">5. Governing Law</h2>
+          <h2 className="text-base font-bold text-white">9. Governing Law</h2>
           <p>These terms shall be governed by and construed in accordance with the laws of the Republic of Namibia.</p>
           <p className="font-mono text-white">Revio Automotive CC — Reg: Windhoek, Namibia</p>
           <p className="text-revio-orange font-bold font-mono">Phone: +264 81 684 3094 | Email: revioautomotivecc@gmail.com</p>

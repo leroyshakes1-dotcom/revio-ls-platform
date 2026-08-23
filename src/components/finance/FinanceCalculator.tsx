@@ -67,7 +67,7 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
             </div>
             <input
               type="range"
-              min="100000"
+              min="40000"
               max="5000000"
               step="10000"
               value={vehiclePrice}
@@ -236,6 +236,9 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
             </button>
             <p className="text-[10px] text-zinc-400 text-center leading-relaxed">
               ⚠️ <strong>Legal Disclaimer:</strong> Figures are estimates for budgeting purposes only. Actual interest rates, credit approvals, and monthly installments are determined upon formal loan application with authorized Namibian financial institutions.
+            </p>
+            <p className="text-[10px] text-zinc-500 text-center leading-relaxed">
+              Revio Automotive CC is not a registered credit provider, financial services provider, or financial advisor under the Namibia Financial Institutions Supervisory Authority (NAMFISA) or the Bank of Namibia. Pre-approval applications submitted through this calculator are forwarded to authorized Namibian banking institutions for independent credit assessment.
             </p>
           </div>
         </div>

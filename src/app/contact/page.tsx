@@ -1,14 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, Send, ArrowRight } from "lucide-react";
-import { useState } from "react";
-import { supabase } from "@/lib/supabase";
-
+import ConsentCheckbox from "@/components/legal/ConsentCheckbox";
 
 export default function ContactPage() {
     const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
+    const [consent, setConsent] = useState(true);
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -133,8 +132,11 @@ export default function ContactPage() {
                                 <label className="text-xs font-bold text-zinc-400 block mb-1.5">Message *</label>
                                 <textarea required rows={5} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="w-full bg-surface-raised border border-zinc-700 rounded-xl p-3 text-white text-sm resize-none" placeholder="Tell us how we can help..." />
                             </div>
-                            <button type="submit" disabled={loading}
-                                className="w-full py-3.5 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <div className="py-1">
+                                <ConsentCheckbox checked={consent} onChange={setConsent} />
+                            </div>
+                            <button type="submit" disabled={loading || !consent}
+                                className="w-full py-3.5 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:cursor-not-allowed">
                                 {loading ? "Sending..." : <><Send className="w-4 h-4" /> Send Message</>}
                             </button>
                         </form>

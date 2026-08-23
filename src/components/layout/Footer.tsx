@@ -96,7 +96,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-surface-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
-          <p>© {new Date().getFullYear()} Revio Automotive | L.S Performance — Namibia. All Rights Reserved.</p>
+          <div className="space-y-1">
+            <p className="text-[10px] text-zinc-600">Revio Automotive CC is a marketplace facilitator and does not own or warrant vehicles listed by third-party sellers.</p>
+            <p>© {new Date().getFullYear()} Revio Automotive | L.S Performance — Namibia. All Rights Reserved.</p>
+          </div>
           <div className="flex gap-5">
             {[
               ["/privacy",  "Privacy Policy"],

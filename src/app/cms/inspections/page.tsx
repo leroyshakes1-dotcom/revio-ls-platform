@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { getVehicles } from "@/lib/data";
-import { ShieldCheck, Plus, Pencil, CheckCircle2, X, AlertTriangle, Search, FileText, Check, Car } from "lucide-react";
+import { ShieldCheck, Plus, Pencil, CheckCircle2, X, AlertTriangle, Search, FileText, Check, Car, Trash2 } from "lucide-react";
 
 const EMPTY_INSPECTION = {
   vehicle_id: "",
@@ -97,10 +97,11 @@ export default function CMSInspectionsPage() {
 
       // Update vehicles.inspectionScore in Supabase
       if (form.vehicle_id) {
-        await supabase
+        const { error: vError } = await supabase
           .from("vehicles")
           .update({ inspection_score: payload.overall_score })
           .eq("id", form.vehicle_id);
+        if (vError) throw vError;
       }
 
       alert(editId ? "150-Point Inspection Report updated!" : "150-Point Inspection Report created!");
@@ -110,6 +111,18 @@ export default function CMSInspectionsPage() {
       alert("Error saving inspection report: " + err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to permanently delete this inspection report?")) return;
+    try {
+      const { error } = await supabase.from("inspections").delete().eq("id", id);
+      if (error) throw error;
+      setInspections(inspections.filter((i) => i.id !== id));
+      alert("Inspection report deleted successfully.");
+    } catch (err: any) {
+      alert("Error deleting inspection report: " + err.message);
     }
   };
 
@@ -216,6 +229,12 @@ export default function CMSInspectionsPage() {
                   className="px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition-colors flex items-center gap-1"
                 >
                   <Pencil className="w-3.5 h-3.5" /> Edit Checklist
+                </button>
+                <button
+                  onClick={() => handleDelete(insp.id)}
+                  className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               </div>
             </div>

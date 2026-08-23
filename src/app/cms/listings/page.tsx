@@ -453,6 +453,66 @@ export default function CMSListingsPage() {
                 </div>
               </div>
 
+              {/* Additional Details */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-zinc-300 font-bold block mb-1">Location (City)</label>
+                  <input
+                    type="text"
+                    value={formData.location_city}
+                    onChange={(e) => setFormData({ ...formData, location_city: e.target.value })}
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-zinc-300 font-bold block mb-1">Dealership Name</label>
+                  <input
+                    type="text"
+                    value={formData.dealership}
+                    onChange={(e) => setFormData({ ...formData, dealership: e.target.value })}
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-zinc-300 font-bold block mb-1">Seller Type</label>
+                  <select
+                    value={formData.seller_type}
+                    onChange={(e) => setFormData({ ...formData, seller_type: e.target.value })}
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white cursor-pointer"
+                  >
+                    <option value="Certified Dealer">Certified Dealer</option>
+                    <option value="Private Seller">Private Seller</option>
+                    <option value="Revio Verified">Revio Verified</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-zinc-300 font-bold block mb-1">Body Type</label>
+                  <select
+                    value={formData.body_type}
+                    onChange={(e) => setFormData({ ...formData, body_type: e.target.value })}
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white cursor-pointer"
+                  >
+                    <option value="Sedan">Sedan</option>
+                    <option value="SUV / Crossover">SUV / Crossover</option>
+                    <option value="Bakkie / Pickup">Bakkie / Pickup</option>
+                    <option value="Coupe">Coupe</option>
+                    <option value="Hatchback">Hatchback</option>
+                    <option value="Wagon / Estate">Wagon / Estate</option>
+                    <option value="Convertible">Convertible</option>
+                    <option value="Van / MPV">Van / MPV</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-zinc-300 font-bold block mb-1">Market Price (NAD)</label>
+                  <input
+                    type="number"
+                    value={formData.market_price_nad}
+                    onChange={(e) => setFormData({ ...formData, market_price_nad: Number(e.target.value) })}
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                  />
+                </div>
+              </div>
+
               {/* Card Scores Section */}
               <div className="p-4 rounded-2xl bg-[#2E3440] border border-revio-orange/30 space-y-3">
                 <h4 className="text-xs font-black text-revio-orange uppercase tracking-wider flex items-center gap-1.5">

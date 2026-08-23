@@ -6,9 +6,12 @@ import { getVehicles, getLeads, getInspections, getReviews, getDealers } from "@
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { Car, Users, Calendar, Flame, ShieldCheck, ArrowUpRight, Clock, Plus, CheckCircle2, DollarSign, Send, TrendingUp, Award } from "lucide-react";
 
+import { supabase } from "@/lib/supabase";
+
 export default function CMSDashboardPage() {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
+  const [sellSubmissions, setSellSubmissions] = useState<any[]>([]);
   const [inspections, setInspections] = useState<any[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
   const [dealers, setDealers] = useState<any[]>([]);
@@ -27,8 +30,16 @@ export default function CMSDashboardPage() {
       getReviews(),
       getDealers(),
     ]);
+
+    let rawSubmissions: any[] = [];
+    try {
+      const { data: subs } = await supabase.from("sell_submissions").select("*").order("created_at", { ascending: false });
+      if (subs) rawSubmissions = subs;
+    } catch {}
+
     setVehicles(Array.isArray(v) ? v : []);
     setLeads(Array.isArray(l) ? l : []);
+    setSellSubmissions(rawSubmissions);
     setInspections(Array.isArray(i) ? i : []);
     setReviews(Array.isArray(r) ? r : []);
     setDealers(Array.isArray(d) ? d : []);
@@ -45,13 +56,28 @@ export default function CMSDashboardPage() {
   }
 
   const safeLeads = Array.isArray(leads) ? leads : [];
+  const safeSellSubmissions = Array.isArray(sellSubmissions) ? sellSubmissions : [];
   const safeInspections = Array.isArray(inspections) ? inspections : [];
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
   const safeReviews = Array.isArray(reviews) ? reviews : [];
   const safeDealers = Array.isArray(dealers) ? dealers : [];
 
   const newLeads = safeLeads.filter((l) => l.status === "new" || !l.status);
-  const valuationRequests = safeLeads.filter((l) => l.type === "valuation" || l.lead_type === "valuation");
+  
+  // Format sell submissions to unify with valuation requests
+  const formattedSellSubmissions = safeSellSubmissions.map((s) => ({
+    id: s.id,
+    name: s.seller_name,
+    customer_name: s.seller_name,
+    vehicle_title: `${s.year || ""} ${s.make || ""} ${s.model || ""}`.trim(),
+    notes: s.notes || `Asking Price: ${s.asking_price ? formatCurrency(s.asking_price) : "Open Offer"}`,
+    status: s.status || "new",
+  }));
+
+  const valuationRequests = [
+    ...formattedSellSubmissions,
+    ...safeLeads.filter((l) => l.type === "valuation" || l.lead_type === "valuation")
+  ];
   const pendingInspections = safeInspections.filter((i) => i.status === "pending" || !i.status);
 
   // Calculate Total Inventory Value (NAD)

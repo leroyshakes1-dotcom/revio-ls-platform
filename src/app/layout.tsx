@@ -3,6 +3,8 @@ import "./globals.css";
 import { AmbientProvider } from "@/lib/ambientContext";
 import ClientLayout from "./ClientLayout";
 
+import CookieBanner from "@/components/legal/CookieBanner";
+
 export const metadata: Metadata = {
   title: "Revio Automotive × L.S Performance | Namibia's Premier Automotive Ecosystem",
   description:
@@ -20,6 +22,7 @@ export default function RootLayout({
         <AmbientProvider>
           <ClientLayout>{children}</ClientLayout>
         </AmbientProvider>
+        <CookieBanner />
       </body>
     </html>
   );

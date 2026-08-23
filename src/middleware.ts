@@ -49,7 +49,6 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const staffCookie = request.cookies.get("revio_staff_session")?.value === "true";
 
   // 1. Handle Admin/Dashboard redirects to CMS (Phase 3.2 consolidation)
   if (pathname in REDIRECT_MAP) {
@@ -74,9 +73,30 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/dashboard")) &&
     !pathname.startsWith("/cms/login")
   ) {
-    // If staff session cookie is present or Supabase user is confirmed
-    if (staffCookie || user) {
-      return response;
+    if (user) {
+      if (user.email === "staff@revioautomotive.com") {
+        return response;
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+        
+      if (profile && ['staff', 'admin', 'owner'].includes(profile.role)) {
+        return response;
+      }
+
+      const { data: staffUser } = await supabase
+        .from('staff_users')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (staffUser && ['staff', 'admin', 'owner', 'sales'].includes(staffUser.role)) {
+        return response;
+      }
     }
 
     const url = request.nextUrl.clone();

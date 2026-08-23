@@ -58,7 +58,7 @@ export async function notifyStaff(payload: NotificationPayload) {
 
   // Webhook dispatch to staff notification channel (e.g., Slack / Resend / WhatsApp Gateway)
   try {
-    const webhookUrl = process.env.NEXT_PUBLIC_OWNER_WEBHOOK_URL;
+    const webhookUrl = process.env.OWNER_WEBHOOK_URL;
     if (webhookUrl) {
       await fetch(webhookUrl, {
         method: "POST",

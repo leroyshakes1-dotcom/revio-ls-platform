@@ -1,17 +1,47 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Flame, ArrowLeft, Clock, Star, CheckCircle2, AlertTriangle, Play, ShieldCheck } from "lucide-react";
 import { MOCK_REVIEWS } from "@/data/reviews";
 import { MOCK_VEHICLES } from "@/data/vehicles";
+import { getReviewById } from "@/lib/data";
 
 export default function ReviewDetailPage() {
   const params = useParams();
   const id = params?.id as string;
-  const review = MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0];
+  const [review, setReview] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      if (id) {
+        try {
+          const data = await getReviewById(id);
+          if (data) {
+            setReview(data);
+          } else {
+            setReview(MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0]);
+          }
+        } catch (e) {
+          setReview(MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0]);
+        }
+      }
+      setLoading(false);
+    }
+    load();
+  }, [id]);
+
+  if (loading) {
+    return <div className="p-12 text-center text-white">Loading review...</div>;
+  }
+
+  if (!review) {
+    return <div className="p-12 text-center text-white">Review not found.</div>;
+  }
 
   const matchedVehicle = MOCK_VEHICLES.find((v) => v.id === review.vehicleId);
 

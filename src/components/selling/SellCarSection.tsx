@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { DollarSign, ShieldCheck, CheckCircle2, ArrowRight, Zap, Award, UploadCloud, Camera } from "lucide-react";
+import ConsentCheckbox from "@/components/legal/ConsentCheckbox";
 
 export default function SellCarSection() {
   const [make, setMake] = useState("Toyota");
@@ -12,6 +13,7 @@ export default function SellCarSection() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [town, setTown] = useState("Windhoek");
+  const [consent, setConsent] = useState(true);
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -209,10 +211,20 @@ export default function SellCarSection() {
               </div>
             </div>
 
+            <div className="py-1">
+              <ConsentCheckbox checked={consent} onChange={setConsent} />
+            </div>
+
+            {error && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 font-semibold">
+                {error}
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-2xl shadow-glow-orange transition-all flex items-center justify-center gap-2"
+              disabled={submitting || !consent}
+              className="w-full py-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-2xl shadow-glow-orange transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? "Submitting Vehicle Details..." : "Submit Vehicle for Instant Dealer Offers & Listing"}
               <ArrowRight className="w-4 h-4" />

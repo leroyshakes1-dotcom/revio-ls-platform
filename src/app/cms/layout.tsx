@@ -39,20 +39,12 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const isDemoStaff = typeof window !== "undefined" && localStorage.getItem("revio_staff_demo") === "true";
-        const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "owner" : "owner";
+        const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "staff" : "staff";
         const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
         const { data: { user } } = await supabase.auth.getUser();
 
-        if (isDemoStaff) {
-          setUserEmail(storedEmail);
-          setUserRole(storedRole);
-          setLoading(false);
-          return;
-        }
-
         if (user) {
-          const defaultRole = user.email === "staff@revioautomotive.com" ? "owner" : storedRole;
+          const defaultRole = user.email === "staff@revioautomotive.com" ? "staff" : storedRole;
           setUserEmail(user.email || storedEmail);
           setUserRole(defaultRole);
           setLoading(false);
@@ -96,7 +88,6 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("revio_staff_demo");
       localStorage.removeItem("revio_staff_role");
       localStorage.removeItem("revio_staff_email");
     }

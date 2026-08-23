@@ -38,6 +38,8 @@ export default function VehicleDetailPage() {
   const { selectedCurrency, formatConverted } = useCurrency();
   const [testDriveModalOpen, setTestDriveModalOpen] = useState(false);
   const [testDriveBooked, setTestDriveBooked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [savingVehicle, setSavingVehicle] = useState(false);
   const [tdName, setTdName] = useState("");
   const [tdPhone, setTdPhone] = useState("");
   const [tdDate, setTdDate] = useState("");
@@ -55,6 +57,20 @@ export default function VehicleDetailPage() {
         const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
         setVehicle(found);
       });
+
+      // Check if vehicle is saved
+      (async () => {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            const { data } = await supabase.from("saved_vehicles").select("id").eq("user_id", user.id).eq("vehicle_id", id).maybeSingle();
+            if (data) setIsSaved(true);
+          } else if (typeof window !== "undefined") {
+            const raw = localStorage.getItem("revio_saved_vehicles");
+            if (raw && JSON.parse(raw).includes(id)) setIsSaved(true);
+          }
+        } catch {}
+      })();
     }
   }, [id]);
 
@@ -88,6 +104,43 @@ export default function VehicleDetailPage() {
       setTestDriveBooked(false);
       setTestDriveModalOpen(false);
     }, 1200);
+  };
+
+  const handleToggleSave = async () => {
+    if (savingVehicle) return;
+    setSavingVehicle(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        if (isSaved) {
+          await supabase.from("saved_vehicles").delete().eq("user_id", user.id).eq("vehicle_id", currentVehicle.id);
+          setIsSaved(false);
+          alert(`Removed ${currentVehicle.title || "Vehicle"} from your Saved Vehicles.`);
+        } else {
+          await supabase.from("saved_vehicles").insert([{ user_id: user.id, vehicle_id: currentVehicle.id }]);
+          setIsSaved(true);
+          alert(`Saved ${currentVehicle.title || "Vehicle"} to your Customer Dashboard!`);
+        }
+      } else {
+        // Guest mode with localStorage
+        const stored = localStorage.getItem("revio_saved_vehicles");
+        let list: string[] = stored ? JSON.parse(stored) : [];
+        if (isSaved) {
+          list = list.filter((vId) => vId !== currentVehicle.id);
+          setIsSaved(false);
+          alert(`Removed ${currentVehicle.title || "Vehicle"} from your browser favorites.`);
+        } else {
+          list.push(currentVehicle.id);
+          setIsSaved(true);
+          alert(`Saved ${currentVehicle.title || "Vehicle"}! Sign in to sync across all your devices.`);
+        }
+        localStorage.setItem("revio_saved_vehicles", JSON.stringify(list));
+      }
+    } catch (err: any) {
+      alert("Could not update saved vehicles: " + err.message);
+    } finally {
+      setSavingVehicle(false);
+    }
   };
 
   return (
@@ -298,10 +351,16 @@ export default function VehicleDetailPage() {
               </button>
 
               <button
-                onClick={() => alert(`Saved ${currentVehicle.title || "Vehicle"} to your Customer Dashboard!`)}
-                className="w-full py-2.5 rounded-xl bg-dark-900 hover:bg-dark-800 border border-zinc-800 text-zinc-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2"
+                onClick={handleToggleSave}
+                disabled={savingVehicle}
+                className={`w-full py-2.5 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all ${
+                  isSaved 
+                    ? "bg-rose-500/20 border-rose-500/50 text-rose-300 hover:bg-rose-500/30" 
+                    : "bg-dark-900 hover:bg-dark-800 border-zinc-800 text-zinc-300 hover:text-white"
+                }`}
               >
-                <Heart className="w-4 h-4 text-rose-500" /> Save Vehicle to Dashboard
+                <Heart className={`w-4 h-4 ${isSaved ? "text-rose-500 fill-rose-500" : "text-rose-500"}`} />
+                {savingVehicle ? "Updating..." : isSaved ? "Saved in Your Dashboard" : "Save Vehicle to Dashboard"}
               </button>
             </div>
 
@@ -309,7 +368,7 @@ export default function VehicleDetailPage() {
             <div className="pt-2 border-t border-zinc-800 space-y-2 text-[11px] text-zinc-400">
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Revio Escrow Protection Guarantee</span>
+                <span>Revio Certified Marketplace</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-400" />

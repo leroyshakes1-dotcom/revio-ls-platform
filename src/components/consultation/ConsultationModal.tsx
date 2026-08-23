@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, ShieldCheck, Phone, User, Mail, MapPin, MessageSquare, X } from "lucide-react";
+import ConsentCheckbox from "@/components/legal/ConsentCheckbox";
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("Windhoek");
   const [notes, setNotes] = useState("");
+  const [consent, setConsent] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -202,10 +204,14 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
               </div>
             </div>
 
+            <div className="py-1">
+              <ConsentCheckbox checked={consent} onChange={setConsent} />
+            </div>
+
             <button
               type="submit"
-              disabled={submitted}
-              className="w-full py-3.5 px-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange transition-all active:scale-95 flex items-center justify-center gap-2"
+              disabled={submitted || !consent}
+              className="w-full py-3.5 px-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
             >
               {submitted ? "Dispatching Notification..." : "Submit Consultation Request"}
             </button>

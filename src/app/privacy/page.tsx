@@ -63,8 +63,47 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
 
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">5. Cookies & Local Storage</h2>
+          <p>
+            We use session cookies for authentication, localStorage for preferences and cached vehicle data. We do not use third-party advertising cookies.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">6. Third-Party Data Processors</h2>
+          <p>We utilize the following processors:</p>
+          <ul className="list-disc pl-5 space-y-1 text-zinc-300">
+            <li>Supabase (PostgreSQL database hosting, EU/US)</li>
+            <li>Vercel (web hosting, global CDN)</li>
+            <li>YouTube (video embeds)</li>
+            <li>Twilio (SMS notifications, if configured)</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">7. Your Data Rights</h2>
+          <p>
+            Under Namibian law you have the right to access your data, request correction, request deletion, and withdraw consent. Contact revioautomotivecc@gmail.com to exercise these rights.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">8. Cross-Border Data Transfers</h2>
+          <p>
+            Your data may be processed on servers outside Namibia through our cloud infrastructure providers. All transfers are protected by industry-standard encryption.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-white">9. Data Retention</h2>
+          <p>
+            Vehicle listings are retained while active + 12 months after delisting. Customer leads are retained for 24 months. Account data is retained until account deletion is requested.
+          </p>
+        </section>
+
         <section className="space-y-2 border-t border-[#4C566A] pt-4">
-          <h2 className="text-base font-bold text-white">5. Contact Us</h2>
+          <h2 className="text-base font-bold text-white">10. Contact Us</h2>
           <p>For data inquiry requests or updates regarding your submitted vehicle leads, contact:</p>
           <p className="font-mono text-white">Revio Automotive CC — Windhoek, Namibia</p>
           <p className="text-revio-orange font-bold font-mono">Phone: +264 81 684 3094 | Email: revioautomotivecc@gmail.com</p>

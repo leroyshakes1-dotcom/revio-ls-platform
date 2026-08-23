@@ -2,14 +2,33 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+const rateLimitMap = new Map<string, { count: number; timestamp: number }>();
+
 export async function POST(request: Request) {
   try {
+    const ip = request.headers.get("x-forwarded-for") || "unknown";
+    const now = Date.now();
+    const windowMs = 60000;
+    
+    const record = rateLimitMap.get(ip);
+    if (record && now - record.timestamp < windowMs) {
+      if (record.count >= 5) {
+        return NextResponse.json({ success: false, error: "Too many attempts" }, { status: 429 });
+      }
+      rateLimitMap.set(ip, { count: record.count + 1, timestamp: record.timestamp });
+    } else {
+      rateLimitMap.set(ip, { count: 1, timestamp: now });
+    }
+
     const { passcode } = await request.json();
     if (!passcode) {
       return NextResponse.json({ success: false, error: "Passcode is required." }, { status: 400 });
     }
 
-    const masterPasscode = process.env.STAFF_PASSCODE || "REVIO2026";
+    const masterPasscode = process.env.STAFF_PASSCODE;
+    if (!masterPasscode) {
+      return NextResponse.json({ success: false, error: "Staff login not configured" }, { status: 500 });
+    }
     if (passcode.trim().toUpperCase() !== masterPasscode.toUpperCase()) {
       return NextResponse.json({ success: false, error: "Invalid staff passcode." }, { status: 401 });
     }
@@ -23,7 +42,10 @@ export async function POST(request: Request) {
     }
 
     const staffEmail = "staff@revioautomotive.com";
-    const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
+    const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD;
+    if (!staffPassword) {
+      return NextResponse.json({ success: false, error: "Staff login not configured" }, { status: 500 });
+    }
 
     const cookieStore = cookies();
     const responseCookies: { name: string; value: string; options: any }[] = [];
@@ -116,7 +138,8 @@ export async function POST(request: Request) {
     // Set staff session cookie
     res.cookies.set("revio_staff_session", "true", {
       path: "/",
-      httpOnly: false,
+      httpOnly: true,
+      secure: true,
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 7,
     });

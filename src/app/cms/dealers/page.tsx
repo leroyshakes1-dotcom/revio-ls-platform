@@ -65,7 +65,7 @@ export default function CMSDealersPage() {
       phone: d.phone || "",
       email: d.email || "",
     });
-    setEditId(d.id || d.slug);
+    setEditId(d.id);
     setModalOpen(true);
   };
 
@@ -84,7 +84,13 @@ export default function CMSDealersPage() {
 
     try {
       if (editId) {
-        const { error } = await supabase.from("dealers").update(newDealer).eq("slug", editId);
+        const updatePayload = {
+          ...formData,
+          slug,
+          verified: true,
+          status: "active",
+        };
+        const { error } = await supabase.from("dealers").update(updatePayload).eq("id", editId);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("dealers").insert([newDealer]);
@@ -114,17 +120,17 @@ export default function CMSDealersPage() {
     alert(editId ? "Dealer profile updated!" : "Verified Dealer Account Created!");
   };
 
-  const handleDelete = async (slug: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this dealer storefront profile?")) return;
     try {
-      const { error } = await supabase.from("dealers").delete().eq("slug", slug);
+      const { error } = await supabase.from("dealers").delete().eq("id", id);
       if (error) throw error;
     } catch (err: any) {
       alert("Error deleting dealer: " + err.message);
       return;
     }
 
-    const updated = dealers.filter((d) => d.slug !== slug && d.id !== slug);
+    const updated = dealers.filter((d) => d.id !== id);
     setDealers(updated);
     if (typeof window !== "undefined") {
       try {
@@ -200,7 +206,7 @@ export default function CMSDealersPage() {
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                   <button
-                    onClick={() => handleDelete(d.slug || d.id)}
+                    onClick={() => handleDelete(d.id)}
                     className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
