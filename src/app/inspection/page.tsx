@@ -41,16 +41,23 @@ export default function InspectionPage() {
       
       setBookingConfirmed(false);
       alert("Inspection Booking Confirmed! A Revio Master Inspector will arrive at your location in Namibia.");
+      setFormData({
+        vehicle: "",
+        location: "Windhoek",
+        package: "150-Point Full Digital (N$ 1,450)",
+        date: "",
+        contactInfo: ""
+      });
     } catch (err) {
       console.error(err);
       setBookingConfirmed(false);
-      setError("Booking failed.");
-      alert("Failed to submit booking. Please try again.");
+      setError("Booking failed. Please try again or contact us directly.");
+      alert("Failed to submit booking. Please check details and try again.");
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 text-left">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 text-left font-sans">
       {/* Header Banner */}
       <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-dark-800 via-dark-800 to-amber-950/40 border border-amber-500/40 shadow-2xl space-y-4">
         <div className="flex items-center gap-2">
@@ -108,7 +115,7 @@ export default function InspectionPage() {
                     value={formData.vehicle}
                     onChange={e => setFormData({ ...formData, vehicle: e.target.value })}
                     placeholder="e.g. 2023 Toyota Hilux 2.8 GD-6"
-                    className="w-full bg-dark-900 border border-zinc-700 rounded-xl p-3 text-white"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
@@ -116,7 +123,7 @@ export default function InspectionPage() {
                   <select
                     value={formData.location}
                     onChange={e => setFormData({ ...formData, location: e.target.value })}
-                    className="w-full bg-dark-900 border border-zinc-700 rounded-xl p-3 text-white font-bold"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                   >
                     <option value="Windhoek">Windhoek (Central Hub)</option>
                     <option value="Swakopmund">Swakopmund & Coastal Region</option>
@@ -132,7 +139,7 @@ export default function InspectionPage() {
                   <select
                     value={formData.package}
                     onChange={e => setFormData({ ...formData, package: e.target.value })}
-                    className="w-full bg-dark-900 border border-zinc-700 rounded-xl p-3 text-white font-bold"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                   >
                     <option value="150-Point Full Digital (N$ 1,450)">150-Point Comprehensive Digital (N$ 1,450)</option>
                     <option value="Pre-Purchase Motorsport Telemetry (N$ 2,200)">Pre-Purchase Supercar & 4x4 Telemetry (N$ 2,200)</option>
@@ -145,7 +152,7 @@ export default function InspectionPage() {
                     required
                     value={formData.date}
                     onChange={e => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full bg-dark-900 border border-zinc-700 rounded-xl p-3 text-white font-bold"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                   />
                 </div>
               </div>
@@ -158,7 +165,7 @@ export default function InspectionPage() {
                   value={formData.contactInfo}
                   onChange={e => setFormData({ ...formData, contactInfo: e.target.value })}
                   placeholder="Johan Steenkamp - +264 81 123 4567"
-                  className="w-full bg-dark-900 border border-zinc-700 rounded-xl p-3 text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -196,7 +203,7 @@ export default function InspectionPage() {
         </div>
       ) : (
         /* Live Sample Report */
-        <InspectionReportTab vehicleId="porsche-911-gt3-2024" />
+        <InspectionReportTab vehicleId="veh-1" />
       )}
     </div>
   );

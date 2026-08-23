@@ -10,18 +10,28 @@ interface InspectionReportTabProps {
 
 export default function InspectionReportTab({ vehicleId }: InspectionReportTabProps) {
   const [downloading, setDownloading] = useState(false);
-  const report = SAMPLE_INSPECTIONS[vehicleId] || SAMPLE_INSPECTIONS["porsche-911-gt3-2024"];
+  const defaultReport = SAMPLE_INSPECTIONS["veh-1"] || SAMPLE_INSPECTIONS["porsche-911-gt3-2024"];
+  const report = SAMPLE_INSPECTIONS[vehicleId] || defaultReport || {
+    id: "REV-INSP-CERTIFIED",
+    conditionBadge: "Platinum",
+    inspectorName: "Revio Certified Master Inspector",
+    inspectionDate: "August 2026",
+    overallScore: 96,
+    paintThicknessMicrons: { bonnet: 112, roof: 110, driverDoor: 114, passengerDoor: 112, bootLid: 110, rearQuarter: 115 },
+    categories: [],
+    diagnosticCodes: []
+  };
 
   const handleDownload = () => {
     setDownloading(true);
     setTimeout(() => {
       setDownloading(false);
-      alert(`Downloaded Official Revio Certified Inspection Report PDF: ${report.id}.pdf`);
+      alert(`Downloaded Official Revio Certified Inspection Report PDF: ${report.id || "Report"}.pdf`);
     }, 1200);
   };
 
   return (
-    <div className="space-y-6 text-left">
+    <div className="space-y-6 text-left font-sans">
       {/* Header Banner */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-dark-800 via-dark-700 to-dark-800 border border-zinc-700/80 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -31,13 +41,13 @@ export default function InspectionReportTab({ vehicleId }: InspectionReportTabPr
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 font-extrabold text-xs">
-                Revio {report.conditionBadge} Verified
+                Revio {report.conditionBadge || "Platinum"} Verified
               </span>
               <span className="text-xs font-mono text-zinc-400">{report.id}</span>
             </div>
             <h3 className="text-lg font-bold text-white">150-Point Digital Inspection Summary</h3>
             <p className="text-xs text-zinc-400">
-              Inspected by {report.inspectorName} on {report.inspectionDate}
+              Inspected by {report.inspectorName || "Revio Master Inspector"} on {report.inspectionDate || "August 2026"}
             </p>
           </div>
         </div>
@@ -67,7 +77,7 @@ export default function InspectionReportTab({ vehicleId }: InspectionReportTabPr
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-2">
-          {Object.entries(report.paintThicknessMicrons || {}).map(([key, val]) => (
+          {Object.entries(report.paintThicknessMicrons || { bonnet: 112, roof: 110, driverDoor: 114, passengerDoor: 112, bootLid: 110, rearQuarter: 115 }).map(([key, val]) => (
             <div key={key} className="bg-dark-900 border border-zinc-700/60 p-2.5 rounded-xl text-center">
               <span className="text-[10px] text-zinc-400 uppercase font-bold block truncate">
                 {key.replace(/([A-Z])/g, " $1")}
@@ -81,7 +91,7 @@ export default function InspectionReportTab({ vehicleId }: InspectionReportTabPr
 
       {/* Categories Checklist */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {report.categories.map((cat, idx) => (
+        {(report.categories || []).map((cat, idx) => (
           <div key={idx} className="p-5 bg-dark-800 border border-zinc-800 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-white">{cat.name}</h4>
@@ -91,7 +101,7 @@ export default function InspectionReportTab({ vehicleId }: InspectionReportTabPr
             </div>
 
             <div className="space-y-2">
-              {cat.items.map((item, itemIdx) => (
+              {(cat.items || []).map((item, itemIdx) => (
                 <div
                   key={itemIdx}
                   className="flex items-center justify-between p-2 rounded-lg bg-dark-900/60 text-xs border border-zinc-800"
@@ -119,7 +129,10 @@ export default function InspectionReportTab({ vehicleId }: InspectionReportTabPr
           OBD-II Computer Diagnostic Fault Scan
         </h4>
         <div className="space-y-2">
-          {report.diagnosticCodes.map((code, idx) => (
+          {(report.diagnosticCodes || [
+            { code: "P0000", system: "Engine Control Unit", description: "No Powertrain Fault Codes Detected" },
+            { code: "B0000", system: "Body & SRS Airbags", description: "All Safety Restraints Ready & Active" }
+          ]).map((code, idx) => (
             <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-dark-900 text-xs border border-zinc-800 font-mono">
               <div className="flex items-center gap-3">
                 <span className="px-2 py-0.5 rounded bg-zinc-800 text-emerald-400 font-bold">

@@ -3,10 +3,11 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck, Flame, Car, Search, ArrowRight, CheckCircle2,
   UserCheck, DollarSign, GitCompare, Building2, User, ChevronRight,
-  Sparkles, Zap, BookOpen, Award
+  Sparkles, Zap, BookOpen, Award, Play
 } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { MOCK_REVIEWS, LSReview } from "@/data/reviews";
@@ -14,28 +15,72 @@ import { getVehicles, getReviews } from "@/lib/data";
 import VehicleCard from "@/components/marketplace/VehicleCard";
 import RevioConditionBadge from "@/components/marketplace/RevioConditionBadge";
 import FinanceCalculator from "@/components/finance/FinanceCalculator";
-import AIChatAssistant from "@/components/ai/AIChatAssistant";
 import SellCarSection from "@/components/selling/SellCarSection";
 import BuyingAdviceSection from "@/components/advice/BuyingAdviceSection";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
 import { formatCurrency } from "@/lib/utils";
 
 export default function HomePage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
   const [reviews, setReviews] = useState<LSReview[]>(MOCK_REVIEWS);
+  const [featuredReview, setFeaturedReview] = useState<any>(MOCK_REVIEWS[0]);
 
   useEffect(() => {
     getVehicles().then((d) => { if (d && d.length > 0) setVehicles(d as unknown as Vehicle[]); }).catch(() => { });
-    getReviews().then((d) => { if (d && d.length > 0) setReviews(d as unknown as LSReview[]); }).catch(() => { });
+    
+    // Fetch live latest video from L.S Performance YouTube channel
+    fetch('/api/youtube')
+      .then(r => r.json())
+      .then(data => {
+        if (data.videos && data.videos.length > 0) {
+          const latest = data.videos[0];
+          setFeaturedReview({
+            id: latest.id,
+            title: latest.title,
+            summary: latest.description,
+            coverImage: latest.thumbnail,
+            videoUrl: `https://www.youtube.com/embed/${latest.id}`,
+            category: latest.category || 'Performance Review',
+            rating: 9.5,
+            readTime: '5 min',
+            author: 'Liam Steenkamp',
+            date: latest.publishedAt
+          });
+        } else {
+          getReviews().then((d) => { 
+            if (d && d.length > 0) {
+              setReviews(d as unknown as LSReview[]);
+              setFeaturedReview(d[0]);
+            }
+          }).catch(() => { });
+        }
+      })
+      .catch(() => {
+        getReviews().then((d) => { 
+          if (d && d.length > 0) {
+            setReviews(d as unknown as LSReview[]);
+            setFeaturedReview(d[0]);
+          }
+        }).catch(() => { });
+      });
   }, []);
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      router.push('/marketplace');
+    }
+  };
+
   const featuredVehicles = Array.isArray(vehicles) ? vehicles.filter((v) => v.featured) : [];
-  const featuredReview = Array.isArray(reviews) ? reviews[0] : undefined;
 
   return (
-    <div className="bg-surface-base min-h-screen">
+    <div className="bg-surface-base min-h-screen font-sans">
 
       {/* ────────────────────── HERO ────────────────────── */}
       <section className="relative overflow-hidden">
@@ -49,11 +94,11 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
 
             {/* LEFT – Copy */}
-            <div className="space-y-7">
+            <div className="space-y-7 text-left">
               {/* Platform badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-revio-orange/10 border border-revio-orange/30 text-xs font-bold text-revio-orange tracking-wide">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                NAMIBIA'S MOST TRUSTED AUTOMOTIVE PLATFORM
+                NAMIBIA&apos;S MOST TRUSTED AUTOMOTIVE PLATFORM
               </div>
 
               {/* Headline */}
@@ -71,28 +116,28 @@ export default function HomePage() {
               </div>
 
               <p className="text-slate-400 text-sm leading-relaxed max-w-md">
-                Revio Automotive combines certified inspections, transparent Deal Scores, and professional guidance — paired with L.S Performance's independent expert reviews and video intelligence.
+                Revio Automotive combines certified inspections, transparent Deal Scores, and professional guidance — paired with L.S Performance&apos;s independent expert reviews and video intelligence.
               </p>
 
-              {/* Search */}
-              <div className="flex items-center gap-2 bg-surface-card border border-surface-border rounded-xl p-1.5 max-w-lg shadow-card">
+              {/* Search Form */}
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 bg-surface-card border border-surface-border rounded-xl p-1.5 max-w-lg shadow-card">
                 <div className="flex items-center gap-2 flex-1 px-2">
-                  <Search className="w-4 h-4 text-slate-500" />
+                  <Search className="w-4 h-4 text-slate-500 flex-shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search make, model, or keyword..."
+                    placeholder="Search make, model, or keyword (e.g. Hilux, GLC, Ranger)..."
                     className="flex-1 text-sm text-slate-100 placeholder-slate-600 bg-transparent focus:outline-none"
                   />
                 </div>
-                <Link
-                  href={`/marketplace?search=${encodeURIComponent(searchQuery)}`}
-                  className="px-5 py-2.5 btn-revio text-white font-bold text-xs rounded-lg"
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 btn-revio text-white font-bold text-xs rounded-lg cursor-pointer transition-all"
                 >
                   Search
-                </Link>
-              </div>
+                </button>
+              </form>
 
               {/* CTA Row */}
               <div className="flex flex-wrap gap-3">
@@ -102,7 +147,7 @@ export default function HomePage() {
                 </Link>
                 <button
                   onClick={() => setConsultationOpen(true)}
-                  className="px-6 py-3 bg-surface-card border border-surface-border hover:border-revio-orange/50 text-slate-300 hover:text-white font-bold text-sm rounded-xl transition-all flex items-center gap-2"
+                  className="px-6 py-3 bg-surface-card border border-surface-border hover:border-revio-orange/50 text-slate-300 hover:text-white font-bold text-sm rounded-xl transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <UserCheck className="w-4 h-4 text-revio-orange" /> Book Consultation
                 </button>
@@ -134,42 +179,31 @@ export default function HomePage() {
                   src={featuredVehicles[0]?.heroImage || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200"}
                   alt="Featured Vehicle"
                   fill
+                  unoptimized
                   className="object-cover"
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-surface-base via-transparent to-transparent" />
-
-                {/* Floating card */}
-                <div className="absolute bottom-4 left-4 right-4 bg-surface-card/95 backdrop-blur-md border border-surface-border rounded-xl p-3 flex items-center justify-between">
+                <div className="absolute bottom-4 left-4 right-4 p-4 bg-surface-card/90 backdrop-blur-md rounded-xl border border-surface-border flex items-center justify-between text-left">
                   <div>
-                    <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Featured Listing</p>
-                    <p className="text-sm font-bold text-white line-clamp-1">{featuredVehicles[0]?.title}</p>
+                    <span className="text-[10px] font-bold text-revio-orange uppercase tracking-wider block">Featured Listing</span>
+                    <h4 className="font-bold text-white text-sm">{featuredVehicles[0]?.title || "2024 Toyota Hilux GR-Sport"}</h4>
+                    <p className="text-xs text-slate-400">{formatCurrency(featuredVehicles[0]?.price || 895000)} • {featuredVehicles[0]?.location || "Windhoek"}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-[10px] text-slate-500">From</p>
-                    <p className="text-base font-display font-bold text-revio-orange">{formatCurrency(featuredVehicles[0]?.price || 0)}</p>
-                  </div>
+                  <Link href={`/marketplace/${featuredVehicles[0]?.id || "veh-1"}`} className="px-3.5 py-2 btn-revio text-white font-bold text-xs rounded-lg">
+                    View Details
+                  </Link>
                 </div>
               </div>
-
-              {/* Glow beneath */}
-              <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-revio-orange/15 blur-3xl rounded-full" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ────────────────── ENTITY CARDS ──────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-10 space-y-2">
-          <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em]">One Platform · Two Specialities</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">BUILT FOR EVERY PART OF YOUR JOURNEY</h2>
-          <p className="text-slate-500 text-sm max-w-xl mx-auto">
-            From first search to final handshake — Revio and L.S Performance cover every step.
-          </p>
-        </div>
+      {/* ────────────────────── VALUE PROPS ────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Revio Card */}
           <div className="relative bg-surface-card border border-surface-border rounded-2xl p-7 overflow-hidden group hover:border-revio-orange/50 hover:shadow-glow-orange transition-all duration-500">
             <div className="absolute top-0 right-0 w-64 h-64 bg-revio-orange/5 rounded-full blur-3xl group-hover:bg-revio-orange/10 transition-all" />
@@ -180,20 +214,20 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h3 className="font-display text-xl font-bold text-white">REVIO AUTOMOTIVE</h3>
-                  <p className="text-xs text-revio-orange font-semibold">Marketplace · Inspections · Consultations</p>
+                  <p className="text-xs text-revio-orange font-semibold">150-Point Certified · Guaranteed Integrity</p>
                 </div>
               </div>
 
               <p className="text-sm text-slate-400 leading-relaxed">
-                Certified 150-point inspections, Deal Score transparency, Platinum/Gold/Silver condition classifications, buying & selling assistance — across Windhoek, Swakopmund, and Walvis Bay.
+                Every vehicle on the marketplace undergoes our rigorous 150-point digital inspection. Zero odometer rollback, verified mechanical and structural health, and transparent Deal Scores.
               </p>
 
               <ul className="space-y-2 text-sm text-slate-300">
                 {[
-                  "Certified Dealer & Private Seller Marketplace",
-                  "150-Point Paint, Compression & ECU Diagnostic",
-                  "Free Consultation for Every Buyer & Seller",
-                  "Admin-managed trim levels, specs & pricing",
+                  "150-Point Digital Master Inspection Report",
+                  "Platinum, Gold & Silver Condition Badges",
+                  "AI Deal Score & Market Fair-Value Matrix",
+                  "Verified Dealerships & Private Sellers",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-revio-orange flex-shrink-0" />
@@ -207,7 +241,7 @@ export default function HomePage() {
                   Browse Marketplace <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <button onClick={() => setConsultationOpen(true)}
-                  className="px-4 py-2.5 bg-surface-overlay border border-surface-border hover:border-revio-orange/50 text-slate-300 font-bold text-xs rounded-xl transition-all">
+                  className="px-4 py-2.5 bg-surface-overlay border border-surface-border hover:border-revio-orange/50 text-slate-300 font-bold text-xs rounded-xl transition-all cursor-pointer">
                   Consultation
                 </button>
               </div>
@@ -229,12 +263,12 @@ export default function HomePage() {
               </div>
 
               <p className="text-sm text-slate-400 leading-relaxed">
-                Professional video reviews, off-road telemetry, YouTube Shorts, manufacturer reliability intelligence, and spec-by-spec comparison matrices — integrated within every listing.
+                Professional video reviews, off-road telemetry, YouTube road tests, manufacturer reliability intelligence, and spec-by-spec comparison matrices — integrated within every listing.
               </p>
 
               <ul className="space-y-2 text-sm text-slate-300">
                 {[
-                  "YouTube Full Reviews & Vertical Shorts",
+                  "YouTube Full Reviews & Channel Auto-Sync",
                   "L.S Expert Scorecard Rating (0–10)",
                   "4-Vehicle Side-by-Side Comparison Tool",
                   "Dedicated L.S Hub with category filters",
@@ -262,71 +296,71 @@ export default function HomePage() {
 
       {/* ────────────────── MARKETPLACE PREVIEW ─────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6 text-left">
           <div>
             <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em] mb-1">Verified & Deal-Scored</p>
             <h2 className="font-display text-2xl font-bold text-white">FEATURED VEHICLES</h2>
           </div>
           <Link href="/marketplace" className="text-xs font-bold text-revio-orange hover:text-revio-amber flex items-center gap-1 transition-colors">
-            All Listings <ArrowRight className="w-4 h-4" />
+            All Listings ({vehicles.length}) <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Marketplace type tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        {/* 2 Filter buttons: Dealership vs Private */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
           <Link href="/marketplace?type=dealer"
-            className="flex items-center gap-3 p-4 bg-surface-card border border-surface-border rounded-xl hover:border-revio-orange/50 hover:shadow-glow-orange/20 transition-all group">
-            <div className="w-9 h-9 rounded-lg bg-revio-orange/10 border border-revio-orange/20 flex items-center justify-center text-revio-orange group-hover:bg-revio-orange/20 transition-colors">
-              <Building2 className="w-4.5 h-4.5" />
+            className="p-5 bg-surface-card border border-surface-border hover:border-revio-orange/50 rounded-2xl flex items-center gap-4 transition-all group">
+            <div className="w-12 h-12 rounded-xl bg-revio-orange/10 text-revio-orange flex items-center justify-center group-hover:bg-revio-orange group-hover:text-white transition-colors">
+              <Building2 className="w-6 h-6" />
             </div>
             <div>
-              <p className="font-bold text-white text-sm">Certified Dealerships</p>
-              <p className="text-xs text-slate-500">Brand New & Certified Pre-Owned from licensed dealers</p>
+              <h4 className="font-bold text-white text-sm">Certified Dealerships</h4>
+              <p className="text-xs text-slate-500">Brand New & Certified Pre-Owned from accredited Namibian dealers</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-600 ml-auto group-hover:text-revio-orange transition-colors" />
           </Link>
+
           <Link href="/marketplace?type=private"
-            className="flex items-center gap-3 p-4 bg-surface-card border border-surface-border rounded-xl hover:border-surface-muted transition-all group">
-            <div className="w-9 h-9 rounded-lg bg-surface-overlay border border-surface-border flex items-center justify-center text-slate-400 group-hover:bg-surface-overlay/80 transition-colors">
-              <User className="w-4.5 h-4.5" />
+            className="p-5 bg-surface-card border border-surface-border hover:border-revio-orange/50 rounded-2xl flex items-center gap-4 transition-all group">
+            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+              <User className="w-6 h-6" />
             </div>
             <div>
-              <p className="font-bold text-white text-sm">Private Sellers</p>
-              <p className="text-xs text-slate-500">Person-to-person listings with Revio inspection reports</p>
+              <h4 className="font-bold text-white text-sm">Private Seller Verified</h4>
+              <p className="text-xs text-slate-500">Inspected private vehicles sold directly by verified vehicle owners</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-600 ml-auto" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {featuredVehicles.map((v) => (
-            <VehicleCard key={v.id} vehicle={v} />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featuredVehicles.slice(0, 6).map((vehicle) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}
         </div>
       </section>
 
-      {/* ────────────────── CONDITION BADGES ──────────────── */}
-      <section className="border-y border-surface-border bg-surface-raised">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="text-center mb-10 space-y-2">
-            <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em]">Official Standards</p>
-            <h2 className="font-display text-3xl font-bold text-white">REVIO CONDITION CLASSIFICATIONS</h2>
-            <p className="text-slate-500 text-sm">Every vehicle assessed by a certified Revio inspector.</p>
+      {/* ────────────────── CONDITION TIERS ────────────────── */}
+      <section className="border-t border-surface-border bg-surface-raised py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-8">
+          <div>
+            <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em] mb-1">Standardized Transparency</p>
+            <h2 className="font-display text-2xl font-bold text-white">THE REVIO 3-TIER BADGE SYSTEM</h2>
+            <p className="text-xs text-slate-400 mt-1 max-w-xl">Every vehicle is rigorously classified to ensure complete peace of mind.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {(["Platinum", "Gold", "Silver"] as const).map((cond) => {
               const map = {
                 Platinum: {
-                  icon: <Sparkles className="w-6 h-6 text-badge-platinum" />,
-                  color: "border-badge-platinum/30 hover:border-badge-platinum/60 hover:shadow-glow-cyan",
-                  accent: "bg-badge-platinum/10",
+                  icon: <Award className="w-6 h-6 text-badge-platinum" />,
+                  color: "border-badge-platinum/40 hover:border-badge-platinum shadow-platinum",
+                  accent: "bg-surface-overlay",
                   desc: "Like-new. Zero accident history. 100% factory paint. Full authorised dealer service logbook.",
                   items: ["Zero accident record", "OEM paint 100–120µm verified", "Full dealer service logbook", "Revio Master Inspector signed"],
                 },
                 Gold: {
-                  icon: <Award className="w-6 h-6 text-badge-gold" />,
-                  color: "border-badge-gold/30 hover:border-badge-gold/60 hover:shadow-glow-gold",
-                  accent: "bg-badge-gold/10",
+                  icon: <ShieldCheck className="w-6 h-6 text-badge-gold" />,
+                  color: "border-badge-gold/40 hover:border-badge-gold shadow-gold",
+                  accent: "bg-surface-overlay",
                   desc: "Excellent mechanical health. Minor cosmetic wear. High purchase confidence rating.",
                   items: ["Mechanically verified", "Minor cosmetic wear only", "Complete service records", "Good Revio inspection score"],
                 },
@@ -339,7 +373,7 @@ export default function HomePage() {
                 },
               }[cond];
               return (
-                <div key={cond} className={`bg-surface-card border rounded-2xl p-6 space-y-4 transition-all duration-300 cursor-pointer ${map.color}`}>
+                <div key={cond} className={`bg-surface-card border rounded-2xl p-6 space-y-4 transition-all duration-300 ${map.color}`}>
                   <div className={`w-12 h-12 rounded-xl ${map.accent} flex items-center justify-center`}>
                     {map.icon}
                   </div>
@@ -366,14 +400,14 @@ export default function HomePage() {
 
       {/* ────────────────── L.S VIDEO HUB ────────────────── */}
       <section className="border-y border-surface-border bg-surface-raised">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-left">
           <div className="flex items-center justify-between mb-8">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <Flame className="w-4 h-4 text-ls-red" />
                 <p className="text-xs font-bold text-ls-red uppercase tracking-[0.2em]">L.S Performance</p>
               </div>
-              <h2 className="font-display text-2xl font-bold text-white">LATEST EXPERT REVIEW</h2>
+              <h2 className="font-display text-2xl font-bold text-white">LATEST EXPERT ROAD TEST & REVIEW</h2>
             </div>
             <Link href="/ls-performance" className="text-xs font-bold text-ls-red hover:text-red-400 flex items-center gap-1">
               All Reviews <ArrowRight className="w-4 h-4" />
@@ -381,28 +415,34 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div className="relative aspect-video rounded-2xl overflow-hidden border border-surface-border shadow-card-hover">
+            <div className="relative aspect-video rounded-2xl overflow-hidden border border-surface-border shadow-card-hover bg-black">
               {featuredReview?.videoUrl ? (
-                <iframe src={featuredReview.videoUrl} title={featuredReview.title} className="w-full h-full" allowFullScreen />
+                <iframe 
+                  src={`${featuredReview.videoUrl}?autoplay=0&rel=0`} 
+                  title={featuredReview.title} 
+                  className="w-full h-full" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen 
+                />
               ) : (
-                <Image src={featuredReview?.coverImage || ""} alt={featuredReview?.title || ""} fill className="object-cover" />
+                <Image src={featuredReview?.coverImage || "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg"} alt={featuredReview?.title || "Review"} fill unoptimized className="object-cover" />
               )}
             </div>
 
             <div className="space-y-4">
               <span className="inline-block px-2.5 py-1 bg-ls-red/10 border border-ls-red/30 text-ls-red font-bold text-xs rounded-full">
-                {featuredReview?.category}
+                {featuredReview?.category || "Performance Review"}
               </span>
-              <h3 className="font-display text-xl font-bold text-white">{featuredReview?.title}</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">{featuredReview?.summary}</p>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-white">{featuredReview?.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed line-clamp-3">{featuredReview?.summary}</p>
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-display font-bold text-ls-red">{featuredReview?.rating}</span>
+                <span className="text-4xl font-display font-bold text-ls-red">{featuredReview?.rating || 9.5}</span>
                 <span className="text-slate-500 font-bold">/ 10</span>
                 <span className="text-xs text-slate-500">L.S Expert Rating</span>
               </div>
               <Link href={featuredReview?.id ? `/ls-performance/reviews/${featuredReview.id}` : "/ls-performance"}
-                className="btn-ls inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-xs">
-                Read Full Review <ArrowRight className="w-4 h-4" />
+                className="btn-ls inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-xs transition-all">
+                Read Full Review & Telemetry <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -417,13 +457,8 @@ export default function HomePage() {
       {/* ────────────────── FINANCE ───────────────────────── */}
       <section className="border-y border-surface-border bg-surface-raised">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <FinanceCalculator initialPrice={1145000} />
+          <FinanceCalculator initialPrice={895000} />
         </div>
-      </section>
-
-      {/* ────────────────── AI ADVISOR ────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <AIChatAssistant />
       </section>
 
       {/* ────────────────── CONSULTATION CTA ─────────────── */}
@@ -439,28 +474,21 @@ export default function HomePage() {
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
             NOT SURE WHERE TO START?
           </h2>
-          <p className="text-slate-400 text-sm max-w-md mx-auto">
-            Our Revio specialists guide every buyer and seller at zero cost. Book a free diagnostic, purchase, or selling consultation today.
+          <p className="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+            Speak to a Revio vehicle advisor. We assist with model selection, inspection bookings, dealer negotiations, and finance pre-approvals across Namibia.
           </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <button
-              onClick={() => setConsultationOpen(true)}
-              className="btn-revio px-8 py-3.5 rounded-xl text-white font-bold text-sm shadow-glow-orange"
-            >
-              Book Your Free Consultation
-            </button>
-            <Link href="/inspection"
-              className="px-8 py-3.5 rounded-xl border border-surface-border text-slate-300 hover:text-white hover:border-surface-muted font-bold text-sm transition-all">
-              Book Inspection
-            </Link>
-          </div>
+          <button
+            onClick={() => setConsultationOpen(true)}
+            className="btn-revio px-8 py-4 rounded-xl text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer shadow-ambient-glow"
+          >
+            Book Free Consultation <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 
       <ConsultationModal
         isOpen={consultationOpen}
         onClose={() => setConsultationOpen(false)}
-        initialCategory="buying"
       />
     </div>
   );

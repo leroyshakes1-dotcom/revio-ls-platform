@@ -62,8 +62,8 @@ export default function ManufacturersIndexPage() {
             <div className="pt-2 flex items-center justify-between text-xs">
               <span className="font-bold text-zinc-400">{brand.activeListingsCount} Certified Listings</span>
               <Link
-                href={`/marketplace?search=${brand.name}`}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs shadow-gold-glow flex items-center gap-1.5"
+                href={`/marketplace?make=${encodeURIComponent(brand.name)}`}
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs shadow-gold-glow flex items-center gap-1.5 cursor-pointer transition-all"
               >
                 View Active {brand.name} Inventory
                 <ArrowRight className="w-4 h-4" />

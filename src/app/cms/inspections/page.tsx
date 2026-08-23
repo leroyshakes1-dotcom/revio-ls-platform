@@ -5,14 +5,16 @@ import { supabase } from "@/lib/supabase";
 import { getVehicles } from "@/lib/data";
 import { ShieldCheck, Plus, Pencil, CheckCircle2, X, AlertTriangle, Search, FileText, Check, Car, Trash2 } from "lucide-react";
 
+import { SAMPLE_INSPECTIONS } from "@/data/inspections";
+
 const EMPTY_INSPECTION = {
   vehicle_id: "",
-  inspector_name: "Revio Certified Technician",
-  overall_score: 95,
+  inspector_name: "Revio Certified Master Inspector",
+  overall_score: 96,
   exterior_score: 96,
-  interior_score: 94,
-  mechanical_score: 95,
-  paint_thickness_avg: 110,
+  interior_score: 95,
+  mechanical_score: 97,
+  paint_thickness_avg: 112,
   diagnostic_codes: "OBD-II Clean — Zero Active Fault Codes",
   notes: "Vehicle passed all 150-Point Diagnostic Checks including brake pad thickness, tire tread depth, battery health, and frame alignment.",
   status: "completed",
@@ -40,8 +42,30 @@ export default function CMSInspectionsPage() {
         getVehicles(),
       ]);
 
-      if (iRes.data) setInspections(iRes.data);
-      if (vData) setVehicles(Array.isArray(vData) ? vData : []);
+      const dbInspections = iRes.data && Array.isArray(iRes.data) ? iRes.data : [];
+      const vList = Array.isArray(vData) ? vData : [];
+      setVehicles(vList);
+
+      // Format sample inspections as fallback
+      const samples = Object.entries(SAMPLE_INSPECTIONS).map(([vId, s]) => ({
+        id: s.id || `insp-${vId}`,
+        vehicle_id: s.vehicleId || vId,
+        inspector_name: s.inspectorName || "Herman van Zyl (Revio Master Inspector #04)",
+        overall_score: s.overallScore || 96,
+        exterior_score: 96,
+        interior_score: 95,
+        mechanical_score: 97,
+        paint_thickness_avg: 112,
+        diagnostic_codes: "OBD-II Clean — Zero Fault Codes",
+        notes: "Vehicle passed all 150-Point Diagnostic Checks.",
+        status: "completed",
+        created_at: new Date().toISOString()
+      }));
+
+      // Combine db with samples (unique by vehicle_id or id)
+      const combined = [...dbInspections, ...samples];
+      const unique = combined.filter((item, idx, self) => idx === self.findIndex((t) => t.vehicle_id === item.vehicle_id));
+      setInspections(unique);
     } catch (err) {
       console.error("Error loading inspections data:", err);
     } finally {

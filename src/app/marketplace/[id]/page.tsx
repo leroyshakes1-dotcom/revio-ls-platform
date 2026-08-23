@@ -89,21 +89,28 @@ export default function VehicleDetailPage() {
 
   const handleTestDriveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await notifyStaff({
-      type: "booking",
-      customerName: tdName,
-      phone: tdPhone,
-      vehicleTitle: vehicle.title,
-      preferredDate: tdDate,
-      location: vehicle.location,
-      notes: `VIP Test Drive Booking for ${vehicle.title} (${vehicle.id})`,
-    });
-    setTestDriveBooked(true);
-    setTimeout(() => {
-      alert("Test Drive booked successfully! We will contact you shortly.");
-      setTestDriveBooked(false);
-      setTestDriveModalOpen(false);
-    }, 1200);
+    try {
+      await notifyStaff({
+        type: "booking",
+        customerName: tdName,
+        phone: tdPhone,
+        vehicleTitle: currentVehicle.title || "Vehicle",
+        preferredDate: tdDate,
+        location: currentVehicle.location || "Windhoek",
+        notes: `VIP Test Drive Booking for ${currentVehicle.title || "Vehicle"} (${currentVehicle.id})`,
+      });
+      setTestDriveBooked(true);
+      setTimeout(() => {
+        alert("Test Drive booked successfully! We will contact you shortly.");
+        setTestDriveBooked(false);
+        setTestDriveModalOpen(false);
+        setTdName("");
+        setTdPhone("");
+        setTdDate("");
+      }, 1000);
+    } catch (err) {
+      alert("Failed to submit test drive request. Please check details and try again.");
+    }
   };
 
   const handleToggleSave = async () => {
@@ -396,7 +403,7 @@ export default function VehicleDetailPage() {
               Schedule a test drive for <strong className="text-white">{currentVehicle.title}</strong> at {currentVehicle.location}.
             </p>
 
-            <form onSubmit={handleTestDriveSubmit} className="space-y-3">
+            <form onSubmit={handleTestDriveSubmit} className="space-y-3 text-xs">
               <div>
                 <label className="text-xs font-bold text-zinc-300 block mb-1">Your Full Name</label>
                 <input
@@ -405,19 +412,19 @@ export default function VehicleDetailPage() {
                   placeholder="e.g. Johan Steenkamp"
                   value={tdName}
                   onChange={(e) => setTdName(e.target.value)}
-                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-zinc-300 block mb-1">Phone Number (Namibia)</label>
+                <label className="text-xs font-bold text-zinc-300 block mb-1">WhatsApp / Phone Number (Namibia)</label>
                 <input
                   type="tel"
                   required
-                  placeholder="+264 81 ..."
+                  placeholder="+264 81 123 4567"
                   value={tdPhone}
                   onChange={(e) => setTdPhone(e.target.value)}
-                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -428,16 +435,16 @@ export default function VehicleDetailPage() {
                   required
                   value={tdDate}
                   onChange={(e) => setTdDate(e.target.value)}
-                  className="w-full bg-dark-800 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={testDriveBooked}
-                className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-ambient-glow transition-all"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs shadow-ambient-glow transition-all cursor-pointer"
               >
-                {testDriveBooked ? "Confirming Booking..." : "Confirm Test Drive Booking"}
+                {testDriveBooked ? "Confirming Booking..." : "Confirm VIP Test Drive Booking"}
               </button>
             </form>
           </div>

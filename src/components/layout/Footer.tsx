@@ -90,6 +90,10 @@ export default function Footer() {
                   <Phone className="w-3 h-3 text-revio-orange" /> +264 81 684 3094
                 </p>
                 <p className="text-slate-300 text-[11px] mt-0.5">revioautomotivecc@gmail.com</p>
+                <p className="text-slate-400 text-[10px] mt-1.5 leading-tight">
+                  <strong className="text-zinc-300">Hours:</strong> Mon–Thu 8am–5pm · Fri 8am–5pm<br />
+                  <span className="text-orange-400/90 font-semibold">Closed Fri 5pm & Sat for Sabbath</span>
+                </p>
               </div>
             </div>
           </div>

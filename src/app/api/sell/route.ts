@@ -5,7 +5,7 @@ import { sendSMSNotification } from '@/lib/sms';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, phone, make, model, year, mileage, email, notes } = body;
+    const { name, phone, make, model, year, mileage, email, notes, asking_price, town } = body;
     
     // Server-side validation
     if (!name || typeof name !== 'string') {
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     }
     
     const supabase = getAdminSupabase();
+    const priceNum = Number(asking_price) || 0;
     
     // Insert into sell_submissions table (visible in CMS → Sell Submissions)
     const { data, error } = await supabase.from('sell_submissions').insert([
@@ -36,8 +37,9 @@ export async function POST(request: Request) {
         model,
         year: Number(year),
         mileage: Number(mileage),
-        town: 'Windhoek',
-        notes: notes || `Asking Price: Open Offer`,
+        asking_price: priceNum,
+        town: town || 'Windhoek',
+        notes: notes || `Valuation Request for ${year} ${make} ${model}`,
         status: 'new'
       }
     ]).select('id').single();
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
           name,
           phone,
           email: email || '',
-          notes: `Vehicle Details: ${year} ${make} ${model}, Mileage: ${mileage}km`,
+          notes: `Vehicle Details: ${year} ${make} ${model}, Mileage: ${mileage}km, Asking Price: N$ ${priceNum}, Town: ${town || 'Windhoek'}`,
           lead_type: 'valuation',
           status: 'new',
           source: 'sell_form'
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     // Send instant SMS alert to staff
-    const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} from ${name} (${phone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
+    const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} (Asking N$ ${priceNum.toLocaleString()}) from ${name} (${phone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
     await sendSMSNotification(smsText);
 
     return NextResponse.json({ success: true, id: data?.id });

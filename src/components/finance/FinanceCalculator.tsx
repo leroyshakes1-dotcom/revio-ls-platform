@@ -1,20 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calculator, DollarSign, Fuel, ShieldAlert, Wrench, ChevronRight } from "lucide-react";
+import { Calculator, ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
-import { notifyStaff } from "@/lib/notifications";
+import FinanceQuoteModal from "./FinanceQuoteModal";
 
 interface FinanceCalculatorProps {
   initialPrice?: number;
 }
 
-export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCalculatorProps) {
+export default function FinanceCalculator({ initialPrice = 895000 }: FinanceCalculatorProps) {
   const [vehiclePrice, setVehiclePrice] = useState(initialPrice);
   const [deposit, setDeposit] = useState(Math.round(initialPrice * 0.1));
   const [interestRate, setInterestRate] = useState(11.0); // 11% default Namibian rate
   const [loanTermMonths, setLoanTermMonths] = useState(72); // 72 months default
   const [balloonPercent, setBalloonPercent] = useState(0);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 
   // Additional running costs
   const [monthlyFuel, setMonthlyFuel] = useState(2500);
@@ -28,42 +29,44 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
 
   const monthlyInterestRate = interestRate / 100 / 12;
   let monthlyPayment = 0;
-  if (monthlyInterestRate > 0 && loanTermMonths > 0) {
+
+  if (monthlyInterestRate === 0) {
+    monthlyPayment = principalToFinance / loanTermMonths;
+  } else {
     monthlyPayment =
       (principalToFinance *
         (monthlyInterestRate * Math.pow(1 + monthlyInterestRate, loanTermMonths))) /
       (Math.pow(1 + monthlyInterestRate, loanTermMonths) - 1);
-  } else if (loanTermMonths > 0) {
-    monthlyPayment = principalToFinance / loanTermMonths;
   }
 
-  // Balloon interest per month
+  // Monthly balloon interest
   const monthlyBalloonInterest = balloonAmount * monthlyInterestRate;
   const totalMonthlyPayment = Math.round(monthlyPayment + monthlyBalloonInterest);
+
+  // Total Ownership Cost
   const totalMonthlyOwnership = totalMonthlyPayment + monthlyFuel + monthlyMaintenance + monthlyInsurance;
 
   return (
-    <div className="bg-dark-800/90 border border-zinc-800 rounded-3xl p-6 md:p-8 space-y-8 text-left shadow-2xl">
-      <div className="flex items-center gap-3 border-b border-zinc-700/60 pb-4">
-        <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-          <Calculator className="w-7 h-7" />
-        </div>
+    <div className="bg-[#3B4252] border border-[#4C566A] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-left font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-4">
         <div>
-          <h3 className="text-xl font-black text-white">Namibian Vehicle Finance & Ownership Cost Calculator</h3>
-          <p className="text-xs text-zinc-400">
-            Calculate monthly installments with 11% standard rate, deposit, balloon payment, and estimated running costs.
+          <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+            <Calculator className="w-6 h-6 text-orange-400" /> Namibian Vehicle Finance & Cost of Ownership
+          </h2>
+          <p className="text-xs text-zinc-400 mt-1">
+            Calculate accurate installments, balloon structures, fuel, insurance, and running costs.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Sliders Form Column */}
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Controls */}
+        <div className="lg:col-span-7 space-y-5">
           {/* Vehicle Price */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs font-bold">
-              <span className="text-zinc-300">Vehicle Purchase Price</span>
-              <span className="text-orange-400">{formatCurrency(vehiclePrice)}</span>
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="font-bold text-zinc-300">Vehicle Purchase Price (NAD)</span>
+              <span className="font-extrabold text-orange-400 font-mono text-sm">{formatCurrency(vehiclePrice)}</span>
             </div>
             <input
               type="range"
@@ -71,36 +74,45 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
               max="5000000"
               step="10000"
               value={vehiclePrice}
-              onChange={(e) => setVehiclePrice(Number(e.target.value))}
-              className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-orange-500"
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setVehiclePrice(val);
+                setDeposit(Math.round(val * 0.1));
+              }}
+              className="w-full accent-orange-500 cursor-pointer"
             />
           </div>
 
           {/* Deposit */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs font-bold">
-              <span className="text-zinc-300">Deposit / Trade-in Value</span>
-              <span className="text-emerald-400">{formatCurrency(deposit)} ({Math.round((deposit / vehiclePrice) * 100)}%)</span>
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="font-bold text-zinc-300">Deposit / Trade-In (NAD)</span>
+              <span className="font-extrabold text-white font-mono text-xs">
+                {formatCurrency(deposit)} ({Math.round((deposit / vehiclePrice) * 100 || 0)}%)
+              </span>
             </div>
             <input
               type="range"
               min="0"
-              max={vehiclePrice * 0.5}
+              max={vehiclePrice}
               step="5000"
               value={deposit}
               onChange={(e) => setDeposit(Number(e.target.value))}
-              className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+              className="w-full accent-orange-500 cursor-pointer"
             />
           </div>
 
-          {/* Loan Term & Interest */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-zinc-300 block">Loan Term (Months)</label>
+          {/* Term and Rate */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs">
+                <span className="font-bold text-zinc-300">Loan Term</span>
+                <span className="font-extrabold text-white font-mono text-xs">{loanTermMonths} Months</span>
+              </div>
               <select
                 value={loanTermMonths}
                 onChange={(e) => setLoanTermMonths(Number(e.target.value))}
-                className="w-full bg-surface-card border border-surface-border text-white font-bold text-xs p-2.5 rounded-xl"
+                className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-orange-400"
               >
                 <option value={12}>12 Months (1 Year)</option>
                 <option value={24}>24 Months (2 Years)</option>
@@ -111,127 +123,120 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-zinc-300 block">Interest Rate (%)</label>
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs">
+                <span className="font-bold text-zinc-300">Interest Rate (Prime +)</span>
+                <span className="font-extrabold text-white font-mono text-xs">{interestRate.toFixed(1)}%</span>
+              </div>
               <input
-                type="number"
+                type="range"
+                min="7.0"
+                max="18.0"
                 step="0.25"
                 value={interestRate}
                 onChange={(e) => setInterestRate(Number(e.target.value))}
-                className="w-full bg-surface-card border border-surface-border text-white font-bold text-xs p-2.5 rounded-xl font-mono"
+                className="w-full accent-orange-500 cursor-pointer"
               />
             </div>
           </div>
 
-          {/* Balloon Payment % */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs font-bold">
-              <span className="text-zinc-300">Balloon / Residual Payment</span>
-              <span className="text-amber-400">{balloonPercent}% ({formatCurrency(balloonAmount)})</span>
+          {/* Balloon Payment */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="font-bold text-zinc-300">Optional Balloon Payment (%)</span>
+              <span className="font-extrabold text-white font-mono text-xs">
+                {balloonPercent}% ({formatCurrency(balloonAmount)})
+              </span>
             </div>
             <input
               type="range"
               min="0"
-              max="35"
+              max="40"
               step="5"
               value={balloonPercent}
               onChange={(e) => setBalloonPercent(Number(e.target.value))}
-              className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+              className="w-full accent-orange-500 cursor-pointer"
             />
           </div>
 
-          <div className="pt-2 border-t border-zinc-800 space-y-3">
-            <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-              Estimated Monthly Running Costs
+          {/* Running Costs Section */}
+          <div className="p-4 rounded-2xl bg-[#2E3440] border border-[#4C566A] space-y-3">
+            <h4 className="text-xs font-black text-orange-400 uppercase tracking-wider">
+              Estimated Monthly Running Costs in Namibia
             </h4>
-            <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="grid grid-cols-3 gap-3 text-xs">
               <div>
-                <span className="text-zinc-500 text-[10px] block">Estimated Fuel</span>
+                <label className="text-zinc-400 font-bold block mb-1">Fuel / Month</label>
                 <input
                   type="number"
                   value={monthlyFuel}
                   onChange={(e) => setMonthlyFuel(Number(e.target.value))}
-                  className="w-full bg-surface-card border border-surface-border text-white font-bold p-2 rounded-lg font-mono"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-white font-mono"
                 />
               </div>
               <div>
-                <span className="text-zinc-500 text-[10px] block">Maintenance</span>
+                <label className="text-zinc-400 font-bold block mb-1">Maintenance</label>
                 <input
                   type="number"
                   value={monthlyMaintenance}
                   onChange={(e) => setMonthlyMaintenance(Number(e.target.value))}
-                  className="w-full bg-surface-card border border-surface-border text-white font-bold p-2 rounded-lg font-mono"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-white font-mono"
                 />
               </div>
               <div>
-                <span className="text-zinc-500 text-[10px] block">Insurance</span>
+                <label className="text-zinc-400 font-bold block mb-1">Insurance</label>
                 <input
                   type="number"
                   value={monthlyInsurance}
                   onChange={(e) => setMonthlyInsurance(Number(e.target.value))}
-                  className="w-full bg-surface-card border border-surface-border text-white font-bold p-2 rounded-lg font-mono"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2 text-white font-mono"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Calculation Result Summary Column */}
-        <div className="bg-surface-card border border-surface-border/80 rounded-2xl p-6 flex flex-col justify-between space-y-6">
+        {/* Right Summary Card */}
+        <div className="lg:col-span-5 bg-[#2E3440] border border-[#4C566A] p-6 rounded-3xl space-y-6 flex flex-col justify-between">
           <div className="space-y-4">
             <div>
-              <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">
-                Estimated Vehicle Installment
-              </span>
-              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                {formatCurrency(totalMonthlyPayment)} <span className="text-xs text-zinc-400 font-normal">/ month</span>
-              </p>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Estimated Monthly Installment</span>
+              <div className="text-3xl sm:text-4xl font-black text-orange-400 font-mono mt-1">
+                {formatCurrency(totalMonthlyPayment)}
+                <span className="text-xs text-zinc-400 font-sans font-semibold"> / month</span>
+              </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-dark-800 border border-zinc-700 space-y-2 text-xs">
+            <div className="p-4 bg-[#3B4252] rounded-2xl border border-[#4C566A] space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-400">Vehicle Installment:</span>
-                <span className="font-extrabold text-white">{formatCurrency(totalMonthlyPayment)}</span>
+                <span className="text-zinc-400">Total Financed Amount:</span>
+                <span className="font-extrabold text-white font-mono">{formatCurrency(loanAmount)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">+ Monthly Fuel:</span>
-                <span className="font-extrabold text-zinc-300">{formatCurrency(monthlyFuel)}</span>
+                <span className="text-zinc-400">Estimated Monthly Fuel:</span>
+                <span className="font-extrabold text-zinc-300 font-mono">{formatCurrency(monthlyFuel)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">+ Maintenance & Service:</span>
-                <span className="font-extrabold text-zinc-300">{formatCurrency(monthlyMaintenance)}</span>
+                <span className="text-zinc-400">Maintenance & Wear:</span>
+                <span className="font-extrabold text-zinc-300 font-mono">{formatCurrency(monthlyMaintenance)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">+ Insurance Estimate:</span>
-                <span className="font-extrabold text-zinc-300">{formatCurrency(monthlyInsurance)}</span>
+                <span className="text-zinc-400">Comprehensive Insurance:</span>
+                <span className="font-extrabold text-zinc-300 font-mono">{formatCurrency(monthlyInsurance)}</span>
               </div>
-              <div className="pt-2 border-t border-zinc-700 flex justify-between font-bold text-sm">
-                <span className="text-orange-400">Total Ownership Cost:</span>
-                <span className="text-orange-400 font-extrabold">{formatCurrency(totalMonthlyOwnership)} / mo</span>
+              <div className="pt-2 border-t border-[#4C566A] flex justify-between font-bold text-sm">
+                <span className="text-emerald-400">Total Monthly Cost of Ownership:</span>
+                <span className="text-emerald-400 font-extrabold font-mono">{formatCurrency(totalMonthlyOwnership)} / mo</span>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
             <button
-              onClick={async () => {
-                const name = prompt("Enter your Full Name for Finance Pre-Approval:");
-                if (!name) return;
-                const phone = prompt("Enter your Namibian Phone Number (+264...):");
-                if (!phone) return;
-
-                await notifyStaff({
-                  type: "lead",
-                  customerName: name,
-                  phone,
-                  vehicleTitle: `Finance Pre-Approval for N$ ${vehiclePrice.toLocaleString()}`,
-                  notes: `Finance Pre-Approval Request: Monthly Installment N$ ${totalMonthlyPayment.toLocaleString()} / mo over ${loanTermMonths} months @ ${interestRate}% rate. Deposit: N$ ${deposit.toLocaleString()}`,
-                });
-                alert("Thank you! Your Finance Pre-Approval Application has been submitted to Revio Automotive Advisors.");
-              }}
-              className="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-ambient-glow transition-all flex items-center justify-center gap-2"
+              onClick={() => setQuoteModalOpen(true)}
+              className="w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-ambient-glow transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              Apply for Pre-Approved Namibian Finance
+              Email Me My Free Estimate & Pre-Approval Breakdown
               <ChevronRight className="w-4 h-4" />
             </button>
             <p className="text-[10px] text-zinc-400 text-center leading-relaxed">
@@ -243,6 +248,23 @@ export default function FinanceCalculator({ initialPrice = 1145000 }: FinanceCal
           </div>
         </div>
       </div>
+
+      <FinanceQuoteModal
+        isOpen={quoteModalOpen}
+        onClose={() => setQuoteModalOpen(false)}
+        calculation={{
+          vehiclePrice,
+          deposit,
+          interestRate,
+          loanTermMonths,
+          balloonNad: balloonAmount,
+          monthlyInstallment: totalMonthlyPayment,
+          monthlyFuel,
+          monthlyInsurance,
+          monthlyMaintenance,
+          totalMonthlyOwnership
+        }}
+      />
     </div>
   );
 }

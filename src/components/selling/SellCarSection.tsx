@@ -7,7 +7,7 @@ import ConsentCheckbox from "@/components/legal/ConsentCheckbox";
 export default function SellCarSection() {
   const [make, setMake] = useState("Toyota");
   const [model, setModel] = useState("");
-  const [year, setYear] = useState("2023");
+  const [year, setYear] = useState("2024");
   const [mileage, setMileage] = useState("");
   const [askingPrice, setAskingPrice] = useState("");
   const [name, setName] = useState("");
@@ -27,6 +27,10 @@ export default function SellCarSection() {
 
   const handleSubmitValuation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consent) {
+      setError("Please agree to the privacy policy to proceed.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -41,8 +45,10 @@ export default function SellCarSection() {
           model: model,
           year: year,
           mileage: mileage,
+          asking_price: Number(askingPrice) || 0,
+          town: town || "Windhoek",
           email: "",
-          notes: `Asking Price: N$ ${askingPrice || "Open Offer"} | Attached Photo: ${photoName || "None"} | Location: ${town}`
+          notes: `Attached Photo: ${photoName || "None"} | Town: ${town}`
         })
       });
 
@@ -98,12 +104,23 @@ export default function SellCarSection() {
         {submitted ? (
           <div className="py-12 text-center space-y-3">
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-10 h-10" />
+              <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h4 className="text-2xl font-black text-white">Car Listing & Valuation Request Submitted!</h4>
-            <p className="text-sm text-zinc-300 max-w-md mx-auto">
-              Thank you, <strong className="text-white">{name}</strong>. Our team has received your <strong className="text-revio-orange">{year} {make} {model}</strong> submission and will contact you at <strong className="text-white">{phone}</strong> within 24 hours with top dealer cash offers.
+            <h4 className="text-2xl font-black text-white">Valuation Request Submitted!</h4>
+            <p className="text-xs text-zinc-300 max-w-md mx-auto leading-relaxed">
+              Thank you, <strong className="text-white">{name}</strong>. Our team has received your <strong className="text-revio-orange">{year} {make} {model}</strong> submission (Asking N$ {Number(askingPrice).toLocaleString() || "Open"}) and will contact you at <strong className="text-white">{phone}</strong> within 24 hours with top dealer cash offers.
             </p>
+            <button
+              onClick={() => {
+                setSubmitted(false);
+                setModel("");
+                setMileage("");
+                setAskingPrice("");
+              }}
+              className="mt-4 px-5 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-bold text-xs rounded-xl cursor-pointer"
+            >
+              Submit Another Vehicle
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmitValuation} className="space-y-4 text-xs">
@@ -113,9 +130,9 @@ export default function SellCarSection() {
                 <select
                   value={make}
                   onChange={(e) => setMake(e.target.value)}
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                 >
-                  {["Toyota", "Ford", "Volkswagen", "BMW", "Mercedes-Benz", "Porsche", "Land Rover", "Isuzu", "Nissan", "Hyundai", "Kia", "Audi"].map((m) => (
+                  {["Toyota", "Ford", "Mercedes-Benz", "BMW", "KIA", "Foton", "Volkswagen", "Porsche", "Land Rover", "Isuzu", "Nissan", "Hyundai", "Audi"].map((m) => (
                     <option key={m}>{m}</option>
                   ))}
                 </select>
@@ -127,8 +144,8 @@ export default function SellCarSection() {
                   required
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  placeholder="e.g. Hilux 2.8 GD-6 / Ranger Raptor"
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  placeholder="e.g. Hilux 2.8 GD-6 / Ranger Raptor / GLC 200"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-400 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -137,7 +154,7 @@ export default function SellCarSection() {
                 <select
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                 >
                   {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015].map((y) => (
                     <option key={y}>{y}</option>
@@ -155,7 +172,7 @@ export default function SellCarSection() {
                   value={mileage}
                   onChange={(e) => setMileage(e.target.value)}
                   placeholder="e.g. 45000"
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-400 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -165,68 +182,76 @@ export default function SellCarSection() {
                   type="number"
                   value={askingPrice}
                   onChange={(e) => setAskingPrice(e.target.value)}
-                  placeholder="e.g. 350000"
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-mono"
+                  placeholder="e.g. 650000"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-400 focus:outline-none focus:border-revio-orange font-mono"
                 />
               </div>
 
               <div>
-                <label className="text-zinc-300 font-bold block mb-1">Your Name *</label>
+                <label className="text-zinc-300 font-bold block mb-1">Your Full Name *</label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Johan Steenkamp"
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-400 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
               <div>
-                <label className="text-zinc-300 font-bold block mb-1">WhatsApp Phone Number *</label>
+                <label className="text-zinc-300 font-bold block mb-1">WhatsApp Phone *</label>
                 <input
                   required
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+264 81 123 4567"
-                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-medium placeholder-zinc-400 focus:outline-none focus:border-revio-orange"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="text-zinc-300 font-bold block mb-1">Upload Vehicle Photo (Camera / Gallery)</label>
-              <div className="relative border-2 border-dashed border-[#4C566A] hover:border-revio-orange rounded-xl p-4 text-center cursor-pointer transition-all bg-[#3B4252]">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                />
-                <Camera className="w-6 h-6 text-revio-orange mx-auto mb-1" />
-                <p className="text-xs font-bold text-white">
-                  {photoName ? `Selected: ${photoName}` : "Click to Upload Photo or Snap Picture"}
-                </p>
-                <p className="text-[10px] text-zinc-400">Supports JPG, PNG, WEBP from phone or desktop</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-zinc-300 font-bold block mb-1">Town / Location in Namibia *</label>
+                <select
+                  value={town}
+                  onChange={(e) => setTown(e.target.value)}
+                  className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
+                >
+                  <option value="Windhoek">Windhoek</option>
+                  <option value="Swakopmund">Swakopmund</option>
+                  <option value="Walvis Bay">Walvis Bay</option>
+                  <option value="Ondangwa">Ondangwa</option>
+                  <option value="Oshakati">Oshakati</option>
+                  <option value="Otjiwarongo">Otjiwarongo</option>
+                </select>
               </div>
-            </div>
 
-            <div className="py-1">
-              <ConsentCheckbox checked={consent} onChange={setConsent} />
+              <div>
+                <label className="text-zinc-300 font-bold block mb-1">Upload Vehicle Photo (Optional)</label>
+                <label className="flex items-center gap-2 w-full bg-[#3B4252] border border-dashed border-[#4C566A] hover:border-revio-orange rounded-xl p-2.5 text-zinc-300 cursor-pointer transition-colors">
+                  <Camera className="w-4 h-4 text-revio-orange" />
+                  <span className="truncate text-xs">{photoName || "Select front 3/4 or side photo..."}</span>
+                  <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                </label>
+              </div>
             </div>
 
             {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 font-semibold">
+              <div className="p-3 bg-red-950/50 border border-red-500/40 rounded-xl text-red-400 text-xs font-bold">
                 {error}
               </div>
             )}
 
+            <ConsentCheckbox checked={consent} onChange={setConsent} />
+
             <button
               type="submit"
-              disabled={submitting || !consent}
-              className="w-full py-4 bg-revio-orange hover:bg-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-2xl shadow-glow-orange transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+              disabled={submitting}
+              className="w-full py-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-black text-xs sm:text-sm rounded-xl shadow-glow-orange flex items-center justify-center gap-2 cursor-pointer transition-all uppercase tracking-wider"
             >
-              {submitting ? "Submitting Vehicle Details..." : "Submit Vehicle for Instant Dealer Offers & Listing"}
+              {submitting ? "Submitting Valuation Request..." : "Get Instant Dealer Cash Offers & Listing Evaluation"}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
