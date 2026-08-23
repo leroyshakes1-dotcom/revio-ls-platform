@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
 
 export async function POST(request: Request) {
@@ -23,6 +23,8 @@ export async function POST(request: Request) {
     if (isNaN(Number(year)) || isNaN(Number(mileage))) {
       return NextResponse.json({ error: 'Year and mileage must be numbers' }, { status: 400 });
     }
+    
+    const supabase = getAdminSupabase();
     
     // Insert into sell_submissions table (visible in CMS → Sell Submissions)
     const { data, error } = await supabase.from('sell_submissions').insert([

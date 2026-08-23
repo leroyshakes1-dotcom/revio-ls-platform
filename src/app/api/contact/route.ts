@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getAdminSupabase } from '@/lib/supabase';
 
 // In-memory rate limiting (for demo/simple purposes)
 // Format: { ip: timestamp }
@@ -34,6 +34,8 @@ export async function POST(request: Request) {
     if (!message || typeof message !== 'string' || message.length < 10) {
       return NextResponse.json({ error: 'Message must be at least 10 characters' }, { status: 400 });
     }
+    
+    const supabase = getAdminSupabase();
     
     // Insert into Supabase leads table
     const { error } = await supabase.from('leads').insert([

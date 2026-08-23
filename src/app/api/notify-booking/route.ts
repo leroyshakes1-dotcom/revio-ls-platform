@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getAdminSupabase } from '@/lib/supabase';
 
 const rateLimitMap = new Map<string, number>();
 
@@ -16,6 +16,8 @@ export async function POST(request: Request) {
       }
       rateLimitMap.set(contactInfo, Date.now());
     }
+
+    const supabase = getAdminSupabase();
 
     // Insert into Supabase `bookings`
     // supabase client is imported at top
