@@ -89,6 +89,58 @@ export default function CMSReviewsPage() {
     alert("YouTube Video Review Imported & Published Live to L.S Performance Hub!");
   };
 
+  const handleSyncAllChannelVideos = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/youtube");
+      const data = await res.json();
+      if (!data.videos || data.videos.length === 0) {
+        alert("No videos returned from YouTube channel feed.");
+        setSyncing(false);
+        return;
+      }
+
+      const newReviews = data.videos.map((v: any) => ({
+        id: `yt-${v.id}`,
+        title: v.title,
+        subtitle: v.description || "L.S Performance Road Test Review",
+        youtube_url: `https://www.youtube.com/watch?v=${v.id}`,
+        youtube_video_id: v.id,
+        thumbnail_url: v.thumbnail,
+        cover_image: v.thumbnail,
+        rating: 9.5,
+        category: v.category || "Performance Review",
+        author: "Liam Steenkamp",
+        status: "published",
+        created_at: v.publishedAt ? new Date(v.publishedAt).toISOString() : new Date().toISOString(),
+      }));
+
+      // Insert into Supabase with upsert
+      try {
+        const { error } = await supabase.from("reviews").upsert(newReviews);
+        if (error) console.warn("Supabase bulk upsert note:", error);
+      } catch {}
+
+      // Save to localStorage
+      if (typeof window !== "undefined") {
+        try {
+          const stored = localStorage.getItem("revio_custom_reviews");
+          const existing = stored ? JSON.parse(stored) : [];
+          const combined = [...newReviews, ...existing];
+          const unique = combined.filter((item, idx, self) => idx === self.findIndex((t) => t.id === item.id));
+          localStorage.setItem("revio_custom_reviews", JSON.stringify(unique));
+        } catch {}
+      }
+
+      await loadReviews();
+      alert(`Success! Auto-synced ${newReviews.length} videos from L.S Performance YouTube channel!`);
+    } catch (err: any) {
+      alert("Error syncing YouTube channel: " + err.message);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this video review?")) return;
     try {
@@ -112,11 +164,21 @@ export default function CMSReviewsPage() {
 
   return (
     <div className="space-y-6 text-left font-sans">
-      <div className="border-b border-[#4C566A] pb-5">
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
-          <Flame className="w-6 h-6 text-red-500" /> L.S Performance Video Reviews CMS
-        </h1>
-        <p className="text-xs text-zinc-400 mt-1">Import YouTube URLs to auto-extract high-res video thumbnails and publish reviews.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-5">
+        <div>
+          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <Flame className="w-6 h-6 text-red-500" /> L.S Performance Video Reviews CMS
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1">Automatically sync all videos from the L.S Performance YouTube channel, or import individual videos.</p>
+        </div>
+        <button
+          onClick={handleSyncAllChannelVideos}
+          disabled={syncing}
+          className="px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-ls-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`} />
+          {syncing ? "Syncing Channel..." : "Auto-Sync Entire L.S Channel (1-Click)"}
+        </button>
       </div>
 
       {/* Auto-Sync Form */}

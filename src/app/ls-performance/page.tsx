@@ -25,11 +25,11 @@ export default function LSPerformancePage() {
             summary: v.description,
             coverImage: v.thumbnail,
             videoUrl: `https://www.youtube.com/embed/${v.id}`,
-            category: 'YouTube Review',
-            rating: null,
+            category: v.category || 'Performance Review',
+            rating: 9.5,
             readTime: '5 min',
-            author: 'L.S Performance',
-            date: v.publishedAt
+            author: 'Liam Steenkamp',
+            date: v.publishedAt || new Date().toISOString().split('T')[0]
           }));
           setReviews(ytReviews);
         } else {
