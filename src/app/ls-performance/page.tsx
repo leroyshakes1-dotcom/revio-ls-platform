@@ -81,6 +81,7 @@ export default function LSPerformancePage() {
                 src={featured.coverImage}
                 alt={featured.title || ""}
                 fill
+                unoptimized
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
               />
             )}
@@ -164,7 +165,7 @@ export default function LSPerformancePage() {
               <div>
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-raised group">
                   {review.coverImage && (
-                    <Image src={review.coverImage} alt={review.title || ""} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <Image src={review.coverImage} alt={review.title || ""} fill unoptimized className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   )}
                   <button
                     onClick={() => setVideoModalUrl(review.videoUrl || "https://www.youtube.com/embed/tgbNymZ7vqY")}
