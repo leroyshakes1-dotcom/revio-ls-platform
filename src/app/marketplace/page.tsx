@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw, Building2, User } from "lucide-react";
+import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw, Building2, User, Sparkles } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { getVehicles } from "@/lib/data";
 import VehicleCard from "@/components/marketplace/VehicleCard";
