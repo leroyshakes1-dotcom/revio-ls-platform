@@ -113,6 +113,34 @@ export async function getReviews() {
     if (data && Array.isArray(data) && data.length > 0) dbReviews = data;
   } catch {}
 
+  let ytVideos: any[] = [];
+  if (typeof window !== "undefined") {
+    try {
+      const res = await fetch('/api/youtube');
+      if (res.ok) {
+        const json = await res.json();
+        if (json.videos && json.videos.length > 0) {
+          ytVideos = json.videos.map((v: any) => ({
+            id: v.id,
+            title: v.title,
+            subtitle: `Authentic road test and telemetry analysis by Patrick Ileka.`,
+            summary: v.description || "In-depth road test and performance evaluation by L.S Performance.",
+            description: v.description || "Authentic YouTube road test by Patrick Ileka on Namibian terrain.",
+            category: v.category || "Performance Reviews",
+            coverImage: v.thumbnail || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+            videoUrl: v.videoUrl || `https://www.youtube.com/embed/${v.id}`,
+            youtubeId: v.id,
+            rating: 9.6,
+            readTime: "8 min watch",
+            author: "Patrick Ileka",
+            date: v.publishedAt || "2026",
+            youtube_video_id: v.id
+          }));
+        }
+      }
+    } catch {}
+  }
+
   let localReviews: any[] = [];
   if (typeof window !== "undefined") {
     try {
@@ -121,15 +149,41 @@ export async function getReviews() {
     } catch {}
   }
 
-  const base = dbReviews.length > 0 ? dbReviews : MOCK_REVIEWS;
-  const merged = [...localReviews, ...base];
-  const unique = merged.filter((r, idx, self) => idx === self.findIndex((t) => t.id === r.id));
-  return unique;
+  const base = ytVideos.length > 0 ? ytVideos : (dbReviews.length > 0 ? dbReviews : MOCK_REVIEWS);
+  const merged = [...localReviews, ...base, ...MOCK_REVIEWS];
+  const unique = merged.filter((r, idx, self) => idx === self.findIndex((t) => t.id === r.id || (t.youtubeId && t.youtubeId === r.youtubeId)));
+  return unique.map((r) => ({
+    ...r,
+    author: r.author || "Patrick Ileka"
+  }));
 }
 
 export async function getReviewById(id: string) {
   const reviews = await getReviews();
-  return reviews.find((r) => r.id === id) || reviews[0];
+  const match = reviews.find((r) => r.id === id || r.youtubeId === id || r.youtube_video_id === id);
+  if (match) return match;
+  
+  // If id is a raw YouTube ID (e.g. 11 characters)
+  if (id && id.length >= 8 && !id.startsWith("rev-")) {
+    return {
+      id,
+      title: "L.S Performance Road Test & Analysis",
+      subtitle: "Authentic YouTube road test and telemetry analysis by Patrick Ileka.",
+      summary: "In-depth road test and performance evaluation by L.S Performance.",
+      description: "Authentic YouTube road test by Patrick Ileka on Namibian terrain.",
+      category: "Performance Reviews",
+      coverImage: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      videoUrl: `https://www.youtube.com/embed/${id}`,
+      youtubeId: id,
+      rating: 9.6,
+      readTime: "8 min watch",
+      author: "Patrick Ileka",
+      date: "2026",
+      youtube_video_id: id
+    };
+  }
+  
+  return reviews[0] || MOCK_REVIEWS[0];
 }
 
 import { SAMPLE_INSPECTIONS } from "@/data/inspections";

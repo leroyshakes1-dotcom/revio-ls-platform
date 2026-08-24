@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   ShieldCheck, Flame, Car, Search, ArrowRight, CheckCircle2,
   UserCheck, DollarSign, GitCompare, Building2, User, ChevronRight,
-  Sparkles, Zap, BookOpen, Award, Play
+  Sparkles, Zap, BookOpen, Award, Play, Gauge, Shield, MapPin
 } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { MOCK_REVIEWS, LSReview } from "@/data/reviews";
@@ -18,7 +18,7 @@ import FinanceCalculator from "@/components/finance/FinanceCalculator";
 import SellCarSection from "@/components/selling/SellCarSection";
 import BuyingAdviceSection from "@/components/advice/BuyingAdviceSection";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatNumber } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
@@ -29,12 +29,14 @@ export default function HomePage() {
   const [featuredReview, setFeaturedReview] = useState<any>(MOCK_REVIEWS[0]);
 
   useEffect(() => {
-    getVehicles().then((d) => { if (d && d.length > 0) setVehicles(d as unknown as Vehicle[]); }).catch(() => { });
-    
+    getVehicles().then((d) => {
+      if (d && d.length > 0) setVehicles(d as unknown as Vehicle[]);
+    }).catch(() => { });
+
     // Fetch live latest video from L.S Performance YouTube channel
     fetch('/api/youtube')
-      .then(r => r.json())
-      .then(data => {
+      .then((r) => r.json())
+      .then((data) => {
         if (data.videos && data.videos.length > 0) {
           const latest = data.videos[0];
           setFeaturedReview({
@@ -44,13 +46,13 @@ export default function HomePage() {
             coverImage: latest.thumbnail,
             videoUrl: `https://www.youtube.com/embed/${latest.id}`,
             category: latest.category || 'Performance Review',
-            rating: 9.5,
-            readTime: '5 min',
-            author: 'Liam Steenkamp',
+            rating: 9.6,
+            readTime: '8 min watch',
+            author: 'Patrick Ileka',
             date: latest.publishedAt
           });
         } else {
-          getReviews().then((d) => { 
+          getReviews().then((d) => {
             if (d && d.length > 0) {
               setReviews(d as unknown as LSReview[]);
               setFeaturedReview(d[0]);
@@ -59,7 +61,7 @@ export default function HomePage() {
         }
       })
       .catch(() => {
-        getReviews().then((d) => { 
+        getReviews().then((d) => {
           if (d && d.length > 0) {
             setReviews(d as unknown as LSReview[]);
             setFeaturedReview(d[0]);
@@ -78,311 +80,382 @@ export default function HomePage() {
   };
 
   const featuredVehicles = Array.isArray(vehicles) ? vehicles.filter((v) => v.featured) : [];
+  const heroCar = featuredVehicles[0] || vehicles[0] || MOCK_VEHICLES[0];
 
   return (
-    <div className="bg-surface-base min-h-screen font-sans">
+    <div className="bg-[#12161F] min-h-screen font-sans text-zinc-100 selection:bg-revio-orange selection:text-white">
 
-      {/* ────────────────────── HERO ────────────────────── */}
-      <section className="relative overflow-hidden">
-        {/* Ambient glow background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-revio-orange/10 rounded-full blur-[120px]" />
-          <div className="absolute top-20 left-10 w-64 h-64 bg-ls-red/8 rounded-full blur-[80px]" />
+      {/* ────────────────────── HERO SECTION ────────────────────── */}
+      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28">
+        {/* Ambient atmospheric orbs */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-revio-orange/12 rounded-full blur-[140px]" />
+          <div className="absolute top-1/3 -left-32 w-80 h-80 bg-ls-red/10 rounded-full blur-[100px]" />
+          <div className="absolute bottom-10 -right-20 w-96 h-96 bg-amber-500/8 rounded-full blur-[120px]" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
 
-            {/* LEFT – Copy */}
-            <div className="space-y-7 text-left">
-              {/* Platform badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-revio-orange/10 border border-revio-orange/30 text-xs font-bold text-revio-orange tracking-wide">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                NAMIBIA&apos;S MOST TRUSTED AUTOMOTIVE PLATFORM
+            {/* LEFT COLUMN: Hero Copy & Actions (7 Cols) */}
+            <div className="lg:col-span-7 space-y-7 text-left">
+              {/* Trust Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-revio-orange/15 border border-revio-orange/35 text-xs font-black text-revio-orange uppercase font-heading tracking-wider shadow-glow-orange">
+                <ShieldCheck className="w-4 h-4 text-revio-orange" />
+                <span>Namibia&apos;s Certified Automotive & Video Intelligence Hub</span>
               </div>
 
-              {/* Headline */}
-              <div className="space-y-2">
-                <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-none tracking-tight">
-                  Your Trusted<br />
-                  Vehicle{" "}
-                  <span className="text-gradient-orange">Buying</span>
-                  <br />
-                  and{" "}
-                  <span className="text-gradient-orange">Selling</span>
-                  <br />
-                  Partner.
+              {/* Master Headline */}
+              <div className="space-y-1">
+                <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[0.95] tracking-tight">
+                  BUY & SELL WITH<br />
+                  <span className="text-gradient-orange">UNCOMPROMISED</span><br />
+                  CONFIDENCE.
                 </h1>
               </div>
 
-              <p className="text-slate-400 text-sm leading-relaxed max-w-md">
-                Revio Automotive combines certified inspections, transparent Deal Scores, and professional guidance — paired with L.S Performance&apos;s independent expert reviews and video intelligence.
+              <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+                Revio Automotive unites 150-point verified diagnostic inspections and transparent Namibian Deal Scores with L.S Performance&apos;s independent expert road reviews and video telemetry.
               </p>
 
-              {/* Search Form */}
-              <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 bg-surface-card border border-surface-border rounded-xl p-1.5 max-w-lg shadow-card">
-                <div className="flex items-center gap-2 flex-1 px-2">
-                  <Search className="w-4 h-4 text-slate-500 flex-shrink-0" />
+              {/* High Performance Search Form */}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="flex items-center gap-2 bg-[#1E2530] border border-[#3A4556] focus-within:border-revio-cta rounded-2xl p-2 max-w-xl shadow-2xl transition-all"
+              >
+                <div className="flex items-center gap-2.5 flex-1 px-3">
+                  <Search className="w-5 h-5 text-zinc-400 flex-shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search make, model, or keyword (e.g. Hilux, GLC, Ranger)..."
-                    className="flex-1 text-sm text-slate-100 placeholder-slate-600 bg-transparent focus:outline-none"
+                    placeholder="Search make, model, or keyword (e.g. Hilux, Raptor, GLC, Patrol)..."
+                    className="w-full text-xs sm:text-sm text-white placeholder-zinc-500 bg-transparent focus:outline-none font-medium"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 btn-revio text-white font-bold text-xs rounded-lg cursor-pointer transition-all"
+                  className="px-6 py-3 btn-revio text-white font-black uppercase font-heading tracking-wider text-xs rounded-xl cursor-pointer shadow-glow-orange transition-all whitespace-nowrap"
                 >
-                  Search
+                  Search Cars
                 </button>
               </form>
 
-              {/* CTA Row */}
-              <div className="flex flex-wrap gap-3">
-                <Link href="/marketplace"
-                  className="btn-revio px-6 py-3 rounded-xl text-white font-bold text-sm flex items-center gap-2">
+              {/* CTA Action Buttons */}
+              <div className="flex flex-wrap gap-3.5 pt-1">
+                <Link
+                  href="/marketplace"
+                  className="btn-revio px-7 py-3.5 rounded-xl text-white font-black text-xs uppercase font-heading tracking-wider flex items-center gap-2 shadow-ambient-glow cursor-pointer"
+                >
                   Browse Marketplace <ArrowRight className="w-4 h-4" />
                 </Link>
                 <button
+                  type="button"
                   onClick={() => setConsultationOpen(true)}
-                  className="px-6 py-3 bg-surface-card border border-surface-border hover:border-revio-orange/50 text-slate-300 hover:text-white font-bold text-sm rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3.5 bg-[#1E2530] border border-[#3A4556] hover:border-revio-orange/60 text-zinc-200 hover:text-white font-black text-xs uppercase font-heading tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <UserCheck className="w-4 h-4 text-revio-orange" /> Book Consultation
+                  <UserCheck className="w-4 h-4 text-revio-orange" /> Book Free Advisory
                 </button>
               </div>
 
-              {/* Trust stats */}
-              <div className="flex items-center gap-6 pt-2">
-                <div className="text-center">
-                  <p className="text-xl font-display font-bold text-white">150-pt</p>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wider">Inspection</p>
+              {/* Key Platform Metric Stats */}
+              <div className="flex items-center gap-6 pt-3 border-t border-[#2D3748]/80 max-w-lg">
+                <div>
+                  <p className="text-2xl font-black text-white font-tabular leading-tight">150-PT</p>
+                  <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Diagnostic Check</p>
                 </div>
-                <div className="w-px h-8 bg-surface-border" />
-                <div className="text-center">
-                  <p className="text-xl font-display font-bold text-white">N$ 0</p>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wider">Consultation</p>
+                <div className="w-px h-8 bg-[#3A4556]" />
+                <div>
+                  <p className="text-2xl font-black text-revio-orange font-tabular leading-tight">N$ 0</p>
+                  <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Advisory Cost</p>
                 </div>
-                <div className="w-px h-8 bg-surface-border" />
-                <div className="text-center">
-                  <p className="text-xl font-display font-bold text-revio-orange">Platinum</p>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-wider">Certification</p>
+                <div className="w-px h-8 bg-[#3A4556]" />
+                <div>
+                  <p className="text-2xl font-black text-emerald-400 font-tabular leading-tight">100%</p>
+                  <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Verified Titles</p>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT – Hero Car Image */}
-            <div className="relative">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-surface-border shadow-card-hover">
-                <Image
-                  src={featuredVehicles[0]?.heroImage || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200"}
-                  alt="Featured Vehicle"
-                  fill
-                  unoptimized
-                  className="object-cover"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-base via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 p-4 bg-surface-card/90 backdrop-blur-md rounded-xl border border-surface-border flex items-center justify-between text-left">
-                  <div>
-                    <span className="text-[10px] font-bold text-revio-orange uppercase tracking-wider block">Featured Listing</span>
-                    <h4 className="font-bold text-white text-sm">{featuredVehicles[0]?.title || "2024 Toyota Hilux GR-Sport"}</h4>
-                    <p className="text-xs text-slate-400">{formatCurrency(featuredVehicles[0]?.price || 895000)} • {featuredVehicles[0]?.location || "Windhoek"}</p>
+            {/* RIGHT COLUMN: Asymmetric Hero Vehicle Showcase (5 Cols) */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative group rounded-3xl overflow-hidden border border-[#3A4556] bg-[#1E2530] shadow-card hover:shadow-glow-orange transition-all duration-500 hover:-translate-y-1">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+                  <Image
+                    src={heroCar.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"}
+                    alt={heroCar.title || "Featured Vehicle"}
+                    fill
+                    unoptimized
+                    priority
+                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E2530] via-transparent to-black/40" />
+
+                  {/* Top floating pill */}
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+                    <RevioConditionBadge condition={heroCar.conditionBadge || "Platinum"} size="md" />
+                    <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-zinc-700 text-white font-black text-[10px] font-heading uppercase flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-revio-orange" /> Revio Spotlight
+                    </span>
                   </div>
-                  <Link href={`/marketplace/${featuredVehicles[0]?.id || "veh-1"}`} className="px-3.5 py-2 btn-revio text-white font-bold text-xs rounded-lg">
-                    View Details
-                  </Link>
+
+                  {/* Floating Specs Pill */}
+                  <div className="absolute bottom-4 left-4 right-4 p-4 bg-[#12161F]/95 backdrop-blur-md rounded-2xl border border-[#3A4556] flex items-center justify-between text-left shadow-2xl">
+                    <div className="space-y-0.5">
+                      <span className="text-[9px] font-black text-revio-orange uppercase tracking-wider font-heading block">
+                        Verified Spotlight Inventory
+                      </span>
+                      <h4 className="font-black text-white text-base font-heading line-clamp-1">{heroCar.title}</h4>
+                      <p className="text-xs text-zinc-300 font-bold font-tabular">
+                        {formatCurrency(heroCar.price)} • {heroCar.location || "Windhoek"}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/marketplace/${heroCar.id}`}
+                      className="px-4 py-2.5 btn-revio text-white font-black text-xs uppercase font-heading tracking-wider rounded-xl whitespace-nowrap shadow-ambient-glow"
+                    >
+                      View Report
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* ────────────────────── VALUE PROPS ────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* ────────────────────── BRAND VALUE PROPOSITIONS ────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
 
-          {/* Revio Card */}
-          <div className="relative bg-surface-card border border-surface-border rounded-2xl p-7 overflow-hidden group hover:border-revio-orange/50 hover:shadow-glow-orange transition-all duration-500">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-revio-orange/5 rounded-full blur-3xl group-hover:bg-revio-orange/10 transition-all" />
+          {/* Revio Automotive Card */}
+          <div className="relative bg-[#1E2530] border border-[#3A4556] rounded-3xl p-8 overflow-hidden group hover:border-revio-orange/60 hover:shadow-glow-orange transition-all duration-500">
+            <div className="absolute top-0 right-0 w-72 h-72 bg-revio-orange/8 rounded-full blur-3xl group-hover:bg-revio-orange/15 transition-all" />
             <div className="relative space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-revio-gradient flex items-center justify-center text-white shadow-glow-orange">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-revio-gradient flex items-center justify-center text-white shadow-glow-orange">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white">REVIO AUTOMOTIVE</h3>
-                  <p className="text-xs text-revio-orange font-semibold">150-Point Certified · Guaranteed Integrity</p>
+                  <h3 className="font-heading text-2xl font-black text-white tracking-wide">REVIO AUTOMOTIVE</h3>
+                  <p className="text-xs text-revio-orange font-extrabold font-heading uppercase">150-Point Certified · Guaranteed Integrity</p>
                 </div>
               </div>
 
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Every vehicle on the marketplace undergoes our rigorous 150-point digital inspection. Zero odometer rollback, verified mechanical and structural health, and transparent Deal Scores.
+              <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                Every vehicle on the Revio Marketplace undergoes our thorough 150-point diagnostic inspection. Zero hidden collision damage, certified mechanical health, and transparent Deal Scores.
               </p>
 
-              <ul className="space-y-2 text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-200 font-medium">
                 {[
-                  "150-Point Digital Master Inspection Report",
-                  "Platinum, Gold & Silver Condition Badges",
-                  "AI Deal Score & Market Fair-Value Matrix",
-                  "Verified Dealerships & Private Sellers",
+                  "150-Point Digital Diagnostic Master Inspection",
+                  "Platinum, Gold & Silver Condition Badge Standards",
+                  "Algorithmic Deal Score & Market Fair-Value Matrix",
+                  "Verified Namibian Dealerships & Private Sellers",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-revio-orange flex-shrink-0" />
-                    {item}
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="flex gap-3 pt-2">
-                <Link href="/marketplace" className="btn-revio px-4 py-2.5 rounded-xl text-white font-bold text-xs flex items-center gap-1.5">
+              <div className="flex gap-3 pt-3">
+                <Link
+                  href="/marketplace"
+                  className="btn-revio px-5 py-3 rounded-xl text-white font-black text-xs uppercase font-heading tracking-wider flex items-center gap-1.5 shadow-ambient-glow"
+                >
                   Browse Marketplace <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <button onClick={() => setConsultationOpen(true)}
-                  className="px-4 py-2.5 bg-surface-overlay border border-surface-border hover:border-revio-orange/50 text-slate-300 font-bold text-xs rounded-xl transition-all cursor-pointer">
-                  Consultation
+                <button
+                  onClick={() => setConsultationOpen(true)}
+                  className="px-5 py-3 bg-[#12161F] border border-[#2D3748] hover:border-revio-orange/60 text-zinc-300 font-black text-xs uppercase font-heading tracking-wider rounded-xl transition-all cursor-pointer"
+                >
+                  Book Free Advisory
                 </button>
               </div>
             </div>
           </div>
 
-          {/* L.S Card */}
-          <div className="relative bg-surface-card border border-surface-border rounded-2xl p-7 overflow-hidden group hover:border-ls-red/50 hover:shadow-glow-red transition-all duration-500">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-ls-red/5 rounded-full blur-3xl group-hover:bg-ls-red/10 transition-all" />
+          {/* L.S Performance Card */}
+          <div className="relative bg-[#1E2530] border border-[#3A4556] rounded-3xl p-8 overflow-hidden group hover:border-ls-red/60 hover:shadow-ls-glow transition-all duration-500">
+            <div className="absolute top-0 right-0 w-72 h-72 bg-ls-red/8 rounded-full blur-3xl group-hover:bg-ls-red/15 transition-all" />
             <div className="relative space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-ls-gradient flex items-center justify-center text-white shadow-glow-red">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl btn-ls flex items-center justify-center text-white shadow-ls-glow">
                   <Flame className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white">L.S PERFORMANCE</h3>
-                  <p className="text-xs text-ls-red font-semibold">Video Reviews · Expert Ratings · Comparisons</p>
+                  <h3 className="font-heading text-2xl font-black text-white tracking-wide">L.S PERFORMANCE</h3>
+                  <p className="text-xs text-ls-red font-extrabold font-heading uppercase">Video Reviews · Expert Ratings · Patrick Ileka</p>
                 </div>
               </div>
 
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Professional video reviews, off-road telemetry, YouTube road tests, manufacturer reliability intelligence, and spec-by-spec comparison matrices — integrated within every listing.
+              <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                Professional road tests, sand dune 4x4 evaluations, YouTube channel sync, and vehicle comparison matrices by Chief Editor Patrick Ileka.
               </p>
 
-              <ul className="space-y-2 text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-200 font-medium">
                 {[
-                  "YouTube Full Reviews & Channel Auto-Sync",
-                  "L.S Expert Scorecard Rating (0–10)",
-                  "4-Vehicle Side-by-Side Comparison Tool",
-                  "Dedicated L.S Hub with category filters",
+                  "YouTube Reviews & Automatic Channel Sync",
+                  "L.S 10-Point Scorecard & Telemetry Breakdown",
+                  "4-Way Real Inventory Comparison Matrix",
+                  "Namibian Desert Dune & Gravel Road Assessments",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-ls-red flex-shrink-0" />
-                    {item}
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="flex gap-3 pt-2">
-                <Link href="/ls-performance" className="btn-ls px-4 py-2.5 rounded-xl text-white font-bold text-xs flex items-center gap-1.5">
-                  Watch Reviews <ArrowRight className="w-3.5 h-3.5" />
+              <div className="flex gap-3 pt-3">
+                <Link
+                  href="/ls-performance"
+                  className="btn-ls px-5 py-3 rounded-xl text-white font-black text-xs uppercase font-heading tracking-wider flex items-center gap-1.5 shadow-ls-glow"
+                >
+                  Watch Video Reviews <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <Link href="/compare"
-                  className="px-4 py-2.5 bg-surface-overlay border border-surface-border hover:border-ls-red/50 text-slate-300 font-bold text-xs rounded-xl transition-all">
-                  Compare
+                <Link
+                  href="/compare"
+                  className="px-5 py-3 bg-[#12161F] border border-[#2D3748] hover:border-ls-red/60 text-zinc-300 font-black text-xs uppercase font-heading tracking-wider rounded-xl transition-all"
+                >
+                  Compare Vehicles
                 </Link>
               </div>
             </div>
           </div>
+
         </div>
       </section>
 
-      {/* ────────────────── MARKETPLACE PREVIEW ─────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex items-center justify-between mb-6 text-left">
+      {/* ────────────────── FEATURED MARKETPLACE INVENTORY ────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 text-left">
           <div>
-            <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em] mb-1">Verified & Deal-Scored</p>
-            <h2 className="font-display text-2xl font-bold text-white">FEATURED VEHICLES</h2>
+            <p className="text-xs font-black text-revio-orange uppercase tracking-wider font-heading mb-1">
+              Verified & Deal-Scored
+            </p>
+            <h2 className="font-heading text-3xl sm:text-4xl font-black text-white tracking-wide">
+              FEATURED VEHICLES IN NAMIBIA
+            </h2>
           </div>
-          <Link href="/marketplace" className="text-xs font-bold text-revio-orange hover:text-revio-amber flex items-center gap-1 transition-colors">
-            All Listings ({vehicles.length}) <ChevronRight className="w-4 h-4" />
+          <Link
+            href="/marketplace"
+            className="text-xs font-black text-revio-orange hover:underline flex items-center gap-1 font-heading uppercase tracking-wider"
+          >
+            All Live Listings ({vehicles.length}) <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* 2 Filter buttons: Dealership vs Private */}
+        {/* Dual Category Filters: Dealerships vs Private */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
-          <Link href="/marketplace?type=dealer"
-            className="p-5 bg-surface-card border border-surface-border hover:border-revio-orange/50 rounded-2xl flex items-center gap-4 transition-all group">
-            <div className="w-12 h-12 rounded-xl bg-revio-orange/10 text-revio-orange flex items-center justify-center group-hover:bg-revio-orange group-hover:text-white transition-colors">
+          <Link
+            href="/marketplace?type=dealer"
+            className="p-5 bg-[#1E2530] border border-[#3A4556] hover:border-revio-orange/60 rounded-2xl flex items-center gap-4 transition-all group shadow-md"
+          >
+            <div className="w-12 h-12 rounded-xl bg-revio-orange/15 text-revio-orange flex items-center justify-center group-hover:bg-revio-orange group-hover:text-white transition-colors">
               <Building2 className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">Certified Dealerships</h4>
-              <p className="text-xs text-slate-500">Brand New & Certified Pre-Owned from accredited Namibian dealers</p>
+              <h4 className="font-black text-white text-base font-heading">Certified Dealerships</h4>
+              <p className="text-xs text-zinc-400">Brand New & Certified Pre-Owned from accredited Namibian dealers</p>
             </div>
           </Link>
 
-          <Link href="/marketplace?type=private"
-            className="p-5 bg-surface-card border border-surface-border hover:border-revio-orange/50 rounded-2xl flex items-center gap-4 transition-all group">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+          <Link
+            href="/marketplace?type=private"
+            className="p-5 bg-[#1E2530] border border-[#3A4556] hover:border-emerald-500/60 rounded-2xl flex items-center gap-4 transition-all group shadow-md"
+          >
+            <div className="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
               <User className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm">Private Seller Verified</h4>
-              <p className="text-xs text-slate-500">Inspected private vehicles sold directly by verified vehicle owners</p>
+              <h4 className="font-black text-white text-base font-heading">Private Seller Verified</h4>
+              <p className="text-xs text-zinc-400">Inspected private vehicles sold directly by verified vehicle owners</p>
             </div>
           </Link>
         </div>
 
+        {/* Vehicle Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredVehicles.slice(0, 6).map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          {featuredVehicles.slice(0, 6).map((vehicle, idx) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} isHero={idx === 0} />
           ))}
         </div>
       </section>
 
-      {/* ────────────────── CONDITION TIERS ────────────────── */}
-      <section className="border-t border-surface-border bg-surface-raised py-16">
+      {/* ────────────────── CONDITION TIERS (METALLIC SYSTEM) ────────────────── */}
+      <section className="border-t border-[#2D3748] bg-[#161B24] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-8">
           <div>
-            <p className="text-xs font-bold text-revio-orange uppercase tracking-[0.2em] mb-1">Standardized Transparency</p>
-            <h2 className="font-display text-2xl font-bold text-white">THE REVIO 3-TIER BADGE SYSTEM</h2>
-            <p className="text-xs text-slate-400 mt-1 max-w-xl">Every vehicle is rigorously classified to ensure complete peace of mind.</p>
+            <p className="text-xs font-black text-revio-orange uppercase tracking-wider font-heading mb-1">
+              Standardized Transparency
+            </p>
+            <h2 className="font-heading text-3xl sm:text-4xl font-black text-white tracking-wide">
+              THE REVIO 3-TIER METALLIC BADGE SYSTEM
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1 max-w-xl">
+              Every listing is independently inspected and classified to ensure total peace of mind for buyers.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {(["Platinum", "Gold", "Silver"] as const).map((cond) => {
               const map = {
                 Platinum: {
-                  icon: <Award className="w-6 h-6 text-badge-platinum" />,
-                  color: "border-badge-platinum/40 hover:border-badge-platinum shadow-platinum",
-                  accent: "bg-surface-overlay",
-                  desc: "Like-new. Zero accident history. 100% factory paint. Full authorised dealer service logbook.",
-                  items: ["Zero accident record", "OEM paint 100–120µm verified", "Full dealer service logbook", "Revio Master Inspector signed"],
+                  icon: <Award className="w-6 h-6 text-zinc-950" />,
+                  headerBg: "bg-gradient-to-r from-[#E8E8E8] via-[#B8B8B8] to-[#F5F5F5] text-black",
+                  cardBorder: "border-zinc-500/50 hover:border-zinc-300 shadow-platinum",
+                  desc: "Like-new condition. Zero accident history, 100% factory paint thickness verified (100–120µm), and full authorized dealer service logbook.",
+                  items: [
+                    "Zero accident or structural repairs",
+                    "OEM paint thickness verified",
+                    "Full authorized dealer service logbook",
+                    "Revio Master Inspector sign-off",
+                  ],
                 },
                 Gold: {
-                  icon: <ShieldCheck className="w-6 h-6 text-badge-gold" />,
-                  color: "border-badge-gold/40 hover:border-badge-gold shadow-gold",
-                  accent: "bg-surface-overlay",
-                  desc: "Excellent mechanical health. Minor cosmetic wear. High purchase confidence rating.",
-                  items: ["Mechanically verified", "Minor cosmetic wear only", "Complete service records", "Good Revio inspection score"],
+                  icon: <ShieldCheck className="w-6 h-6 text-zinc-950" />,
+                  headerBg: "bg-gradient-to-r from-[#D4AF37] via-[#F4E5A0] to-[#C59B27] text-zinc-950",
+                  cardBorder: "border-amber-500/40 hover:border-amber-400 shadow-gold",
+                  desc: "Excellent mechanical health. Minor superficial cosmetic wear only, full service history, and high purchase confidence rating.",
+                  items: [
+                    "Mechanically sound powertrain",
+                    "Minor cosmetic stone chips only",
+                    "Complete documented service record",
+                    "Above 90% Revio Inspection Score",
+                  ],
                 },
                 Silver: {
-                  icon: <ShieldCheck className="w-6 h-6 text-badge-silver" />,
-                  color: "border-surface-muted hover:border-badge-silver/60",
-                  accent: "bg-surface-overlay",
-                  desc: "Roadworthy & mechanically safe. Standard wear documented. Great value for budget buyers.",
-                  items: ["Roadworthy & safe", "Average mileage wear", "Minor items documented", "Affordable Namibian pricing"],
+                  icon: <Shield className="w-6 h-6 text-zinc-950" />,
+                  headerBg: "bg-gradient-to-r from-[#C0C0C0] via-[#E0E0E0] to-[#8A8A8A] text-zinc-950",
+                  cardBorder: "border-zinc-600 hover:border-zinc-400 shadow-silver",
+                  desc: "Roadworthy and mechanically safe. Average mileage wear items documented, exceptional budget value for price-conscious buyers.",
+                  items: [
+                    "Roadworthy & safety certified",
+                    "Standard wear items documented",
+                    "Verified roadworthy certificate",
+                    "Exceptional Namibian value",
+                  ],
                 },
               }[cond];
+
               return (
-                <div key={cond} className={`bg-surface-card border rounded-2xl p-6 space-y-4 transition-all duration-300 ${map.color}`}>
-                  <div className={`w-12 h-12 rounded-xl ${map.accent} flex items-center justify-center`}>
-                    {map.icon}
+                <div
+                  key={cond}
+                  className={`bg-[#1E2530] border rounded-3xl p-7 space-y-4 transition-all duration-300 ${map.cardBorder}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <RevioConditionBadge condition={cond} size="lg" />
                   </div>
-                  <RevioConditionBadge condition={cond} size="md" />
-                  <p className="text-xs text-slate-400 leading-relaxed">{map.desc}</p>
-                  <ul className="space-y-1.5 text-xs text-slate-300">
+                  <p className="text-xs text-zinc-300 leading-relaxed font-sans">{map.desc}</p>
+                  <ul className="space-y-2 text-xs text-zinc-200 font-medium">
                     {map.items.map((item, i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-revio-orange flex-shrink-0" /> {item}
+                        <CheckCircle2 className="w-3.5 h-3.5 text-revio-orange flex-shrink-0" />
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -393,56 +466,80 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ────────────────── SELL YOUR CAR ────────────────── */}
+      {/* ────────────────── SELL YOUR CAR SECTION ────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <SellCarSection />
       </section>
 
-      {/* ────────────────── L.S VIDEO HUB ────────────────── */}
-      <section className="border-y border-surface-border bg-surface-raised">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-left">
-          <div className="flex items-center justify-between mb-8">
+      {/* ────────────────── ANGLED TRANSITION INTO L.S PERFORMANCE HUB ────────────────── */}
+      <section className="relative bg-[#0D1B1E] border-t-2 border-ls-red/40 py-16 text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <Flame className="w-4 h-4 text-ls-red" />
-                <p className="text-xs font-bold text-ls-red uppercase tracking-[0.2em]">L.S Performance</p>
+                <Flame className="w-4 h-4 text-ls-red animate-pulse" />
+                <p className="text-xs font-black text-ls-red uppercase font-heading tracking-wider">
+                  L.S Performance • Patrick Ileka
+                </p>
               </div>
-              <h2 className="font-display text-2xl font-bold text-white">LATEST EXPERT ROAD TEST & REVIEW</h2>
+              <h2 className="font-heading text-3xl sm:text-4xl font-black text-white tracking-wide">
+                LATEST ROAD TESTS & TELEMETRY
+              </h2>
             </div>
-            <Link href="/ls-performance" className="text-xs font-bold text-ls-red hover:text-red-400 flex items-center gap-1">
-              All Reviews <ArrowRight className="w-4 h-4" />
+            <Link
+              href="/ls-performance"
+              className="text-xs font-black text-ls-red hover:underline flex items-center gap-1 font-heading uppercase tracking-wider"
+            >
+              All Video Reviews ({reviews.length}) <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div className="relative aspect-video rounded-2xl overflow-hidden border border-surface-border shadow-card-hover bg-black">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center bg-[#12161F] p-6 sm:p-8 rounded-3xl border border-[#2D3748] shadow-2xl">
+            <div className="relative aspect-video rounded-2xl overflow-hidden border border-[#3A4556] shadow-card-hover bg-black">
               {featuredReview?.videoUrl ? (
-                <iframe 
-                  src={`${featuredReview.videoUrl}?autoplay=0&rel=0`} 
-                  title={featuredReview.title} 
-                  className="w-full h-full" 
+                <iframe
+                  src={`${featuredReview.videoUrl}?autoplay=0&rel=0`}
+                  title={featuredReview.title}
+                  className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen 
+                  allowFullScreen
                 />
               ) : (
-                <Image src={featuredReview?.coverImage || "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg"} alt={featuredReview?.title || "Review"} fill unoptimized className="object-cover" />
+                <Image
+                  src={featuredReview?.coverImage || "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg"}
+                  alt={featuredReview?.title || "Review"}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
               )}
             </div>
 
             <div className="space-y-4">
-              <span className="inline-block px-2.5 py-1 bg-ls-red/10 border border-ls-red/30 text-ls-red font-bold text-xs rounded-full">
-                {featuredReview?.category || "Performance Review"}
-              </span>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-white">{featuredReview?.title}</h3>
-              <p className="text-sm text-slate-400 leading-relaxed line-clamp-3">{featuredReview?.summary}</p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-display font-bold text-ls-red">{featuredReview?.rating || 9.5}</span>
-                <span className="text-slate-500 font-bold">/ 10</span>
-                <span className="text-xs text-slate-500">L.S Expert Rating</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-3 py-1 bg-ls-red/20 border border-ls-red/40 text-ls-red font-black text-xs font-heading uppercase rounded-full">
+                  {featuredReview?.category || "Performance Review"}
+                </span>
+                <span className="text-xs text-zinc-400 font-heading">
+                  By <strong>Patrick Ileka</strong>
+                </span>
               </div>
-              <Link href={featuredReview?.id ? `/ls-performance/reviews/${featuredReview.id}` : "/ls-performance"}
-                className="btn-ls inline-flex items-center gap-2 px-5 py-3 rounded-xl text-white font-bold text-xs transition-all">
-                Read Full Review & Telemetry <ArrowRight className="w-4 h-4" />
+              <h3 className="font-heading text-2xl sm:text-3xl font-black text-white leading-tight">
+                {featuredReview?.title}
+              </h3>
+              <p className="text-sm text-zinc-300 leading-relaxed line-clamp-3 font-sans">
+                {featuredReview?.summary}
+              </p>
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-black text-ls-red font-tabular">{featuredReview?.rating || 9.6}</span>
+                <span className="text-zinc-500 font-bold font-heading">/ 10</span>
+                <span className="text-xs text-zinc-400 font-heading uppercase">L.S Scorecard</span>
+              </div>
+              <Link
+                href={featuredReview?.id ? `/ls-performance/reviews/${featuredReview.id}` : "/ls-performance"}
+                className="btn-ls inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-white font-black text-xs uppercase font-heading tracking-wider shadow-ls-glow transition-all"
+              >
+                Watch Full Review & Notes <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -454,34 +551,34 @@ export default function HomePage() {
         <BuyingAdviceSection />
       </section>
 
-      {/* ────────────────── FINANCE ───────────────────────── */}
-      <section className="border-y border-surface-border bg-surface-raised">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      {/* ────────────────── FINANCE CALCULATOR ───────────────────────── */}
+      <section className="border-y border-[#2D3748] bg-[#161B24] py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FinanceCalculator initialPrice={895000} />
         </div>
       </section>
 
       {/* ────────────────── CONSULTATION CTA ─────────────── */}
-      <section className="relative overflow-hidden bg-surface-card border-t border-surface-border">
+      <section className="relative overflow-hidden bg-[#1E2530] border-t border-[#3A4556]">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-r from-revio-orange/10 to-ls-red/10" />
-          <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[600px] h-[200px] bg-revio-orange/10 blur-3xl rounded-full" />
+          <div className="absolute inset-0 bg-gradient-to-r from-revio-orange/10 via-transparent to-ls-red/10" />
+          <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[650px] h-[220px] bg-revio-orange/10 blur-3xl rounded-full" />
         </div>
         <div className="relative max-w-3xl mx-auto px-4 py-16 text-center space-y-5">
           <div className="w-14 h-14 rounded-2xl bg-revio-gradient mx-auto flex items-center justify-center text-white shadow-glow-orange">
             <UserCheck className="w-7 h-7" />
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+          <h2 className="font-heading text-4xl sm:text-5xl font-black text-white tracking-wide">
             NOT SURE WHERE TO START?
           </h2>
-          <p className="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-            Speak to a Revio vehicle advisor. We assist with model selection, inspection bookings, dealer negotiations, and finance pre-approvals across Namibia.
+          <p className="text-sm text-zinc-300 max-w-md mx-auto leading-relaxed">
+            Speak directly with a Revio vehicle advisor. We assist with model selection, independent inspections, dealer negotiations, and finance pre-approvals across Namibia.
           </p>
           <button
             onClick={() => setConsultationOpen(true)}
-            className="btn-revio px-8 py-4 rounded-xl text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer shadow-ambient-glow"
+            className="btn-revio px-8 py-4 rounded-xl text-white font-black text-xs sm:text-sm uppercase font-heading tracking-wider inline-flex items-center gap-2 cursor-pointer shadow-ambient-glow"
           >
-            Book Free Consultation <ArrowRight className="w-4 h-4" />
+            Book Free Advisory Session <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>

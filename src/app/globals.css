@@ -2,82 +2,145 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap');
 
 @layer base {
   body {
     @apply bg-[#2E3440] text-slate-100 antialiased overflow-x-hidden;
     font-family: 'Inter', system-ui, sans-serif;
-    selection-color: white;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: #EA580C;
+    background: #FF5A36;
     color: white;
   }
 
-  h1, h2, h3, h4 {
-    font-family: 'Syne', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.02em;
+  h1, h2, h3, h4, .font-heading {
+    font-family: 'Barlow Condensed', 'Syne', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .font-tabular {
+    font-family: 'Barlow Condensed', 'Inter', monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   select, input, textarea, button {
     font-family: 'Inter', system-ui, sans-serif;
   }
 
-  /* Scrollbar */
+  /* Custom Scrollbar */
   ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: #2E3440; }
+  ::-webkit-scrollbar-track { background: #1A202C; }
   ::-webkit-scrollbar-thumb { background: #4C566A; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #EA580C; }
+  ::-webkit-scrollbar-thumb:hover { background: #FF5A36; }
 }
 
-/* ── AMBIENT THEME MODES ── */
-.app-ambient-container.mode-default {
-  background: #2E3440;
+/* ── VISUAL MODES ── */
+.revio-mode {
+  background-color: #2E3440;
+  color: #F7F5F2;
 }
 
-.app-ambient-container.mode-sunset {
-  background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(234, 88, 12, 0.22) 0%, transparent 65%),
-    #2E3440;
+.ls-mode {
+  background-color: #0D1B1E;
+  color: #FFFFFF;
 }
 
-.app-ambient-container.mode-performance {
-  background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(220, 38, 38, 0.25) 0%, transparent 65%),
-    #2E3440;
+/* Subtle noise texture for L.S Performance section */
+.ls-noise-bg {
+  background-color: #0D1B1E;
+  background-image: radial-gradient(rgba(220, 38, 38, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
-.app-ambient-container.mode-cyan {
-  background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(6, 182, 212, 0.22) 0%, transparent 65%),
-    #2E3440;
+/* ── METALLIC SHEEN SWEEP ── */
+.sheen-sweep {
+  position: relative;
+  overflow: hidden;
 }
 
-.app-ambient-container.mode-gold {
-  background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(217, 119, 6, 0.18) 0%, transparent 65%),
-    #020817;
+.sheen-sweep::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 60%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  transition: all 0.6s ease-in-out;
+  pointer-events: none;
 }
 
-/* ── CARD STYLES ── */
-.card-dark {
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(51, 65, 85, 0.8);
-  backdrop-filter: blur(12px);
+.sheen-sweep:hover::after {
+  left: 150%;
 }
 
-.card-glass {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(51, 65, 85, 0.5);
-  backdrop-filter: blur(16px);
+/* ── NAV LINK DRAWING UNDERLINE ── */
+.nav-link-draw {
+  position: relative;
+}
+
+.nav-link-draw::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, #FF5A36, #FF7A18);
+  transition: width 0.25s ease-in-out;
+}
+
+.nav-link-draw:hover::after {
+  width: 100%;
+}
+
+/* ── BUTTONS ── */
+.btn-revio {
+  background: linear-gradient(135deg, #FF5A36 0%, #FF7A18 100%);
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-revio:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 8px 25px -4px rgba(255, 90, 54, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-ls {
+  background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-ls:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 8px 25px -4px rgba(220, 38, 38, 0.6);
+  transform: translateY(-1px);
 }
 
 /* ── GRADIENT TEXT ── */
 .text-gradient-orange {
-  background: linear-gradient(135deg, #EA580C, #F97316);
+  background: linear-gradient(135deg, #FF5A36, #FF7A18);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(135deg, #EA580C, #D4A63E);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -90,54 +153,28 @@
   background-clip: text;
 }
 
-/* ── GLOW EFFECTS ── */
-.glow-orange {
-  box-shadow: 0 0 40px -8px rgba(234, 88, 12, 0.4);
+/* ── ANGLED SECTION DIVIDER ── */
+.angled-divider-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 35px), 0 100%);
 }
 
-.glow-red {
-  box-shadow: 0 0 40px -8px rgba(220, 38, 38, 0.4);
+.angled-divider-top {
+  clip-path: polygon(0 35px, 100% 0, 100% 100%, 0 100%);
 }
 
-.glow-subtle {
-  box-shadow: 0 0 60px -20px rgba(234, 88, 12, 0.2);
+/* ── INPUT FOCUS GLOW ── */
+.input-focus-glow:focus {
+  outline: none;
+  border-color: #FF5A36;
+  box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.25);
 }
 
-/* ── REVIO BUTTON ── */
-.btn-revio {
-  background: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
-  transition: all 0.2s;
-}
-
-.btn-revio:hover {
-  background: linear-gradient(135deg, #C2410C 0%, #EA580C 100%);
-  box-shadow: 0 8px 25px -5px rgba(234, 88, 12, 0.45);
-  transform: translateY(-1px);
-}
-
-/* ── LS BUTTON ── */
-.btn-ls {
-  background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
-  transition: all 0.2s;
-}
-
-.btn-ls:hover {
-  background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%);
-  box-shadow: 0 8px 25px -5px rgba(220, 38, 38, 0.45);
-  transform: translateY(-1px);
-}
-
-/* ── FADE IN ANIMATION ── */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.5s ease-out forwards;
-}
-
-/* ── SECTION DIVIDER ── */
-.divider {
-  border-top: 1px solid rgba(51, 65, 85, 0.6);
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

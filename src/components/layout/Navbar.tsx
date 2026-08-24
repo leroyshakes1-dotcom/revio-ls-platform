@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Car, ShieldCheck, Phone, ChevronDown, Menu, X, DollarSign, GitCompare, UserCheck, Sparkles
+  Car, ShieldCheck, Phone, ChevronDown, Menu, X, DollarSign, GitCompare, UserCheck, Sparkles, Flame
 } from "lucide-react";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
 import CurrencySelector from "@/components/common/CurrencySelector";
@@ -38,14 +38,14 @@ export default function Navbar() {
   return (
     <>
       {/* ── TOP ANNOUNCEMENT BAR ── */}
-      <div className="bg-gradient-to-r from-revio-orange via-orange-600 to-revio-amber text-white text-xs py-2 px-4 shadow-sm">
+      <div className="bg-gradient-to-r from-revio-orange via-orange-600 to-amber-600 text-white text-[11px] py-2 px-4 shadow-sm font-heading tracking-wider uppercase font-bold">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 font-semibold">
-            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-            <span>Revio Certified Automotive Platform — Buy & Sell Vehicles with 150-Point Verification in Namibia</span>
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5 animate-pulse text-amber-200" />
+            <span>Revio Automotive CC × L.S Performance — Namibia&apos;s 150-Point Certified Auto Hub</span>
           </div>
-          <div className="flex items-center gap-5 ml-auto text-xs">
-            <a href="tel:+264816843094" className="flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-mono font-bold">
+          <div className="flex items-center gap-5 ml-auto text-xs font-sans normal-case">
+            <a href="tel:+264816843094" className="flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-tabular font-bold">
               <Phone className="w-3.5 h-3.5" /> +264 81 684 3094
             </a>
             <a href="mailto:revioautomotivecc@gmail.com" className="hidden md:flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-opacity font-bold">
@@ -53,7 +53,7 @@ export default function Navbar() {
             </a>
             <button
               onClick={() => setConsultationOpen(true)}
-              className="hidden sm:flex items-center gap-1 font-bold text-white hover:underline bg-white/10 px-2.5 py-0.5 rounded-full"
+              className="hidden sm:flex items-center gap-1 font-heading font-black uppercase text-[11px] text-white hover:underline bg-white/20 px-3 py-0.5 rounded-full cursor-pointer"
             >
               Request Call-Back
             </button>
@@ -65,39 +65,41 @@ export default function Navbar() {
       <header
         className={`sticky top-0 z-50 w-full transition-all duration-300 ${
           scrolled
-            ? "bg-[#3B4252]/95 backdrop-blur-xl border-b border-[#4C566A] shadow-2xl"
-            : "bg-[#2E3440] border-b border-[#4C566A]"
+            ? "bg-[#161B24]/95 backdrop-blur-xl border-b border-[#2D3748] shadow-2xl"
+            : "bg-[#12161F] border-b border-[#2D3748]"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* ── LOGO ── */}
+          <div className="flex items-center justify-between h-18">
+            {/* ── BRAND LOGO ── */}
             <Link href="/" className="flex items-center gap-3.5 group flex-shrink-0">
-              <div className="w-10 h-10 rounded-2xl bg-revio-gradient flex items-center justify-center text-white shadow-glow-orange group-hover:scale-105 transition-transform border border-white/20">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-revio-orange to-amber-500 flex items-center justify-center text-white shadow-glow-orange group-hover:scale-105 transition-transform border border-white/20">
                 <Car className="w-5 h-5" />
               </div>
-              <div className="flex flex-col leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display font-black text-white text-xl tracking-tight">Revio</span>
+              <div className="flex flex-col leading-tight text-left">
+                <div className="flex items-center gap-1.5 font-heading">
+                  <span className="font-black text-white text-2xl tracking-wide uppercase">Revio</span>
                   <span className="text-zinc-600 font-light">|</span>
-                  <span className="font-display font-black text-red-500 text-xl tracking-tight">L.S Performance</span>
+                  <span className="font-black text-ls-red text-2xl tracking-wide uppercase flex items-center gap-1">
+                    L.S <Flame className="w-4 h-4 text-ls-red" />
+                  </span>
                 </div>
-                <span className="text-[9px] font-extrabold text-orange-400 tracking-widest uppercase">
+                <span className="text-[9px] font-black text-revio-orange tracking-widest uppercase font-heading">
                   Namibia Premier Auto Platform
                 </span>
               </div>
             </Link>
 
             {/* ── DESKTOP NAVIGATION ── */}
-            <nav className="hidden xl:flex items-center gap-1">
+            <nav className="hidden xl:flex items-center gap-1 font-heading uppercase text-xs font-black tracking-wider">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3.5 py-2 rounded-xl transition-all relative nav-link-draw ${
                     isActive(link.href)
                       ? "text-revio-orange bg-revio-orange/15 border border-revio-orange/30 shadow-glow-orange"
-                      : "text-zinc-300 hover:text-white hover:bg-[#242C3D]"
+                      : "text-zinc-300 hover:text-white hover:bg-[#1E2530]"
                   }`}
                 >
                   {link.label}
@@ -110,11 +112,14 @@ export default function Navbar() {
                 onMouseEnter={() => setServicesOpen(true)}
                 onMouseLeave={() => setServicesOpen(false)}
               >
-                <button onClick={() => setServicesOpen(!servicesOpen)} className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white hover:bg-[#242C3D] transition-all">
-                  More Services <ChevronDown className="w-3.5 h-3.5" />
+                <button
+                  onClick={() => setServicesOpen(!servicesOpen)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-[#1E2530] transition-all cursor-pointer"
+                >
+                  Services <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {servicesOpen && (
-                  <div className="absolute left-0 top-full mt-1 w-64 bg-[#1e293b] border border-[#334155] rounded-2xl shadow-2xl p-2 z-50">
+                  <div className="absolute left-0 top-full mt-1 w-64 bg-[#1A202C] border border-[#2D3748] rounded-2xl shadow-2xl p-2 z-50 text-left">
                     <Link
                       href="/marketplace"
                       className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
@@ -125,16 +130,16 @@ export default function Navbar() {
                       href="/inspection"
                       className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
                     >
-                      <ShieldCheck className="w-4 h-4 text-revio-orange" /> Book 150-Point Inspection
+                      <ShieldCheck className="w-4 h-4 text-revio-orange" /> 150-Point Inspection
                     </Link>
                     <button
                       onClick={() => {
                         setServicesOpen(false);
                         setConsultationOpen(true);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors text-left cursor-pointer font-heading uppercase"
                     >
-                      <UserCheck className="w-4 h-4 text-revio-orange" /> Book Free Advisory Call
+                      <UserCheck className="w-4 h-4 text-revio-orange" /> Free Advisory Consultation
                     </button>
                     <Link
                       href="/sell"
@@ -146,7 +151,7 @@ export default function Navbar() {
                       href="/compare"
                       className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs text-white hover:bg-revio-orange/20 hover:text-revio-orange font-bold transition-colors"
                     >
-                      <GitCompare className="w-4 h-4 text-revio-orange" /> Compare Vehicles
+                      <GitCompare className="w-4 h-4 text-revio-orange" /> Compare Live Inventory
                     </Link>
                     <Link
                       href="/manufacturers"
@@ -159,18 +164,18 @@ export default function Navbar() {
               </div>
             </nav>
 
-            {/* ── RIGHT ACTION BUTTONS ── */}
+            {/* ── RIGHT ACTIONS ── */}
             <div className="hidden lg:flex items-center gap-3">
               <CurrencySelector />
               <Link
                 href="/sell"
-                className="px-4 py-2 rounded-xl text-xs font-extrabold text-revio-orange bg-revio-orange/10 border border-revio-orange/30 hover:bg-revio-orange/20 transition-all"
+                className="px-4 py-2.5 rounded-xl text-xs font-black uppercase font-heading tracking-wider text-revio-orange bg-revio-orange/10 border border-revio-orange/30 hover:bg-revio-orange/20 transition-all"
               >
                 Sell Car (2 Min)
               </Link>
               <button
                 onClick={() => setConsultationOpen(true)}
-                className="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-revio-orange hover:bg-orange-500 shadow-glow-orange transition-all flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl text-xs font-black uppercase font-heading tracking-wider text-white btn-revio shadow-ambient-glow transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" /> Book Consultation
               </button>
@@ -179,35 +184,35 @@ export default function Navbar() {
             {/* Mobile Toggle */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="xl:hidden p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-[#242C3D]"
+              className="xl:hidden p-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-[#1E2530] cursor-pointer"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
 
         {/* ── MOBILE DRAWER ── */}
         {mobileOpen && (
-          <div className="xl:hidden bg-[#1A202C] border-t border-[#2D3748] px-4 py-4 space-y-2">
+          <div className="xl:hidden bg-[#1A202C] border-t border-[#2D3748] px-4 py-5 space-y-2 text-left font-heading uppercase">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                className={`block px-3.5 py-3 rounded-xl text-xs font-black tracking-wider transition-colors ${
                   isActive(link.href)
                     ? "text-revio-orange bg-revio-orange/15 border border-revio-orange/30"
-                    : "text-zinc-300 hover:bg-[#242C3D]"
+                    : "text-zinc-300 hover:bg-[#1E2530]"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="pt-2 border-t border-[#2D3748] space-y-2">
+            <div className="pt-3 border-t border-[#2D3748] space-y-2">
               <Link
                 href="/sell"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center py-2.5 rounded-xl text-xs font-extrabold text-revio-orange bg-revio-orange/10 border border-revio-orange/30"
+                className="block w-full text-center py-3 rounded-xl text-xs font-black uppercase tracking-wider text-revio-orange bg-revio-orange/10 border border-revio-orange/30"
               >
                 Sell Your Car (Instant Offer)
               </Link>
@@ -216,7 +221,7 @@ export default function Navbar() {
                   setMobileOpen(false);
                   setConsultationOpen(true);
                 }}
-                className="block w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-revio-orange text-center"
+                className="block w-full py-3 rounded-xl text-xs font-black uppercase tracking-wider text-white btn-revio text-center cursor-pointer shadow-ambient-glow"
               >
                 Book Inspection / Consultation
               </button>
