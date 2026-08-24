@@ -163,42 +163,48 @@ export default function CMSReviewsPage() {
   };
 
   return (
-    <div className="space-y-6 text-left font-sans">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-5">
+    <div className="space-y-6 text-left font-sans text-zinc-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2D3748] pb-5">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <Flame className="w-6 h-6 text-red-500" /> L.S Performance Video Reviews CMS
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-ls-red/20 border border-ls-red/40 text-[10px] font-black text-ls-red font-heading uppercase tracking-wider flex items-center gap-1 shadow-ls-glow">
+              <Flame className="w-3.5 h-3.5 fill-current" /> Live YouTube Channel Sync
+            </span>
+            <span className="text-[10px] text-zinc-500 font-mono hidden sm:inline">Channel: UCsTKxgcr4a8YMcTuIkhYVLw</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading uppercase tracking-wide flex items-center gap-2 mt-1">
+            L.S Performance Video Reviews CMS
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Automatically sync all videos from the L.S Performance YouTube channel, or import individual videos.</p>
+          <p className="text-xs text-zinc-400 mt-1">Auto-syncs road test videos directly from official L.S Performance YouTube channel (<span className="font-mono text-revio-orange">UCsTKxgcr4a8YMcTuIkhYVLw</span>).</p>
         </div>
         <button
           onClick={handleSyncAllChannelVideos}
           disabled={syncing}
-          className="px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-ls-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="px-5 py-3 bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:from-red-500 hover:to-amber-500 disabled:opacity-60 text-white font-black text-xs font-heading uppercase tracking-wider rounded-xl shadow-ls-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`} />
-          {syncing ? "Syncing Channel..." : "Auto-Sync Entire L.S Channel (1-Click)"}
+          {syncing ? "Syncing Channel..." : "Auto-Sync Live Channel (1-Click)"}
         </button>
       </div>
 
       {/* Auto-Sync Form */}
-      <div className="p-6 rounded-3xl bg-[#3B4252] border border-[#4C566A] space-y-3 shadow-2xl">
-        <h3 className="text-sm font-black text-white flex items-center gap-2">
-          <Flame className="w-4 h-4 text-red-400" /> Auto-Import YouTube Video Review
+      <div className="p-6 rounded-3xl bg-[#1E2530] border border-[#2D3748] space-y-4 shadow-2xl">
+        <h3 className="text-sm font-black text-white font-heading uppercase tracking-wide flex items-center gap-2">
+          <Flame className="w-4 h-4 text-ls-red" /> Import Video Review by YouTube URL
         </h3>
         <form onSubmit={handleImportVideo} className="flex flex-col sm:flex-row gap-3">
           <input
             required
             type="url"
-            placeholder="Paste YouTube Video URL (e.g. https://www.youtube.com/watch?v=HWoyFd2jaZw)..."
+            placeholder="Paste YouTube Video URL (e.g. https://www.youtube.com/watch?v=UnytYXbDsqM)..."
             value={youtubeUrl}
             onChange={(e) => setYoutubeUrl(e.target.value)}
-            className="flex-1 bg-[#2E3440] border border-[#4C566A] rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-400"
+            className="flex-1 bg-[#12161F] border border-[#2D3748] rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-medium"
           />
           <button
             type="submit"
             disabled={syncing}
-            className="px-5 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center justify-center gap-2 transition-all"
+            className="px-6 py-3 btn-revio text-white font-black text-xs font-heading uppercase tracking-wider rounded-xl shadow-ambient-glow flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Extracting..." : "Import Video Review"}
@@ -208,43 +214,61 @@ export default function CMSReviewsPage() {
 
       {/* Existing Reviews Grid */}
       <div className="space-y-4">
-        <h3 className="text-sm font-black text-white">Published Video Reviews ({(Array.isArray(reviews) ? reviews : []).length})</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-black text-white font-heading uppercase tracking-wide">
+            Published L.S Road Tests ({(Array.isArray(reviews) ? reviews : []).length})
+          </h3>
+          <span className="text-[11px] text-zinc-400 font-bold">Chief Editor: <span className="text-white">Patrick Ileka</span></span>
+        </div>
+
         {loading ? (
           <p className="text-xs text-zinc-400 py-6">Loading video reviews...</p>
         ) : (!Array.isArray(reviews) || reviews.length === 0) ? (
-          <p className="text-xs text-zinc-400 py-6 text-center">No video reviews found.</p>
+          <p className="text-xs text-zinc-400 py-6 text-center">No video reviews found. Click "Auto-Sync Live Channel" above.</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {reviews.map((r) => (
-              <div key={r.id} className="p-4 rounded-2xl bg-[#3B4252] border border-[#4C566A] space-y-3 flex flex-col justify-between hover:border-red-500/40 transition-all">
-                <div className="space-y-2">
-                  <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-[#4C566A]">
+              <div key={r.id} className="p-4 rounded-3xl bg-[#1E2530] border border-[#2D3748] space-y-3 flex flex-col justify-between hover:border-ls-red/60 transition-all shadow-xl">
+                <div className="space-y-2.5">
+                  <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-[#2D3748]">
                     <img
-                      src={r.thumbnail_url || r.cover_image || r.coverImage || `https://img.youtube.com/vi/${r.youtube_video_id || "HWoyFd2jaZw"}/maxresdefault.jpg`}
+                      src={r.thumbnail_url || r.cover_image || r.coverImage || `https://img.youtube.com/vi/${r.youtube_video_id || "UnytYXbDsqM"}/hqdefault.jpg`}
                       alt={r.title || "Video thumbnail"}
                       className="object-cover w-full h-full"
                     />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                      <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white shadow-lg">
+                      <div className="w-10 h-10 rounded-full bg-ls-red flex items-center justify-center text-white shadow-ls-glow">
                         <Play className="w-5 h-5 fill-current ml-0.5" />
                       </div>
                     </div>
                   </div>
                   <div>
-                    <span className="text-[9px] font-extrabold text-red-400 uppercase tracking-wider">{r.category || "Performance Review"}</span>
-                    <h4 className="text-xs font-bold text-white line-clamp-1">{r.title || "Video Review"}</h4>
+                    <span className="text-[9px] font-black text-ls-red uppercase font-heading tracking-wider">{r.category || "Performance Review"}</span>
+                    <h4 className="text-xs font-black text-white line-clamp-1 font-heading">{r.title || "Video Review"}</h4>
+                    <p className="text-[11px] text-zinc-400 line-clamp-2 mt-0.5">{r.subtitle || r.summary || r.description || "L.S Performance Road Test"}</p>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#4C566A] flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-400 font-mono">ID: {r.youtube_video_id || r.id}</span>
-                  <button
-                    onClick={() => handleDelete(r.id)}
-                    className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors"
-                    title="Delete Review"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                <div className="pt-3 border-t border-[#2D3748] flex items-center justify-between">
+                  <span className="text-[10px] text-zinc-400 font-mono">ID: {r.youtube_video_id || r.youtubeId || r.id}</span>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`https://www.youtube.com/watch?v=${r.youtube_video_id || r.youtubeId || r.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white text-xs font-bold transition-colors"
+                      title="Watch on YouTube"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      onClick={() => handleDelete(r.id)}
+                      className="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition-colors cursor-pointer"
+                      title="Delete Review"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

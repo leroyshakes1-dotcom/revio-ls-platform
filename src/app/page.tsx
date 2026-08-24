@@ -129,7 +129,7 @@ export default function HomePage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search make, model, or keyword (e.g. Hilux, Raptor, GLC, Patrol)..."
+                    placeholder="Search make, model, or keyword (e.g. CLA, M340i, GLC 200, Tasman, Tunland, X1)..."
                     className="w-full text-xs sm:text-sm text-white placeholder-zinc-500 bg-transparent focus:outline-none font-medium"
                   />
                 </div>
