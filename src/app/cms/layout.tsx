@@ -96,38 +96,40 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#2E3440] flex font-sans text-left">
+    <div className="min-h-screen bg-[#12161F] flex font-sans text-left text-zinc-100">
       <CommandPalette />
 
       {/* Mobile Overlay */}
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-[#3B4252] border-r border-[#4C566A] z-40 flex flex-col transform transition-transform lg:translate-x-0 ${
+        className={`fixed top-0 left-0 h-full w-64 bg-[#1E2530] border-r border-[#2D3748] z-40 flex flex-col transform transition-transform lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Header Logo */}
-        <div className="p-5 border-b border-[#4C566A] space-y-1">
-          <div className="text-[10px] font-extrabold text-revio-orange uppercase tracking-wider">
+        <div className="p-5 border-b border-[#2D3748] space-y-1.5">
+          <div className="text-[10px] font-black text-revio-orange uppercase tracking-wider font-heading">
             Protected Staff Hub
           </div>
-          <div className="text-lg font-black text-white flex items-center justify-between">
-            <span>Revio Control Hub</span>
+          <div className="text-xl font-black text-white font-heading tracking-wide flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              Revio <span className="text-zinc-500 font-light">|</span> <span className="text-ls-red">L.S</span> CMS
+            </span>
           </div>
           <div className="text-xs text-zinc-400 truncate flex items-center justify-between pt-1">
-            <span className="truncate max-w-[140px]">{userEmail}</span>
-            <span className="px-2 py-0.5 rounded bg-revio-orange/20 text-revio-orange text-[9px] font-black uppercase flex-shrink-0">
+            <span className="truncate max-w-[130px] font-medium">{userEmail}</span>
+            <span className="px-2 py-0.5 rounded-full bg-revio-orange/20 border border-revio-orange/40 text-revio-orange text-[9px] font-black uppercase font-heading flex-shrink-0">
               {userRole}
             </span>
           </div>
         </div>
 
         {/* Navigation Items */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1 font-heading uppercase text-xs font-black tracking-wider">
           {cmsNavItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== "/cms" && pathname.startsWith(item.href));
             return (
@@ -135,33 +137,33 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all ${
                   isActive
-                    ? "bg-revio-orange/15 text-revio-orange border border-revio-orange/30 shadow-glow-orange"
-                    : "text-zinc-300 hover:text-white hover:bg-[#434C5E]"
+                    ? "bg-revio-orange/20 text-revio-orange border border-revio-orange/40 shadow-glow-orange font-black"
+                    : "text-zinc-300 hover:text-white hover:bg-[#12161F]"
                 }`}
               >
                 {item.icon}
                 {item.label}
-                {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto" />}
+                {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-revio-orange" />}
               </Link>
             );
           })}
         </nav>
 
         {/* Footer Actions */}
-        <div className="p-3 border-t border-[#4C566A] space-y-1">
+        <div className="p-3 border-t border-[#2D3748] space-y-1 font-heading uppercase text-xs font-black tracking-wider">
           <Link
             href="/"
-            className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white hover:bg-[#434C5E] transition-all"
+            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-[#12161F] transition-all"
           >
             <Globe className="w-4 h-4 text-revio-orange" /> Public Website
           </Link>
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-all text-left"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all text-left cursor-pointer"
           >
-            <LogOut className="w-4 h-4 text-red-400" /> Sign Out
+            <LogOut className="w-4 h-4 text-rose-400" /> Sign Out
           </button>
         </div>
       </aside>
@@ -169,17 +171,17 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Header Bar for Mobile Toggle & Search */}
-        <header className="h-16 border-b border-[#4C566A] bg-[#3B4252]/80 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between">
+        <header className="h-16 border-b border-[#2D3748] bg-[#1E2530]/90 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="lg:hidden p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-[#434C5E]"
+            className="lg:hidden p-2 text-zinc-400 hover:text-white rounded-xl hover:bg-[#12161F] cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           <div className="flex items-center gap-2 text-xs text-zinc-400 font-bold">
-            <span className="hidden sm:inline">Portal Status:</span>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-extrabold flex items-center gap-1">
+            <span className="hidden sm:inline font-heading uppercase text-zinc-500">Portal Status:</span>
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-black font-heading uppercase flex items-center gap-1 shadow-glow-orange">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live & Protected
             </span>
           </div>
@@ -187,14 +189,14 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <Link
               href="/cms/listings"
-              className="px-3.5 py-1.5 bg-revio-orange/20 text-revio-orange hover:bg-revio-orange hover:text-white font-extrabold text-xs rounded-xl border border-revio-orange/30 transition-all flex items-center gap-1.5"
+              className="px-4 py-2 btn-revio text-white font-black text-xs uppercase font-heading tracking-wider rounded-xl shadow-ambient-glow transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Car className="w-3.5 h-3.5" /> Manage Vehicles
             </Link>
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 flex-1">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8 flex-1 bg-[#12161F]">{children}</main>
       </div>
     </div>
   );
