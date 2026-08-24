@@ -61,14 +61,13 @@ export const MOCK_VEHICLES: Vehicle[] = [
     listingCategory: "new",
     heroImage: "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg",
     images: [
-      "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg",
-      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/mxXhxszyen4/hqdefault.jpg"
     ],
     youtube_video_id: "mxXhxszyen4",
     featured: true,
     dealScore: 9.6,
     inspectionScore: 98,
-    description: "Official L.S Performance road test vehicle. Features 4MATIC all-wheel-drive, MBUX navigation, AMG styling package, and full factory Mercedes-Benz Namibia warranty.",
+    description: "Official L.S Performance road test vehicle presented by Patrick Ileka. Features 4MATIC all-wheel-drive, MBUX navigation, Avantgarde styling package, and full factory Mercedes-Benz Namibia warranty.",
     specs: {
       engine: "2.0L 4-Cylinder Turbo Mild-Hybrid",
       horsepower: 204,
@@ -101,14 +100,13 @@ export const MOCK_VEHICLES: Vehicle[] = [
     listingCategory: "new",
     heroImage: "https://i.ytimg.com/vi/Gn_nutvYRSg/hqdefault.jpg",
     images: [
-      "https://i.ytimg.com/vi/Gn_nutvYRSg/hqdefault.jpg",
-      "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/Gn_nutvYRSg/hqdefault.jpg"
     ],
     youtube_video_id: "Gn_nutvYRSg",
     featured: true,
     dealScore: 9.7,
     inspectionScore: 98,
-    description: "High-performance sports sedan powered by the legendary B58 inline-6 turbo engine with xDrive intelligent AWD and M Sport differential.",
+    description: "High-performance sports sedan reviewed on L.S Performance. Powered by the B58 inline-6 turbo engine with xDrive intelligent AWD and M Sport differential.",
     specs: {
       engine: "3.0L Inline-6 TwinPower Turbo (B58)",
       horsepower: 382,
@@ -141,14 +139,13 @@ export const MOCK_VEHICLES: Vehicle[] = [
     listingCategory: "new",
     heroImage: "https://i.ytimg.com/vi/HWoyFd2jaZw/hqdefault.jpg",
     images: [
-      "https://i.ytimg.com/vi/HWoyFd2jaZw/hqdefault.jpg",
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/HWoyFd2jaZw/hqdefault.jpg"
     ],
     youtube_video_id: "HWoyFd2jaZw",
     featured: true,
     dealScore: 9.5,
     inspectionScore: 96,
-    description: "The all-new rugged 4x4 bakkie engineered for extreme Namibian terrain. Features locking rear differential, terrain mode select, and 3.5-tonne towing capacity.",
+    description: "The rugged new pickup featured in L.S Performance's capability analysis. Features locking rear differential, terrain mode select, and 3.5-tonne towing capacity.",
     specs: {
       engine: "2.2L CRDi Turbodiesel",
       horsepower: 210,
@@ -181,14 +178,13 @@ export const MOCK_VEHICLES: Vehicle[] = [
     listingCategory: "new",
     heroImage: "https://i.ytimg.com/vi/g0GRY5IT4bo/hqdefault.jpg",
     images: [
-      "https://i.ytimg.com/vi/g0GRY5IT4bo/hqdefault.jpg",
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/g0GRY5IT4bo/hqdefault.jpg"
     ],
     youtube_video_id: "g0GRY5IT4bo",
     featured: true,
     dealScore: 9.3,
     inspectionScore: 95,
-    description: "Full-size luxury double cab bakkie with 48V mild hybrid diesel powertrain, ZF 8-speed transmission, and ultra-spacious leather interior.",
+    description: "Full-size luxury double cab bakkie reviewed on L.S Performance with 48V mild hybrid diesel powertrain, ZF 8-speed transmission, and ultra-spacious leather interior.",
     specs: {
       engine: "2.0L Turbocharged Diesel + 48V Hybrid",
       horsepower: 175,
@@ -221,14 +217,13 @@ export const MOCK_VEHICLES: Vehicle[] = [
     listingCategory: "new",
     heroImage: "https://i.ytimg.com/vi/VqpHYXJCFpU/hqdefault.jpg",
     images: [
-      "https://i.ytimg.com/vi/VqpHYXJCFpU/hqdefault.jpg",
-      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/VqpHYXJCFpU/hqdefault.jpg"
     ],
     youtube_video_id: "VqpHYXJCFpU",
     featured: false,
     dealScore: 9.4,
     inspectionScore: 94,
-    description: "Exceptional value 4x4 double cab built for commercial reliability and recreational off-roading across Namibia.",
+    description: "L.S Performance road-tested 4x4 double cab built for commercial reliability and recreational off-roading across Namibia.",
     specs: {
       engine: "2.0L Aucan Turbodiesel",
       horsepower: 161,
@@ -240,12 +235,12 @@ export const MOCK_VEHICLES: Vehicle[] = [
     }
   },
   {
-    id: "veh-1",
+    id: "veh-hilux-gr",
     title: "2024 Toyota Hilux 2.8 GD-6 GR-Sport 4x4 Auto",
     price: 895000,
     marketPrice: 940000,
     make: "Toyota",
-    model: "Hilux",
+    model: "Hilux GR-Sport",
     year: 2024,
     mileage: 12500,
     location: "Windhoek",
@@ -259,15 +254,15 @@ export const MOCK_VEHICLES: Vehicle[] = [
     conditionBadge: "Platinum",
     sellerType: "Certified Dealer",
     listingCategory: "used",
-    heroImage: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    heroImage: "https://i.ytimg.com/vi/tgbNymZ7vqY/hqdefault.jpg",
     images: [
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80"
+      "https://i.ytimg.com/vi/tgbNymZ7vqY/hqdefault.jpg"
     ],
+    youtube_video_id: "tgbNymZ7vqY",
     featured: true,
-    dealScore: 9.4,
+    dealScore: 9.6,
     inspectionScore: 97,
-    description: "Wide-body GR-Sport edition featuring upgraded Gazoo Racing monotube suspension, GR sports leather seats, JBL premium audio, and full Toyota service history.",
+    description: "Tested in L.S Performance's Swakopmund desert dune battle. Wide-body GR-Sport edition featuring upgraded Gazoo Racing monotube suspension, GR sports leather seats, and JBL premium audio.",
     specs: {
       engine: "2.8L 4-Cylinder D-4D Turbodiesel",
       horsepower: 221,
@@ -279,76 +274,81 @@ export const MOCK_VEHICLES: Vehicle[] = [
     }
   },
   {
-    id: "veh-2",
-    title: "2023 Ford Ranger 3.0 V6 EcoBoost Raptor 4WD",
-    price: 1085000,
-    marketPrice: 1150000,
-    make: "Ford",
-    model: "Ranger Raptor",
-    year: 2023,
-    mileage: 18400,
-    location: "Swakopmund",
-    dealership: "PUPKEWITZ Motor Division Swakopmund",
-    fuelType: "Petrol (3.0L Twin-Turbo V6)",
-    transmission: "10-Speed Automatic",
-    bodyType: "Bakkie",
-    horsepower: 392,
-    color: "Code Orange",
-    vin: "MNBXXMAJ2P1987654",
-    conditionBadge: "Platinum",
-    sellerType: "Certified Dealer",
-    listingCategory: "used",
-    heroImage: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80",
-    images: [
-      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80"
-    ],
-    featured: true,
-    dealScore: 9.6,
-    inspectionScore: 98,
-    description: "Baja-mode ready Raptor featuring Fox Live Valve 2.5-inch internal bypass dampers, twin active exhaust, front & rear diff locks, and SYNC 4A touchscreen.",
-    specs: {
-      engine: "3.0L Twin-Turbo EcoBoost V6",
-      horsepower: 392,
-      torque: 583,
-      drivetrain: "Permanent 4WD with Front & Rear E-Lockers",
-      fuelConsumption: "11.5 L/100km",
-      acceleration: "6.0s (0-100 km/h)",
-      topSpeed: "180 km/h"
-    }
-  },
-  {
-    id: "veh-private-1",
-    title: "2023 Isuzu D-MAX 3.0 Ddi V-Cross 4x4 Double Cab",
-    price: 685000,
-    marketPrice: 730000,
-    make: "Isuzu",
-    model: "D-MAX V-Cross",
-    year: 2023,
-    mileage: 29000,
-    location: "Walvis Bay",
-    dealership: "Revio Private Seller Verified",
-    fuelType: "Diesel (3.0L Ddi)",
-    transmission: "6-Speed Automatic",
-    bodyType: "Bakkie",
-    horsepower: 190,
-    color: "Valencia Orange",
-    vin: "AHTISUZU30918234",
+    id: "veh-porsche-gt3rs",
+    title: "2024 Porsche 911 GT3 RS (992)",
+    price: 4850000,
+    marketPrice: 5100000,
+    make: "Porsche",
+    model: "911 GT3 RS",
+    year: 2024,
+    mileage: 4800,
+    location: "Windhoek",
+    dealership: "Revio Private Verified Client",
+    fuelType: "Petrol (4.0L Atmospheric Flat-6)",
+    transmission: "7-Speed PDK Dual-Clutch",
+    bodyType: "Coupe",
+    horsepower: 518,
+    color: "GT Silver Metallic / Pyro Red Wheels",
+    vin: "WP0AF2A97PS291823",
     conditionBadge: "Platinum",
     sellerType: "Private Seller",
     listingCategory: "used",
-    heroImage: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    heroImage: "https://i.ytimg.com/vi/ScMzIvxBSi4/hqdefault.jpg",
+    images: [
+      "https://i.ytimg.com/vi/ScMzIvxBSi4/hqdefault.jpg"
+    ],
+    youtube_video_id: "ScMzIvxBSi4",
     featured: true,
-    dealScore: 9.2,
-    inspectionScore: 95,
-    description: "Privately owned, 1 single owner from new in Walvis Bay. Full agency service record at Pupkewitz Isuzu. Includes canopy, rubberized bin, and towbar.",
+    dealScore: 9.8,
+    inspectionScore: 99,
+    description: "Patrick Ileka's high-altitude telemetry track test car. Features Weissach package, magnesium lightweight wheels, active aero DRS, and ceramic composite brakes (PCCB).",
     specs: {
-      engine: "3.0L 4-Cylinder Ddi Turbodiesel",
-      horsepower: 190,
-      torque: 450,
-      drivetrain: "4x4 with Rear Diff Lock",
-      fuelConsumption: "8.1 L/100km",
-      acceleration: "10.0s (0-100 km/h)",
-      topSpeed: "180 km/h"
+      engine: "4.0L Naturally Aspirated Boxer-6",
+      horsepower: 518,
+      torque: 465,
+      drivetrain: "Rear-Wheel Drive with Electronic Rear Diff Lock",
+      fuelConsumption: "13.4 L/100km",
+      acceleration: "3.2s (0-100 km/h)",
+      topSpeed: "296 km/h"
+    }
+  },
+  {
+    id: "veh-lc300-gr",
+    title: "2024 Toyota Land Cruiser 300 3.3D V6 GR-Sport 4WD",
+    price: 1980000,
+    marketPrice: 2050000,
+    make: "Toyota",
+    model: "Land Cruiser 300",
+    year: 2024,
+    mileage: 18900,
+    location: "Swakopmund",
+    dealership: "Revio Private Seller Verified",
+    fuelType: "Twin-Turbo Diesel (3.3L V6)",
+    transmission: "10-Speed Automatic",
+    bodyType: "SUV",
+    horsepower: 304,
+    color: "Glacier White",
+    vin: "JTMAB3DJ804918234",
+    conditionBadge: "Platinum",
+    sellerType: "Private Seller",
+    listingCategory: "used",
+    heroImage: "https://i.ytimg.com/vi/L_LUpnjgPso/hqdefault.jpg",
+    images: [
+      "https://i.ytimg.com/vi/L_LUpnjgPso/hqdefault.jpg"
+    ],
+    youtube_video_id: "L_LUpnjgPso",
+    featured: true,
+    dealScore: 9.5,
+    inspectionScore: 98,
+    description: "Evaluated in L.S Performance's 2,000km Namibian desert expedition. Equipped with E-KDSS electronic suspension, front & rear differential locks, 360 multi-terrain monitor, and refrigerated cool box.",
+    specs: {
+      engine: "3.3L Twin-Turbo V6 Diesel (F33A-FTV)",
+      horsepower: 304,
+      torque: 700,
+      drivetrain: "Full-Time 4WD with Center, Front & Rear Diff Locks",
+      fuelConsumption: "8.9 L/100km",
+      acceleration: "8.0s (0-100 km/h)",
+      topSpeed: "210 km/h"
     }
   }
 ];
