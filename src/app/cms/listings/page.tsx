@@ -224,19 +224,19 @@ export default function CMSListingsPage() {
   );
 
   return (
-    <div className="space-y-6 text-left font-sans">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-5">
+    <div className="space-y-6 text-left font-sans text-zinc-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2D3748] pb-5">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading uppercase tracking-wide flex items-center gap-2">
             <Car className="w-6 h-6 text-revio-orange" /> Vehicle Inventory & Telemetry Manager
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Manage card scores, video reviews, horsepower, gearbox, and retail pricing.</p>
+          <p className="text-xs text-zinc-400 mt-1">Staff-only vehicle publisher. Every listing links to verified L.S Performance video tests and 150-pt inspections.</p>
         </div>
         <button
           onClick={openNew}
-          className="px-4 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center gap-2 transition-all self-start sm:self-auto"
+          className="px-5 py-2.5 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Create New Listing
+          <Plus className="w-4 h-4" /> Add L.S Verified Vehicle
         </button>
       </div>
 
@@ -248,20 +248,20 @@ export default function CMSListingsPage() {
           placeholder="Search by title, make, model, or location..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange"
+          className="w-full pl-10 pr-4 py-2.5 bg-[#1E2530] border border-[#2D3748] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange font-medium"
         />
       </div>
 
       {/* Listings Table */}
-      <div className="bg-[#3B4252] rounded-3xl border border-[#4C566A] overflow-hidden shadow-2xl">
+      <div className="bg-[#1E2530] rounded-3xl border border-[#2D3748] overflow-hidden shadow-2xl">
         {loading ? (
           <div className="p-12 text-center text-zinc-400 font-bold">Loading inventory listings...</div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-zinc-400">No vehicle listings found. Click "Create New Listing" to publish a car!</div>
+          <div className="p-12 text-center text-zinc-400">No vehicle listings found. Click "Add L.S Verified Vehicle" to publish a car!</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#2E3440] text-zinc-400 uppercase text-[10px] font-black border-b border-[#4C566A]">
+              <thead className="bg-[#12161F] text-zinc-400 uppercase text-[10px] font-black font-heading tracking-wider border-b border-[#2D3748]">
                 <tr>
                   <th className="p-4">Vehicle Specs</th>
                   <th className="p-4">Year & Mileage</th>
@@ -271,7 +271,7 @@ export default function CMSListingsPage() {
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#4C566A] text-zinc-300">
+              <tbody className="divide-y divide-[#2D3748] text-zinc-300">
                 {filtered.map((v) => (
                   <tr key={v.id} className="hover:bg-[#434C5E]/50 transition-colors">
                     <td className="p-4 font-bold text-white flex items-center gap-3">
@@ -365,66 +365,66 @@ export default function CMSListingsPage() {
       {/* ── CREATE / EDIT VEHICLE MODAL ── */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-3xl bg-[#3B4252] border border-[#4C566A] rounded-3xl p-6 sm:p-8 relative space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-3xl bg-[#1E2530] border border-[#2D3748] rounded-3xl p-6 sm:p-8 relative space-y-5 max-h-[90vh] overflow-y-auto text-left shadow-2xl">
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-white font-bold text-lg"
+              className="absolute top-5 right-5 text-zinc-400 hover:text-white p-1 rounded-xl transition-colors cursor-pointer"
             >
-              ✕
+              <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-1">
-              <span className="text-revio-orange text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                <Gauge className="w-4 h-4" /> Telemetry & Card Score Editor
+              <span className="text-revio-orange text-[10px] font-black uppercase tracking-wider font-heading flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-ls-red" /> L.S Performance & Revio Certified Publisher
               </span>
-              <h3 className="text-xl font-black text-white">
-                {editId ? "Edit Vehicle Telemetry & Specs" : "Create New Vehicle Listing"}
+              <h3 className="text-2xl font-black text-white font-heading uppercase">
+                {editId ? "Edit Vehicle Telemetry & Review" : "Publish L.S Verified Vehicle"}
               </h3>
             </div>
 
             <form onSubmit={handleSave} className="space-y-4 text-xs">
               {/* Title & Basic Specs */}
               <div>
-                <label className="text-zinc-300 font-bold block mb-1">Vehicle Listing Title</label>
+                <label className="text-zinc-300 font-bold block mb-1">Vehicle Listing Title *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 2024 Toyota Hilux 2.8 GD-6 Legend 4x4 Auto"
+                  placeholder="e.g. 2026 Mercedes-Benz GLC 200 Avantgarde 4MATIC"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold text-sm"
+                  className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white font-bold text-sm focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Make</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Make *</label>
                   <input
                     type="text"
                     required
                     value={formData.make}
                     onChange={(e) => setFormData({ ...formData, make: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Model</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Model *</label>
                   <input
                     type="text"
                     required
                     value={formData.model}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Year</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Year *</label>
                   <input
                     type="number"
                     required
                     value={formData.year}
                     onChange={(e) => setFormData({ ...formData, year: Number(e.target.value) })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
                   />
                 </div>
               </div>
@@ -432,23 +432,23 @@ export default function CMSListingsPage() {
               {/* Pricing & Mileage */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Retail Price (N$)</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Retail Price (N$) *</label>
                   <input
                     type="number"
                     required
                     value={formData.price_nad}
                     onChange={(e) => setFormData({ ...formData, price_nad: Number(e.target.value) })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono font-bold text-sm"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white font-tabular font-bold text-sm focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Mileage (km)</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Mileage (km) *</label>
                   <input
                     type="number"
                     required
                     value={formData.mileage_km}
                     onChange={(e) => setFormData({ ...formData, mileage_km: Number(e.target.value) })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white font-tabular focus:outline-none focus:border-revio-orange"
                   />
                 </div>
               </div>
@@ -461,16 +461,16 @@ export default function CMSListingsPage() {
                     type="text"
                     value={formData.location_city}
                     onChange={(e) => setFormData({ ...formData, location_city: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Dealership Name</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Dealership / Seller Name</label>
                   <input
                     type="text"
                     value={formData.dealership}
                     onChange={(e) => setFormData({ ...formData, dealership: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white focus:outline-none focus:border-revio-orange"
                   />
                 </div>
                 <div>
@@ -478,7 +478,7 @@ export default function CMSListingsPage() {
                   <select
                     value={formData.seller_type}
                     onChange={(e) => setFormData({ ...formData, seller_type: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white cursor-pointer"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white cursor-pointer focus:outline-none focus:border-revio-orange"
                   >
                     <option value="Certified Dealer">Certified Dealer</option>
                     <option value="Private Seller">Private Seller</option>
@@ -490,33 +490,22 @@ export default function CMSListingsPage() {
                   <select
                     value={formData.body_type}
                     onChange={(e) => setFormData({ ...formData, body_type: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white cursor-pointer"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl p-3 text-white cursor-pointer focus:outline-none focus:border-revio-orange"
                   >
-                    <option value="Sedan">Sedan</option>
                     <option value="SUV / Crossover">SUV / Crossover</option>
                     <option value="Bakkie / Pickup">Bakkie / Pickup</option>
+                    <option value="Sedan">Sedan</option>
                     <option value="Coupe">Coupe</option>
                     <option value="Hatchback">Hatchback</option>
-                    <option value="Wagon / Estate">Wagon / Estate</option>
-                    <option value="Convertible">Convertible</option>
                     <option value="Van / MPV">Van / MPV</option>
                   </select>
-                </div>
-                <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Market Price (NAD)</label>
-                  <input
-                    type="number"
-                    value={formData.market_price_nad}
-                    onChange={(e) => setFormData({ ...formData, market_price_nad: Number(e.target.value) })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
-                  />
                 </div>
               </div>
 
               {/* Card Scores Section */}
-              <div className="p-4 rounded-2xl bg-[#2E3440] border border-revio-orange/30 space-y-3">
-                <h4 className="text-xs font-black text-revio-orange uppercase tracking-wider flex items-center gap-1.5">
-                  <Star className="w-4 h-4" /> Card Display Scores & Ratings
+              <div className="p-4 rounded-2xl bg-[#12161F] border border-revio-orange/30 space-y-3">
+                <h4 className="text-xs font-black text-revio-orange uppercase tracking-wider font-heading flex items-center gap-1.5">
+                  <Star className="w-4 h-4" /> Card Display Scores & Badges
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
@@ -528,7 +517,7 @@ export default function CMSListingsPage() {
                       min={0}
                       value={formData.deal_score}
                       onChange={(e) => setFormData({ ...formData, deal_score: Number(e.target.value) })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-emerald-400 font-mono font-black"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-emerald-400 font-tabular font-black"
                     />
                   </div>
                   <div>
@@ -539,7 +528,7 @@ export default function CMSListingsPage() {
                       min={0}
                       value={formData.inspection_score}
                       onChange={(e) => setFormData({ ...formData, inspection_score: Number(e.target.value) })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-purple-400 font-mono font-black"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-purple-400 font-tabular font-black"
                     />
                   </div>
                   <div>
@@ -547,7 +536,7 @@ export default function CMSListingsPage() {
                     <select
                       value={formData.condition_tier}
                       onChange={(e) => setFormData({ ...formData, condition_tier: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold cursor-pointer"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white font-bold cursor-pointer"
                     >
                       <option value="Platinum">Platinum Certified (Mint)</option>
                       <option value="Gold">Gold Condition (Excellent)</option>
@@ -558,8 +547,8 @@ export default function CMSListingsPage() {
               </div>
 
               {/* Technical Telemetry */}
-              <div className="p-4 rounded-2xl bg-[#2E3440] border border-[#4C566A] space-y-3">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#12161F] border border-[#2D3748] space-y-3">
+                <h4 className="text-xs font-black text-white uppercase tracking-wider font-heading flex items-center gap-1.5">
                   <Gauge className="w-4 h-4 text-cyan-400" /> Technical Performance Specs
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -569,7 +558,7 @@ export default function CMSListingsPage() {
                       type="number"
                       value={formData.horsepower}
                       onChange={(e) => setFormData({ ...formData, horsepower: Number(e.target.value) })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white font-bold font-tabular"
                     />
                   </div>
                   <div>
@@ -578,17 +567,17 @@ export default function CMSListingsPage() {
                       type="number"
                       value={formData.torque_nm}
                       onChange={(e) => setFormData({ ...formData, torque_nm: Number(e.target.value) })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white font-bold font-tabular"
                     />
                   </div>
                   <div>
-                    <label className="text-zinc-300 font-bold block mb-1">Transmission / Gearbox</label>
+                    <label className="text-zinc-300 font-bold block mb-1">Transmission</label>
                     <input
                       type="text"
                       placeholder="e.g. 8-Speed Automatic"
                       value={formData.transmission}
                       onChange={(e) => setFormData({ ...formData, transmission: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white"
                     />
                   </div>
                   <div>
@@ -596,46 +585,13 @@ export default function CMSListingsPage() {
                     <select
                       value={formData.fuel_type}
                       onChange={(e) => setFormData({ ...formData, fuel_type: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white cursor-pointer"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white cursor-pointer"
                     >
                       <option value="Diesel">Diesel</option>
                       <option value="Petrol">Petrol</option>
                       <option value="Hybrid">Hybrid</option>
                       <option value="Electric">Electric</option>
                     </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <div>
-                    <label className="text-zinc-300 font-bold block mb-1">Drivetrain</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 4x4 / AWD"
-                      value={formData.drivetrain}
-                      onChange={(e) => setFormData({ ...formData, drivetrain: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-zinc-300 font-bold block mb-1">Engine Specs</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 2.8L GD-6 Turbo Diesel"
-                      value={formData.engine}
-                      onChange={(e) => setFormData({ ...formData, engine: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-zinc-300 font-bold block mb-1">Fuel Consumption</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 7.6 L/100km"
-                      value={formData.fuel_consumption}
-                      onChange={(e) => setFormData({ ...formData, fuel_consumption: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white"
-                    />
                   </div>
                 </div>
               </div>
@@ -654,8 +610,8 @@ export default function CMSListingsPage() {
               />
 
               {/* Media & Video Review Link */}
-              <div className="p-4 rounded-2xl bg-[#2E3440] border border-red-500/30 space-y-3">
-                <h4 className="text-xs font-black text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#12161F] border border-ls-red/40 space-y-3">
+                <h4 className="text-xs font-black text-ls-red uppercase tracking-wider font-heading flex items-center gap-1.5">
                   <Flame className="w-4 h-4" /> L.S Performance Video Review Integration
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -666,7 +622,7 @@ export default function CMSListingsPage() {
                       required
                       value={formData.hero_image}
                       onChange={(e) => setFormData({ ...formData, hero_image: e.target.value })}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white font-mono"
                     />
                   </div>
                   <div>
@@ -686,36 +642,36 @@ export default function CMSListingsPage() {
                           hero_image: (!formData.hero_image || formData.hero_image.includes("unsplash")) && ytThumb ? ytThumb : formData.hero_image,
                         });
                       }}
-                      className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
+                      className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-zinc-300 font-bold block mb-1">Vehicle Description & Video Review Summary</label>
+                  <label className="text-zinc-300 font-bold block mb-1">Description & L.S Review Telemetry</label>
                   <textarea
                     rows={3}
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Enter detailed vehicle description, video review notes, and feature highlights..."
-                    className="w-full bg-[#3B4252] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    placeholder="Enter detailed road test notes, telemetry findings, and features..."
+                    className="w-full bg-[#1E2530] border border-[#2D3748] rounded-xl p-2.5 text-white resize-none"
                   />
                 </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#4C566A]">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#2D3748]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-[#2E3440] text-zinc-300 font-bold"
+                  className="px-4 py-2.5 rounded-xl bg-[#12161F] text-zinc-300 hover:text-white font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold rounded-xl shadow-glow-orange flex items-center gap-2"
+                  className="px-6 py-2.5 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow flex items-center gap-2 cursor-pointer"
                 >
                   {saving ? "Saving..." : editId ? "Save Specs & Telemetry" : "Publish Live to Marketplace"}
                 </button>
