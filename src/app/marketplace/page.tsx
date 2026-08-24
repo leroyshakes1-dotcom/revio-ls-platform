@@ -299,11 +299,11 @@ function MarketplaceContent() {
 
           {/* Location */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Location in Namibia</label>
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Location in Namibia</label>
             <select
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
-              className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
             >
               <option value="all">All Namibian Towns</option>
               <option value="Windhoek">Windhoek</option>
@@ -315,11 +315,11 @@ function MarketplaceContent() {
 
           {/* Sort By */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Sort Listings</label>
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Sort Listings</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
             >
               <option value="deal_score_desc">Highest Deal Score (Best Value)</option>
               <option value="price_asc">Price: Low to High</option>
@@ -333,22 +333,22 @@ function MarketplaceContent() {
         <div className="lg:col-span-3 space-y-6">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold text-zinc-400">
-              Showing <span className="text-white font-mono">{filteredVehicles.length}</span> verified vehicles
+              Showing <span className="text-white font-tabular font-black">{filteredVehicles.length}</span> verified vehicles
             </p>
             {searchTerm && (
-              <span className="text-xs text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20">
-                Filtering by: &quot;{searchTerm}&quot;
+              <span className="text-xs text-revio-orange bg-revio-orange/10 px-3 py-1 rounded-full border border-revio-orange/30 font-bold font-heading uppercase">
+                Filtering: &quot;{searchTerm}&quot;
               </span>
             )}
           </div>
 
           {filteredVehicles.length === 0 ? (
-            <div className="p-12 text-center bg-dark-800 rounded-3xl border border-dashed border-zinc-700 space-y-4">
-              <p className="text-base font-bold text-white">No vehicles found matching your criteria</p>
+            <div className="p-12 text-center bg-[#1E2530] rounded-3xl border border-dashed border-zinc-700 space-y-4">
+              <p className="text-base font-black text-white font-heading uppercase">No vehicles found matching your criteria</p>
               <p className="text-xs text-zinc-400">Try adjusting your filters or resetting search terms.</p>
               <button
                 onClick={resetFilters}
-                className="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-ambient-glow cursor-pointer transition-all"
+                className="px-6 py-3 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow cursor-pointer transition-all"
               >
                 Reset All Filters
               </button>
