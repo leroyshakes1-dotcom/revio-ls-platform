@@ -59,7 +59,7 @@ export default function CMSReviewsPage() {
       cover_image: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
       rating: 9.8,
       category: "Performance Review",
-      author: "Liam Steenkamp",
+      author: "Patrick Ileka",
       status: "published",
     };
 
@@ -110,7 +110,7 @@ export default function CMSReviewsPage() {
         cover_image: v.thumbnail,
         rating: 9.5,
         category: v.category || "Performance Review",
-        author: "Liam Steenkamp",
+        author: "Patrick Ileka",
         status: "published",
         created_at: v.publishedAt ? new Date(v.publishedAt).toISOString() : new Date().toISOString(),
       }));

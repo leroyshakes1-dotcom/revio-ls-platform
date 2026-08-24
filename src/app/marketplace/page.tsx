@@ -15,9 +15,10 @@ function MarketplaceContent() {
 
   const [vehicles, setVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || searchParams.get("q") || "");
-  const [selectedSellerType, setSelectedSellerType] = useState<"all" | "dealer" | "private">(
-    (searchParams.get("type") === "dealer" || searchParams.get("seller") === "dealer") ? "dealer" :
-    (searchParams.get("type") === "private" || searchParams.get("seller") === "private") ? "private" : "all"
+  const [selectedConditionType, setSelectedConditionType] = useState<"all" | "new" | "cpo" | "private">(
+    searchParams.get("condition") === "new" ? "new" :
+    searchParams.get("condition") === "private" ? "private" :
+    searchParams.get("condition") === "cpo" ? "cpo" : "all"
   );
   const [selectedMake, setSelectedMake] = useState(searchParams.get("make") || "all");
   const [selectedBadge, setSelectedBadge] = useState("all");
@@ -41,9 +42,8 @@ function MarketplaceContent() {
     const s = searchParams.get("search") || searchParams.get("q");
     if (s !== null && s !== searchTerm) setSearchTerm(s);
 
-    const t = searchParams.get("type") || searchParams.get("seller");
-    if (t === "dealer") setSelectedSellerType("dealer");
-    else if (t === "private") setSelectedSellerType("private");
+    const cond = searchParams.get("condition");
+    if (cond === "new" || cond === "cpo" || cond === "private") setSelectedConditionType(cond);
 
     const m = searchParams.get("make");
     if (m && m !== selectedMake) setSelectedMake(m);
@@ -55,10 +55,15 @@ function MarketplaceContent() {
     return makes;
   }, [vehicles]);
 
-  const dealerCount = useMemo(() => {
+  const brandNewCount = useMemo(() => {
+    return vehicles.filter((v: any) => v.mileage === 0 || v.listingCategory === "new" || (v.year >= 2025 && v.mileage < 1000)).length;
+  }, [vehicles]);
+
+  const cpoCount = useMemo(() => {
     return vehicles.filter((v: any) => {
       const s = String(v.sellerType || v.seller_type || "").toLowerCase();
-      return s.includes("dealer") || s.includes("indongo") || s.includes("pupkewitz") || s.includes("m&z");
+      const isNew = v.mileage === 0 || v.listingCategory === "new" || (v.year >= 2025 && v.mileage < 1000);
+      return !isNew && (s.includes("dealer") || s.includes("indongo") || s.includes("pupkewitz") || s.includes("m&z"));
     }).length;
   }, [vehicles]);
 
@@ -83,6 +88,8 @@ function MarketplaceContent() {
       const fuelType = String(v.fuelType || v.fuel_type || "Diesel");
       const transmission = String(v.transmission || v.gearbox || "Automatic");
       const sellerType = String(v.sellerType || v.seller_type || "Certified Dealer").toLowerCase();
+      const isBrandNew = v.mileage === 0 || v.listingCategory === "new" || (v.year >= 2025 && v.mileage < 1000);
+      const isPrivate = sellerType.includes("private");
 
       // Search match
       const matchSearch =
@@ -92,11 +99,12 @@ function MarketplaceContent() {
         model.toLowerCase().includes(searchTerm.toLowerCase()) ||
         location.toLowerCase().includes(searchTerm.toLowerCase());
 
-      // Seller type toggle match
-      const matchSeller =
-        selectedSellerType === "all" ||
-        (selectedSellerType === "dealer" && (sellerType.includes("dealer") || sellerType.includes("verified"))) ||
-        (selectedSellerType === "private" && sellerType.includes("private"));
+      // Condition Type match
+      const matchCondition =
+        selectedConditionType === "all" ||
+        (selectedConditionType === "new" && isBrandNew) ||
+        (selectedConditionType === "cpo" && !isBrandNew && !isPrivate) ||
+        (selectedConditionType === "private" && isPrivate);
 
       const matchMake = selectedMake === "all" || make.toLowerCase() === selectedMake.toLowerCase();
       const matchBadge = selectedBadge === "all" || conditionBadge.toLowerCase() === selectedBadge.toLowerCase();
@@ -108,7 +116,7 @@ function MarketplaceContent() {
       const matchFuel = selectedFuel === "all" || fuelType.toLowerCase().includes(selectedFuel.toLowerCase());
       const matchTransmission = selectedTransmission === "all" || transmission.toLowerCase().includes(selectedTransmission.toLowerCase());
 
-      return matchSearch && matchSeller && matchMake && matchBadge && matchBody && matchLocation && matchPrice && matchScore && matchYear && matchFuel && matchTransmission;
+      return matchSearch && matchCondition && matchMake && matchBadge && matchBody && matchLocation && matchPrice && matchScore && matchYear && matchFuel && matchTransmission;
     });
 
     // Sorting
@@ -134,11 +142,11 @@ function MarketplaceContent() {
     });
 
     return result;
-  }, [vehicles, searchTerm, selectedSellerType, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore, selectedYear, selectedFuel, selectedTransmission, sortBy]);
+  }, [vehicles, searchTerm, selectedConditionType, selectedMake, selectedBadge, selectedBody, selectedLocation, maxPrice, minDealScore, selectedYear, selectedFuel, selectedTransmission, sortBy]);
 
   const resetFilters = () => {
     setSearchTerm("");
-    setSelectedSellerType("all");
+    setSelectedConditionType("all");
     setSelectedMake("all");
     setSelectedBadge("all");
     setSelectedBody("all");
@@ -154,65 +162,75 @@ function MarketplaceContent() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-left font-sans">
       {/* Header Banner */}
-      <div className="p-8 rounded-3xl bg-gradient-to-r from-dark-800 via-dark-800 to-orange-950/30 border border-orange-500/30 shadow-2xl relative overflow-hidden space-y-3">
+      <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-[#1E2530] via-[#1E2530] to-orange-950/30 border border-orange-500/30 shadow-2xl relative overflow-hidden space-y-4">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-orange-400" />
-          <span className="text-xs font-bold text-orange-400 uppercase tracking-wider">
-            Revio Automotive Marketplace
+          <ShieldCheck className="w-6 h-6 text-revio-orange" />
+          <span className="text-xs font-black text-revio-orange font-heading uppercase tracking-wider">
+            Revio Certified Automotive Marketplace
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-white">
-          CERTIFIED PRE-OWNED & NEW VEHICLES IN NAMIBIA
+        <h1 className="text-3xl sm:text-5xl font-black text-white font-heading tracking-wide">
+          BRAND NEW & CERTIFIED PRE-OWNED IN NAMIBIA
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
-          Browse verified vehicles backed by Revio 150-point diagnostic reports, official Platinum, Gold, and Silver condition badges, and transparent market Deal Scores.
+        <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed font-normal">
+          Every vehicle is backed by an authentic Revio 150-point diagnostic inspection, transparent Deal Score, and Platinum / Gold / Silver condition tiers.
         </p>
 
-        {/* 3-Way Segmented Control: All / Dealership / Private */}
-        <div className="pt-4 flex items-center gap-2 flex-wrap border-t border-zinc-700/60">
+        {/* 4-Way Segmented Control: All / Brand New / Certified Pre-Owned / Private Certified */}
+        <div className="pt-4 flex items-center gap-2.5 flex-wrap border-t border-zinc-700/60 font-heading uppercase">
           <button
-            onClick={() => setSelectedSellerType("all")}
-            className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer ${
-              selectedSellerType === "all"
+            onClick={() => setSelectedConditionType("all")}
+            className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all cursor-pointer ${
+              selectedConditionType === "all"
                 ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-ambient-glow"
-                : "bg-[#2E3440] text-zinc-400 hover:text-white border border-[#4C566A]"
+                : "bg-[#12161F] text-zinc-400 hover:text-white border border-[#2D3748]"
             }`}
           >
-            All Inventory ({vehicles.length})
+            All Vehicles ({vehicles.length})
           </button>
           <button
-            onClick={() => setSelectedSellerType("dealer")}
-            className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-              selectedSellerType === "dealer"
-                ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-ambient-glow"
-                : "bg-[#2E3440] text-zinc-400 hover:text-white border border-[#4C566A]"
+            onClick={() => setSelectedConditionType("new")}
+            className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+              selectedConditionType === "new"
+                ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950 font-black shadow-gold"
+                : "bg-[#12161F] text-zinc-400 hover:text-white border border-[#2D3748]"
             }`}
           >
-            <Building2 className="w-4 h-4" /> Dealership Verified ({dealerCount})
+            <Sparkles className="w-4 h-4 text-amber-400" /> Brand New ({brandNewCount})
           </button>
           <button
-            onClick={() => setSelectedSellerType("private")}
-            className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
-              selectedSellerType === "private"
+            onClick={() => setSelectedConditionType("cpo")}
+            className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+              selectedConditionType === "cpo"
                 ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-ambient-glow"
-                : "bg-[#2E3440] text-zinc-400 hover:text-white border border-[#4C566A]"
+                : "bg-[#12161F] text-zinc-400 hover:text-white border border-[#2D3748]"
             }`}
           >
-            <User className="w-4 h-4" /> Private Sellers ({privateCount})
+            <Building2 className="w-4 h-4" /> Certified Pre-Owned ({cpoCount})
+          </button>
+          <button
+            onClick={() => setSelectedConditionType("private")}
+            className={`px-5 py-2.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+              selectedConditionType === "private"
+                ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-glow-orange"
+                : "bg-[#12161F] text-zinc-400 hover:text-white border border-[#2D3748]"
+            }`}
+          >
+            <User className="w-4 h-4" /> Private Certified ({privateCount})
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Sidebar Filters */}
-        <div className="lg:col-span-1 bg-dark-800/90 border border-zinc-800 p-5 rounded-2xl space-y-6 shadow-xl sticky top-24">
-          <div className="flex items-center justify-between border-b border-zinc-700/60 pb-3">
-            <h3 className="font-bold text-sm text-white flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-orange-400" /> Filter Inventory
+        <div className="lg:col-span-1 bg-[#1E2530] border border-[#2D3748] p-6 rounded-3xl space-y-6 shadow-xl sticky top-24">
+          <div className="flex items-center justify-between border-b border-[#2D3748] pb-3">
+            <h3 className="font-black text-sm text-white font-heading uppercase tracking-wider flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-revio-orange" /> Filter Inventory
             </h3>
             <button
               onClick={resetFilters}
-              className="text-[11px] font-semibold text-zinc-400 hover:text-orange-400 flex items-center gap-1 cursor-pointer"
+              className="text-[11px] font-bold text-zinc-400 hover:text-revio-orange flex items-center gap-1 cursor-pointer font-heading uppercase"
             >
               <RotateCcw className="w-3 h-3" /> Reset
             </button>
@@ -220,8 +238,8 @@ function MarketplaceContent() {
 
           {/* Search Box */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Keyword Search</label>
-            <div className="flex items-center bg-[#2E3440] border border-[#4C566A] rounded-xl px-3 py-2">
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Keyword Search</label>
+            <div className="flex items-center bg-[#12161F] border border-[#2D3748] rounded-xl px-3 py-2.5">
               <Search className="w-4 h-4 text-zinc-500 mr-2 flex-shrink-0" />
               <input
                 type="text"
@@ -233,13 +251,28 @@ function MarketplaceContent() {
             </div>
           </div>
 
+          {/* Vehicle Condition Type */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Condition & Type</label>
+            <select
+              value={selectedConditionType}
+              onChange={(e: any) => setSelectedConditionType(e.target.value)}
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+            >
+              <option value="all">All Vehicles (Brand New & Pre-Owned)</option>
+              <option value="new">Brand New Only (0 km)</option>
+              <option value="cpo">Certified Pre-Owned (Dealer)</option>
+              <option value="private">Private Certified Pre-Owned</option>
+            </select>
+          </div>
+
           {/* Manufacturer Filter */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Manufacturer</label>
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Manufacturer</label>
             <select
               value={selectedMake}
               onChange={(e) => setSelectedMake(e.target.value)}
-              className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
             >
               <option value="all">All Makes</option>
               {availableMakes.map((m) => (
@@ -250,11 +283,11 @@ function MarketplaceContent() {
 
           {/* Condition Badge Filter */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Revio Condition Class</label>
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Revio Condition Tier</label>
             <select
               value={selectedBadge}
               onChange={(e) => setSelectedBadge(e.target.value)}
-              className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
             >
               <option value="all">All Condition Badges</option>
               <option value="Platinum">Platinum Certified (Mint)</option>
@@ -265,11 +298,11 @@ function MarketplaceContent() {
 
           {/* Body Type */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-zinc-300">Body Style</label>
+            <label className="text-xs font-black uppercase font-heading text-zinc-300">Body Style</label>
             <select
               value={selectedBody}
               onChange={(e) => setSelectedBody(e.target.value)}
-              className="w-full bg-[#2E3440] border border-[#4C566A] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
             >
               <option value="all">All Body Styles</option>
               <option value="Bakkie">Bakkie / Double Cab</option>
@@ -283,8 +316,8 @@ function MarketplaceContent() {
           {/* Max Price Slider */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="font-bold text-zinc-300">Max Price</span>
-              <span className="font-mono text-orange-400 font-bold">{formatCurrency(maxPrice)}</span>
+              <span className="font-black uppercase font-heading text-zinc-300">Max Budget</span>
+              <span className="font-tabular text-revio-orange font-black">{formatCurrency(maxPrice)}</span>
             </div>
             <input
               type="range"
@@ -293,7 +326,7 @@ function MarketplaceContent() {
               step="50000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-orange-500 cursor-pointer"
+              className="w-full accent-revio-orange cursor-pointer"
             />
           </div>
 
@@ -329,7 +362,7 @@ function MarketplaceContent() {
           </div>
         </div>
 
-        {/* Main Grid */}
+        {/* Main Grid: Spacious 2-column cards */}
         <div className="lg:col-span-3 space-y-6">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold text-zinc-400">
@@ -354,7 +387,7 @@ function MarketplaceContent() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
               {filteredVehicles.map((vehicle) => (
                 <VehicleCard key={vehicle.id} vehicle={vehicle} />
               ))}

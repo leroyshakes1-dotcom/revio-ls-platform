@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare, Heart, Sparkles, Gauge } from "lucide-react";
+import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare, Heart, Sparkles, Gauge, Calendar, Zap, Award } from "lucide-react";
 import { Vehicle } from "@/data/vehicles";
 import { formatCurrency, formatNumber, calculateMonthlyInstalment } from "@/lib/utils";
 import RevioConditionBadge from "./RevioConditionBadge";
@@ -74,14 +74,17 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
     ? `https://i.ytimg.com/vi/${vehicle.youtube_video_id}/hqdefault.jpg`
     : vehicle.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80";
 
+  const isBrandNew = vehicle.mileage === 0 || vehicle.listingCategory === "new" || (vehicle.year >= 2025 && vehicle.mileage < 1000);
+  const isPrivate = String(vehicle.sellerType || "").toLowerCase().includes("private");
+
   return (
     <div
       className={`group relative bg-[#1E2530] border border-[#3A4556] hover:border-revio-cta rounded-3xl overflow-hidden shadow-card hover:shadow-glow-orange transition-all duration-500 hover:-translate-y-1.5 flex flex-col justify-between text-left ${
         isHero ? "md:col-span-2 md:flex-row" : ""
       }`}
     >
-      {/* ── IMAGE WRAPPER ── */}
-      <div className={`relative overflow-hidden bg-black/60 ${isHero ? "md:w-1/2 aspect-[16/10]" : "aspect-[16/10] w-full"}`}>
+      {/* ── IMAGE WRAPPER (Spacious 16:9 Aspect Ratio) ── */}
+      <div className={`relative overflow-hidden bg-black/80 ${isHero ? "md:w-1/2 aspect-[16/10]" : "aspect-[16/9] w-full"}`}>
         <Image
           src={imageSrc}
           alt={vehicle.title || "Vehicle"}
@@ -90,14 +93,14 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
           className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           sizes="(max-width: 768px) 100vw, 50vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1E2530] via-transparent to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1E2530] via-transparent to-black/35" />
 
-        {/* Top Badges */}
-        <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
+        {/* Top Badges Floating Row */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2 z-10">
           <div className="flex flex-wrap items-center gap-1.5">
             <RevioConditionBadge condition={vehicle.conditionBadge || "Platinum"} size="sm" />
             {vehicle.youtube_video_id && (
-              <span className="px-2 py-0.5 rounded-full bg-ls-red text-white text-[9px] font-black uppercase font-heading tracking-wider flex items-center gap-1 shadow-ls-glow">
+              <span className="px-2.5 py-0.5 rounded-full bg-ls-red text-white text-[9px] font-black uppercase font-heading tracking-wider flex items-center gap-1 shadow-ls-glow">
                 <Flame className="w-3 h-3 fill-current" /> L.S Video Review
               </span>
             )}
@@ -105,19 +108,25 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
 
           <div className="flex items-center gap-1.5">
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold font-heading uppercase flex items-center gap-1 backdrop-blur-md border ${
-                vehicle.sellerType === "Certified Dealer"
-                  ? "bg-revio-orange/20 border-revio-orange/40 text-revio-orange"
-                  : "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
+              className={`px-2.5 py-1 rounded-full text-[10px] font-black font-heading uppercase flex items-center gap-1 backdrop-blur-md border ${
+                isBrandNew
+                  ? "bg-amber-500/25 border-amber-400 text-amber-300 shadow-gold"
+                  : isPrivate
+                  ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                  : "bg-revio-orange/20 border-revio-orange/40 text-revio-orange"
               }`}
             >
-              {vehicle.sellerType === "Certified Dealer" ? (
+              {isBrandNew ? (
                 <>
-                  <Building2 className="w-3 h-3" /> Dealer Certified
+                  <Sparkles className="w-3 h-3 text-amber-300" /> Brand New
+                </>
+              ) : isPrivate ? (
+                <>
+                  <User className="w-3 h-3 text-emerald-400" /> Private Certified
                 </>
               ) : (
                 <>
-                  <User className="w-3 h-3" /> Private Verified
+                  <Building2 className="w-3 h-3 text-revio-orange" /> Dealer Certified
                 </>
               )}
             </span>
@@ -125,71 +134,71 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
             <button
               onClick={handleToggleFavorite}
               title="Save vehicle"
-              className="p-1.5 rounded-full bg-black/70 border border-zinc-700 text-rose-500 hover:scale-110 active:scale-95 transition-all cursor-pointer shadow-md"
+              className="p-2 rounded-full bg-black/70 border border-zinc-700 text-rose-500 hover:scale-110 active:scale-95 transition-all cursor-pointer shadow-md"
             >
               <Heart className={`w-3.5 h-3.5 ${saved ? "fill-rose-500 text-rose-500" : "text-zinc-300"}`} />
             </button>
           </div>
         </div>
 
-        {/* Bottom Price on image (mobile/compact) */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between z-10">
+        {/* Bottom Price & Deal Score on Image */}
+        <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between z-10">
           <div>
-            <span className="text-[9px] text-zinc-400 font-black uppercase tracking-wider font-heading block">
-              {vehicle.listingCategory === "new" ? "Brand New" : "Certified Pre-Owned"}
+            <span className="text-[10px] text-zinc-300 font-black uppercase tracking-wider font-heading block drop-shadow-sm">
+              {isBrandNew ? "Brand New (0 km)" : isPrivate ? "Private Seller" : "Certified Pre-Owned"}
             </span>
-            <p className="text-2xl font-black text-white font-tabular leading-tight drop-shadow-md">
+            <p className="text-2xl sm:text-3xl font-black text-white font-tabular leading-none drop-shadow-md">
               {formatCurrency(vehicle.price)}
             </p>
             {selectedCurrency !== "NAD" && (
-              <p className="text-[10px] text-zinc-300 font-bold">{formatConverted(vehicle.price)}</p>
+              <p className="text-xs text-zinc-300 font-bold font-tabular mt-0.5">{formatConverted(vehicle.price)}</p>
             )}
           </div>
           <DealScoreGauge dealScore={vehicle.dealScore || 9.4} dealResult={dealResult} size="sm" />
         </div>
       </div>
 
-      {/* ── CARD BODY ── */}
-      <div className={`p-5 space-y-3 flex-1 flex flex-col justify-between ${isHero ? "md:w-1/2" : ""}`}>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400 font-medium">
-            <div className="flex items-center gap-1.5 truncate">
-              <span className="font-bold text-white font-tabular">{vehicle.year}</span>
+      {/* ── CARD BODY (Generous Spacing & High Legibility) ── */}
+      <div className={`p-6 space-y-4 flex-1 flex flex-col justify-between ${isHero ? "md:w-1/2" : ""}`}>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <div className="flex items-center gap-2 truncate">
+              <span className="font-black text-white font-tabular text-sm">{vehicle.year}</span>
               <span>•</span>
-              <span className="font-semibold text-zinc-300">{vehicle.make}</span>
+              <span className="font-bold text-zinc-200">{vehicle.make}</span>
               <span>•</span>
-              <span className="flex items-center gap-1 text-zinc-400">
-                <MapPin className="w-3 h-3 text-revio-orange" /> {vehicle.location || "Windhoek"}
+              <span className="flex items-center gap-1 text-zinc-300 font-medium">
+                <MapPin className="w-3.5 h-3.5 text-revio-orange" /> {vehicle.location || "Windhoek"}
               </span>
             </div>
             {vehicle.dealership && (
-              <span className="text-[10px] text-revio-orange font-bold font-heading truncate max-w-[120px]">
+              <span className="text-[11px] text-revio-orange font-black font-heading uppercase truncate max-w-[140px]">
                 {vehicle.dealership}
               </span>
             )}
           </div>
 
-          <h3 className="text-lg font-black text-white font-heading tracking-wide group-hover:text-revio-orange transition-colors line-clamp-1">
+          <h3 className="text-xl font-black text-white font-heading tracking-wide group-hover:text-revio-orange transition-colors line-clamp-1 leading-snug">
             {vehicle.title}
           </h3>
 
-          {/* Quick Specs Grid */}
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            <div className="bg-[#12161F] border border-[#2D3748] p-2 rounded-xl text-center">
-              <span className="text-zinc-500 block text-[9px] uppercase font-bold font-heading">Mileage</span>
-              <span className="font-black text-zinc-200 font-tabular truncate block">
-                {formatNumber(vehicle.mileage)} km
+          {/* Quick Specs Grid (3 Large Spacious Badges) */}
+          <div className="grid grid-cols-3 gap-2.5 text-xs">
+            <div className="bg-[#12161F] border border-[#2D3748] p-2.5 rounded-2xl text-center">
+              <span className="text-zinc-400 block text-[10px] uppercase font-bold font-heading mb-0.5">Mileage</span>
+              <span className="font-black text-zinc-100 font-tabular text-xs truncate block">
+                {isBrandNew ? "0 km" : `${formatNumber(vehicle.mileage)} km`}
               </span>
             </div>
-            <div className="bg-[#12161F] border border-[#2D3748] p-2 rounded-xl text-center">
-              <span className="text-zinc-500 block text-[9px] uppercase font-bold font-heading">Power</span>
-              <span className="font-black text-revio-orange font-tabular truncate block">
+            <div className="bg-[#12161F] border border-[#2D3748] p-2.5 rounded-2xl text-center">
+              <span className="text-zinc-400 block text-[10px] uppercase font-bold font-heading mb-0.5">Power</span>
+              <span className="font-black text-revio-orange font-tabular text-xs truncate block">
                 {vehicle.horsepower || vehicle.specs?.horsepower || 220} HP
               </span>
             </div>
-            <div className="bg-[#12161F] border border-[#2D3748] p-2 rounded-xl text-center">
-              <span className="text-zinc-500 block text-[9px] uppercase font-bold font-heading">Gearbox</span>
-              <span className="font-black text-zinc-200 font-heading truncate block">
+            <div className="bg-[#12161F] border border-[#2D3748] p-2.5 rounded-2xl text-center">
+              <span className="text-zinc-400 block text-[10px] uppercase font-bold font-heading mb-0.5">Transmission</span>
+              <span className="font-black text-zinc-100 font-heading text-xs truncate block">
                 {vehicle.transmission?.split(" ")[0] || "Automatic"}
               </span>
             </div>
@@ -197,19 +206,19 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
         </div>
 
         {/* ── CARD FOOTER ACTIONS ── */}
-        <div className="pt-2 flex items-center gap-2">
+        <div className="pt-2 flex items-center gap-2.5">
           <Link
             href={`/marketplace/${vehicle.id}`}
-            className="flex-1 py-3 px-4 rounded-xl btn-revio text-white font-black text-xs uppercase font-heading tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-ambient-glow"
+            className="flex-1 py-3.5 px-4 rounded-xl btn-revio text-white font-black text-xs uppercase font-heading tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-ambient-glow transition-all"
           >
-            View Vehicle & 150-Pt Report <ArrowUpRight className="w-4 h-4" />
+            View Details & 150-Pt Report <ArrowUpRight className="w-4 h-4" />
           </Link>
           {onCompareAdd && (
             <button
               type="button"
               onClick={() => onCompareAdd(vehicle.id)}
               title={isInCompare ? "In Comparison" : "Add to Comparison"}
-              className={`p-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              className={`p-3.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 isInCompare
                   ? "bg-revio-orange/20 border-revio-orange text-revio-orange shadow-glow-orange"
                   : "bg-[#12161F] border-[#2D3748] text-zinc-400 hover:border-revio-orange/60 hover:text-white"

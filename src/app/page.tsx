@@ -225,6 +225,140 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ────────────────────── ARE YOU BUYING OR SELLING? DUAL GATEWAY ────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-10 mb-14 relative z-20">
+        <div className="bg-[#161B24] border-2 border-revio-orange/40 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="px-3.5 py-1 rounded-full bg-revio-orange/20 text-revio-orange border border-revio-orange/40 text-[11px] font-black uppercase font-heading tracking-wider">
+              Tailored Automotive Experience
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white font-heading tracking-wide uppercase">
+              Are You Buying or Selling in Namibia?
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-300">
+              Choose your journey below for dedicated tools, certified listings, instant valuations, and expert guidance.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            {/* BUYING GATEWAY CARD */}
+            <div className="group relative bg-[#1E2530] border border-[#3A4556] hover:border-revio-orange/70 rounded-3xl p-6 sm:p-8 overflow-hidden transition-all duration-300 hover:shadow-glow-orange flex flex-col justify-between text-left">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-revio-orange/20 border border-revio-orange/40 flex items-center justify-center text-revio-orange">
+                    <Car className="w-6 h-6" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase font-heading tracking-wider">
+                    Buyer Portal
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-black text-white font-heading uppercase tracking-wide group-hover:text-revio-orange transition-colors">
+                    I Want to Buy a Car
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
+                    Explore 150-point diagnostic certified vehicles, brand new 0-km models, and verified private listings with fair Deal Scores.
+                  </p>
+                </div>
+
+                {/* Quick Action Badges */}
+                <div className="flex flex-wrap gap-2 pt-1 font-heading uppercase text-[11px]">
+                  <Link
+                    href="/marketplace?condition=new"
+                    className="px-3 py-1.5 rounded-xl bg-[#12161F] border border-amber-500/30 text-amber-300 font-bold hover:bg-amber-500/20 transition-colors flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3 h-3 text-amber-300" /> Brand New (0 km)
+                  </Link>
+                  <Link
+                    href="/marketplace?condition=cpo"
+                    className="px-3 py-1.5 rounded-xl bg-[#12161F] border border-[#2D3748] text-zinc-200 font-bold hover:border-revio-orange/50 transition-colors"
+                  >
+                    Certified Pre-Owned
+                  </Link>
+                  <Link
+                    href="/compare"
+                    className="px-3 py-1.5 rounded-xl bg-[#12161F] border border-[#2D3748] text-zinc-200 font-bold hover:border-revio-orange/50 transition-colors"
+                  >
+                    Compare 4 Cars
+                  </Link>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-[#2D3748] mt-6 flex flex-col sm:flex-row gap-3">
+                <Link
+                  href="/marketplace"
+                  className="flex-1 py-3.5 px-5 rounded-xl btn-revio text-white font-black text-xs uppercase font-heading tracking-wider flex items-center justify-center gap-2 shadow-ambient-glow"
+                >
+                  Browse Marketplace <ArrowRight className="w-4 h-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setConsultationOpen(true)}
+                  className="py-3.5 px-4 rounded-xl bg-[#12161F] border border-[#2D3748] hover:border-revio-orange/60 text-zinc-200 hover:text-white font-black text-xs uppercase font-heading tracking-wider transition-all"
+                >
+                  Buyer Advisory
+                </button>
+              </div>
+            </div>
+
+            {/* SELLING GATEWAY CARD */}
+            <div className="group relative bg-[#1E2530] border border-[#3A4556] hover:border-ls-red/70 rounded-3xl p-6 sm:p-8 overflow-hidden transition-all duration-300 hover:shadow-ls-glow flex flex-col justify-between text-left">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-ls-red/20 border border-ls-red/40 flex items-center justify-center text-ls-red">
+                    <DollarSign className="w-6 h-6" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-black uppercase font-heading tracking-wider">
+                    Seller Portal
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-black text-white font-heading uppercase tracking-wide group-hover:text-ls-red transition-colors">
+                    I Want to Sell My Car
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
+                    Get an instant AI valuation, multi-photo checklist appraisal, and connect with serious buyers or direct cash dealer buyers.
+                  </p>
+                </div>
+
+                {/* Quick Action Badges */}
+                <div className="flex flex-wrap gap-2 pt-1 font-heading uppercase text-[11px]">
+                  <Link
+                    href="/sell"
+                    className="px-3 py-1.5 rounded-xl bg-[#12161F] border border-red-500/30 text-rose-300 font-bold hover:bg-red-500/20 transition-colors flex items-center gap-1"
+                  >
+                    <Flame className="w-3 h-3 text-rose-400" /> 2-Min Instant Valuation
+                  </Link>
+                  <Link
+                    href="/inspection"
+                    className="px-3 py-1.5 rounded-xl bg-[#12161F] border border-[#2D3748] text-zinc-200 font-bold hover:border-ls-red/50 transition-colors"
+                  >
+                    150-Pt Mobile Inspection
+                  </Link>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-[#2D3748] mt-6 flex flex-col sm:flex-row gap-3">
+                <Link
+                  href="/sell"
+                  className="flex-1 py-3.5 px-5 rounded-xl btn-ls text-white font-black text-xs uppercase font-heading tracking-wider flex items-center justify-center gap-2 shadow-ls-glow"
+                >
+                  Value & Sell Car <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/inspection"
+                  className="py-3.5 px-4 rounded-xl bg-[#12161F] border border-[#2D3748] hover:border-ls-red/60 text-zinc-200 hover:text-white font-black text-xs uppercase font-heading tracking-wider transition-all text-center"
+                >
+                  Book Inspector
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ────────────────────── BRAND VALUE PROPOSITIONS ────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
