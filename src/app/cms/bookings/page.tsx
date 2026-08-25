@@ -149,9 +149,9 @@ export default function BookingsPage() {
                         <Mail className="w-3 h-3" /> {booking.email}
                       </a>
                     )}
-                    {booking.requested_date && (
+                    {(booking.preferred_date || booking.requested_date) && (
                       <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-                        <Clock className="w-3 h-3" /> Requested: {booking.requested_date}
+                        <Clock className="w-3 h-3 text-revio-orange" /> Requested: {booking.preferred_date || booking.requested_date}
                       </span>
                     )}
                   </div>

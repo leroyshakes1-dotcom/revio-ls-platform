@@ -72,8 +72,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, id: dbId });
     
-  } catch (err) {
+  } catch (err: any) {
     console.error('Sell API error:', err);
-    return NextResponse.json({ success: true, message: 'Submission recorded.' });
+    return NextResponse.json({ success: false, error: err?.message || 'Failed to submit valuation request.' }, { status: 500 });
   }
 }

@@ -20,8 +20,24 @@ export default function SavedVehiclesPage() {
             if (sv && sv.length > 0) {
                 setSaved(sv);
                 const ids = sv.map((s: any) => s.vehicle_id);
-                const { data: vehs } = await supabase.from("vehicles").select("*").in("id", ids);
-                if (vehs) setVehicles(vehs);
+                let loadedVehs: any[] = [];
+                try {
+                    const { data: vehs } = await supabase.from("vehicles").select("*").in("id", ids);
+                    if (vehs) loadedVehs = vehs;
+                } catch {}
+
+                // Merge with mock vehicles or local custom vehicles if missing from remote DB
+                const missingIds = ids.filter((id: string) => !loadedVehs.some(v => v.id === id));
+                if (missingIds.length > 0) {
+                    const { MOCK_VEHICLES } = await import("@/data/vehicles");
+                    const mockMatches = MOCK_VEHICLES.filter(m => missingIds.includes(m.id)).map(m => ({
+                        ...m,
+                        hero_image: m.heroImage,
+                        price: m.price
+                    }));
+                    loadedVehs = [...loadedVehs, ...mockMatches];
+                }
+                setVehicles(loadedVehs);
             }
             setLoading(false);
         }

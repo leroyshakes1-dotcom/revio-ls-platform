@@ -25,17 +25,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Passcode is required." }, { status: 400 });
     }
 
-    const masterPasscode = process.env.STAFF_PASSCODE || "REVIO2026";
-    if (passcode.trim().toUpperCase() !== masterPasscode.toUpperCase()) {
+    const masterPasscode = process.env.STAFF_PASSCODE;
+    if (!masterPasscode) {
+      console.error("STAFF_PASSCODE environment variable is not configured.");
+      return NextResponse.json({ success: false, error: "Server authentication is misconfigured." }, { status: 500 });
+    }
+
+    if (passcode.trim().toUpperCase() !== masterPasscode.trim().toUpperCase()) {
       return NextResponse.json({ success: false, error: "Invalid staff passcode." }, { status: 401 });
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nrstwehtokajkfkuhkwh.supabase.co";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5yc3R3ZWh0b2thamtma3Voa3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3NTQxMjIsImV4cCI6MjEwMTMzMDEyMn0.JWoVCIEOdGZZwe_RDpFYrxuMHK2JQ9qXzX9wQPBgzog";
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "sb_secret_4npz9PVQn6TZeT96MCca5w_Em-CaDmm";
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD;
 
-    const staffEmail = "staff@revioautomotive.com";
-    const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
+    if (!supabaseUrl || !anonKey || !staffPassword) {
+      console.error("Missing required Supabase or staff environment variables.");
+      return NextResponse.json({ success: false, error: "Server configuration missing." }, { status: 500 });
+    }
+
+    const staffEmail = process.env.STAFF_ACCOUNT_EMAIL || "staff@revioautomotive.com";
 
     const cookieStore = cookies();
     const responseCookies: { name: string; value: string; options: any }[] = [];

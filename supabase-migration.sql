@@ -266,20 +266,26 @@ alter table public.leads enable row level security;
 alter table public.bookings enable row level security;
 alter table public.sell_submissions enable row level security;
 
--- Public read access policies
+-- 1. Public catalog read access (safe published data)
 create policy if not exists "public_read_vehicles" on public.vehicles for select to anon, authenticated using (true);
 create policy if not exists "public_read_reviews" on public.reviews for select to anon, authenticated using (true);
 create policy if not exists "public_read_dealers" on public.dealers for select to anon, authenticated using (true);
 create policy if not exists "public_read_inspections" on public.inspections for select to anon, authenticated using (true);
-create policy if not exists "public_read_leads" on public.leads for select to anon, authenticated using (true);
-create policy if not exists "public_read_bookings" on public.bookings for select to anon, authenticated using (true);
-create policy if not exists "public_read_sell_submissions" on public.sell_submissions for select to anon, authenticated using (true);
 
--- Allow all writes for now to ensure staff operation is 100% smooth
-create policy if not exists "public_write_vehicles" on public.vehicles for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_reviews" on public.reviews for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_dealers" on public.dealers for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_inspections" on public.inspections for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_leads" on public.leads for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_bookings" on public.bookings for all to anon, authenticated using (true) with check (true);
-create policy if not exists "public_write_sell_submissions" on public.sell_submissions for all to anon, authenticated using (true) with check (true);
+-- 2. Anonymous customer form submissions (INSERT ONLY)
+create policy if not exists "anon_insert_leads" on public.leads for insert to anon, authenticated with check (true);
+create policy if not exists "anon_insert_bookings" on public.bookings for insert to anon, authenticated with check (true);
+create policy if not exists "anon_insert_sell_submissions" on public.sell_submissions for insert to anon, authenticated with check (true);
+
+-- 3. Authenticated customer profile & saved vehicles
+create policy if not exists "users_read_own_profile" on public.profiles for select to authenticated using (id = auth.uid() or (auth.jwt() ->> 'role') in ('staff', 'admin', 'service_role'));
+create policy if not exists "users_update_own_profile" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+-- 4. Staff / Admin full management access
+create policy if not exists "staff_manage_leads" on public.leads for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_bookings" on public.bookings for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_sell_submissions" on public.sell_submissions for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_vehicles" on public.vehicles for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_reviews" on public.reviews for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_dealers" on public.dealers for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));
+create policy if not exists "staff_manage_inspections" on public.inspections for all to authenticated using (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com')) with check (auth.jwt() ->> 'role' in ('staff', 'admin', 'service_role') or auth.email() in ('staff@revioautomotive.com', 'admin@revioautomotive.com'));

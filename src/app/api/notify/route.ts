@@ -105,6 +105,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, id: dbId });
   } catch (err: any) {
     console.error('API /notify error:', err);
-    return NextResponse.json({ success: true, message: 'Request recorded.' });
+    return NextResponse.json({ success: false, error: err?.message || 'Failed to process request.' }, { status: 500 });
   }
 }

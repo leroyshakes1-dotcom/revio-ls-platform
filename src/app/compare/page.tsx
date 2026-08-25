@@ -84,7 +84,30 @@ export default function VehicleComparisonPage() {
         )}
       </div>
 
-      {/* Comparison Table */}
+      {/* Comparison Table or Empty State */}
+      {selectedVehicles.length === 0 ? (
+        <div className="p-12 text-center bg-[#12161F] border border-[#2D3748] rounded-3xl space-y-4">
+          <GitCompare className="w-12 h-12 text-zinc-600 mx-auto" />
+          <h3 className="text-lg font-bold text-white font-heading">No Vehicles Selected for Comparison</h3>
+          <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+            Choose up to 4 vehicles from the active Namibian inventory to compare their specifications and Deal Scores side-by-side.
+          </p>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => setPickerOpen(true)}
+              className="px-5 py-2.5 rounded-xl btn-revio text-white font-bold text-xs shadow-ambient-glow"
+            >
+              Add Vehicle
+            </button>
+            <button
+              onClick={() => setSelectedIds(allVehicles.slice(0, 3).map(v => v.id))}
+              className="px-5 py-2.5 rounded-xl bg-[#1E2530] border border-[#2D3748] text-zinc-300 hover:text-white font-bold text-xs"
+            >
+              Load Recommended Cars
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="overflow-x-auto border border-[#2D3748] rounded-3xl bg-[#12161F] shadow-2xl scrollbar-thin">
         <table className="w-full text-xs text-left border-collapse min-w-[700px]">
           <thead>
@@ -222,6 +245,7 @@ export default function VehicleComparisonPage() {
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Vehicle Picker Modal */}
       {pickerOpen && (

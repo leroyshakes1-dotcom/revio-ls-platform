@@ -32,7 +32,18 @@ export async function GET() {
       base: 'NAD'
     });
   } catch (error) {
-    console.error('Failed to fetch exchange rates:', error);
-    return NextResponse.json({ rates: null, error: 'fetch_failed' }, { status: 500 });
+    console.error('Failed to fetch exchange rates, returning fallback:', error);
+    return NextResponse.json({
+      rates: {
+        USD: 0.055,
+        EUR: 0.051,
+        GBP: 0.043,
+        ZAR: 1.0,
+        BWP: 0.74
+      },
+      timestamp: Math.floor(Date.now() / 1000),
+      base: 'NAD',
+      fallback: true
+    });
   }
 }

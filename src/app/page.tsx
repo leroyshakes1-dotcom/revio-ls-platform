@@ -486,7 +486,7 @@ export default function HomePage() {
         {/* Dual Category Filters: Dealerships vs Private */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
           <Link
-            href="/marketplace?type=dealer"
+            href="/marketplace?condition=cpo"
             className="p-5 bg-[#1E2530] border border-[#3A4556] hover:border-revio-orange/60 rounded-2xl flex items-center gap-4 transition-all group shadow-md"
           >
             <div className="w-12 h-12 rounded-xl bg-revio-orange/15 text-revio-orange flex items-center justify-center group-hover:bg-revio-orange group-hover:text-white transition-colors">
@@ -499,7 +499,7 @@ export default function HomePage() {
           </Link>
 
           <Link
-            href="/marketplace?type=private"
+            href="/marketplace?condition=private"
             className="p-5 bg-[#1E2530] border border-[#3A4556] hover:border-emerald-500/60 rounded-2xl flex items-center gap-4 transition-all group shadow-md"
           >
             <div className="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">

@@ -23,7 +23,7 @@ export default function AccountSettingsPage() {
             if (!user) { router.push("/login"); return; }
             setUser(user);
             const { data: p } = await supabase.from("profiles").select("*").eq("id", user.id).single();
-            if (p) { setProfile(p); setName(p.name || ""); }
+            if (p) { setProfile(p); setName(p.full_name || p.name || ""); }
             setLoading(false);
         }
         load();
@@ -31,8 +31,14 @@ export default function AccountSettingsPage() {
 
     const handleUpdateProfile = async () => {
         setSaving(true); setError(null);
-        const { error: err } = await supabase.from("profiles").upsert({ id: user.id, name, email: user.email, role: profile.role || "customer" });
-        if (err) setError("Failed to update profile.");
+        const { error: err } = await supabase.from("profiles").upsert({
+            id: user.id,
+            full_name: name,
+            email: user.email,
+            role: profile.role || "customer",
+            updated_at: new Date().toISOString()
+        });
+        if (err) setError("Failed to update profile: " + err.message);
         else setSuccess("Profile updated!");
         setTimeout(() => setSuccess(null), 3000); setSaving(false);
     };

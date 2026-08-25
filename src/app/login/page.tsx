@@ -133,9 +133,9 @@ function LoginContent() {
         // Fallback for staff demo login / testing
         if (isStaffLogin) {
           if (typeof window !== "undefined") localStorage.setItem("revio_staff_demo", "true");
-          setSuccess("Staff identity verified! Redirecting to Admin Studio...");
+          setSuccess("Staff identity verified! Redirecting to Staff CMS...");
           setTimeout(() => {
-            router.push("/admin");
+            router.push("/cms");
             router.refresh();
           }, 600);
           return;
@@ -182,7 +182,7 @@ function LoginContent() {
         if (redirectParam) {
           router.push(redirectParam);
         } else if (isAdmin) {
-          router.push("/admin");
+          router.push("/cms");
         } else {
           router.push("/account");
         }
@@ -196,7 +196,7 @@ function LoginContent() {
       }
       setSuccess("Signed in! Redirecting...");
       setTimeout(() => {
-        router.push(isStaffEmail ? "/admin" : "/account");
+        router.push(isStaffEmail ? "/cms" : "/account");
         router.refresh();
       }, 600);
     } finally {

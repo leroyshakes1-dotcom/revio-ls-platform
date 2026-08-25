@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { TrendingDown, CheckCircle2, AlertTriangle, ShieldCheck, Zap } from "lucide-react";
+import { TrendingDown, TrendingUp, CheckCircle2, AlertTriangle, ShieldCheck, Zap } from "lucide-react";
 import { DealScoreResult } from "@/lib/dealScore";
 import { formatCurrency } from "@/lib/utils";
 
@@ -149,9 +149,15 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-zinc-400 uppercase font-heading">Market Advantage</span>
-                  <p className="text-sm font-black text-emerald-400 font-tabular flex items-center gap-1 mt-0.5">
-                    <TrendingDown className="w-4 h-4" /> {dealResult.marketDeltaPercentage}% Below Market
-                  </p>
+                  {dealResult.marketDeltaPercentage >= 0 ? (
+                    <p className="text-sm font-black text-emerald-400 font-tabular flex items-center gap-1 mt-0.5">
+                      <TrendingDown className="w-4 h-4 text-emerald-400" /> {dealResult.marketDeltaPercentage}% Below Market
+                    </p>
+                  ) : (
+                    <p className="text-sm font-black text-amber-400 font-tabular flex items-center gap-1 mt-0.5">
+                      <TrendingUp className="w-4 h-4 text-amber-400" /> +{Math.abs(dealResult.marketDeltaPercentage)}% Above Market
+                    </p>
+                  )}
                 </div>
               </div>
             )}

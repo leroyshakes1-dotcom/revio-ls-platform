@@ -45,9 +45,10 @@ export function calculateDealScore(params: {
   const currentYear = 2026;
   const age = Math.max(1, currentYear - year);
   const avgMileagePerYear = mileage / age;
-  let mileageScore = avgMileagePerYear < 15000 ? 95 : avgMileagePerYear < 25000 ? 80 : 65;
+  let mileageScore = avgMileagePerYear < 15000 ? 90 : avgMileagePerYear < 25000 ? 80 : 65;
   if (serviceHistory === "Full Dealership") mileageScore += 5;
   if (owners === 1) mileageScore += 5;
+  mileageScore = Math.min(100, Math.max(30, mileageScore));
 
   const totalScore = Math.round(
     priceScore * 0.4 + conditionBonus * 0.2 + safeInspection * 0.2 + mileageScore * 0.2

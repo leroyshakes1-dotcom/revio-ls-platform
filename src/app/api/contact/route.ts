@@ -64,8 +64,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true });
     
-  } catch (err) {
+  } catch (err: any) {
     console.error('Contact API error:', err);
-    return NextResponse.json({ success: true, message: 'Message received.' });
+    return NextResponse.json({ success: false, error: err?.message || 'Failed to submit contact message.' }, { status: 500 });
   }
 }

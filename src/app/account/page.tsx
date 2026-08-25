@@ -47,7 +47,7 @@ export default function AccountPage() {
                         <User className="w-7 h-7" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-white">{profile?.name || user?.email?.split("@")[0] || "My Account"}</h1>
+                        <h1 className="text-xl font-black text-white">{profile?.full_name || profile?.name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "My Account"}</h1>
                         <p className="text-sm text-zinc-400">{user?.email}</p>
                         <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold capitalize">
                             {profile?.role || "Customer"}

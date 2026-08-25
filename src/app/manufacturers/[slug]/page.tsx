@@ -78,7 +78,7 @@ export default function ManufacturerDetailPage() {
           <div className="pt-4 border-t border-zinc-700/60 flex items-center justify-between">
             <span className="text-xs font-bold text-zinc-400">{brand.activeListingsCount} Certified Listings</span>
             <Link
-              href={`/marketplace?search=${brand.name}`}
+              href={`/marketplace?make=${encodeURIComponent(brand.name)}`}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-extrabold text-xs shadow-gold-glow flex items-center gap-2"
             >
               Browse Active {brand.name} Inventory <ArrowRight className="w-4 h-4" />

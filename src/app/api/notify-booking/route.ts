@@ -95,6 +95,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, id: dbId });
   } catch (err: any) {
     console.error('API /notify-booking error:', err);
-    return NextResponse.json({ success: true, message: 'Inspection booking recorded.' });
+    return NextResponse.json({ success: false, error: err?.message || 'Failed to record inspection booking.' }, { status: 500 });
   }
 }

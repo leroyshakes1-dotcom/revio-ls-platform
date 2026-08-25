@@ -13,13 +13,15 @@ function MarketplaceContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  const rawCond = (searchParams.get("condition") || searchParams.get("type") || "").toLowerCase();
+  const initialCond: "all" | "new" | "cpo" | "private" =
+    rawCond === "new" ? "new" :
+    rawCond === "private" ? "private" :
+    (rawCond === "cpo" || rawCond === "dealer") ? "cpo" : "all";
+
   const [vehicles, setVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || searchParams.get("q") || "");
-  const [selectedConditionType, setSelectedConditionType] = useState<"all" | "new" | "cpo" | "private">(
-    searchParams.get("condition") === "new" ? "new" :
-    searchParams.get("condition") === "private" ? "private" :
-    searchParams.get("condition") === "cpo" ? "cpo" : "all"
-  );
+  const [selectedConditionType, setSelectedConditionType] = useState<"all" | "new" | "cpo" | "private">(initialCond);
   const [selectedMake, setSelectedMake] = useState(searchParams.get("make") || "all");
   const [selectedBadge, setSelectedBadge] = useState("all");
   const [selectedBody, setSelectedBody] = useState("all");
@@ -42,8 +44,10 @@ function MarketplaceContent() {
     const s = searchParams.get("search") || searchParams.get("q");
     if (s !== null && s !== searchTerm) setSearchTerm(s);
 
-    const cond = searchParams.get("condition");
-    if (cond === "new" || cond === "cpo" || cond === "private") setSelectedConditionType(cond);
+    const condParam = (searchParams.get("condition") || searchParams.get("type") || "").toLowerCase();
+    if (condParam === "new") setSelectedConditionType("new");
+    else if (condParam === "private") setSelectedConditionType("private");
+    else if (condParam === "cpo" || condParam === "dealer") setSelectedConditionType("cpo");
 
     const m = searchParams.get("make");
     if (m && m !== selectedMake) setSelectedMake(m);
@@ -322,11 +326,28 @@ function MarketplaceContent() {
             <input
               type="range"
               min="100000"
-              max="5000000"
-              step="50000"
+              max="10000000"
+              step="100000"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-revio-orange cursor-pointer"
+            />
+          </div>
+
+          {/* Min Deal Score Slider */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="font-black uppercase font-heading text-zinc-300">Min Deal Score</span>
+              <span className="font-tabular text-emerald-400 font-black">{minDealScore > 0 ? `${minDealScore.toFixed(1)} / 10` : "Any Score"}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="10"
+              step="0.5"
+              value={minDealScore}
+              onChange={(e) => setMinDealScore(Number(e.target.value))}
+              className="w-full accent-emerald-500 cursor-pointer"
             />
           </div>
 

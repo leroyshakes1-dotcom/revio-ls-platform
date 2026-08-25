@@ -23,8 +23,11 @@ export default function FinanceCalculator({ initialPrice = 895000 }: FinanceCalc
   const [monthlyInsurance, setMonthlyInsurance] = useState(1800);
 
   // Financial Calculations
+  const depositPercent = vehiclePrice > 0 ? (deposit / vehiclePrice) * 100 : 10;
+  const maxAllowedBalloonPercent = Math.max(0, 90 - Math.round(depositPercent));
+  const effectiveBalloonPercent = Math.min(balloonPercent, maxAllowedBalloonPercent);
   const loanAmount = Math.max(0, vehiclePrice - deposit);
-  const balloonAmount = (vehiclePrice * balloonPercent) / 100;
+  const balloonAmount = (vehiclePrice * effectiveBalloonPercent) / 100;
   const principalToFinance = Math.max(0, loanAmount - balloonAmount);
 
   const monthlyInterestRate = interestRate / 100 / 12;

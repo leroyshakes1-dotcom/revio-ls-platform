@@ -4,10 +4,11 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Car, ShieldCheck, Phone, ChevronDown, Menu, X, DollarSign, GitCompare, UserCheck, Sparkles, Flame, Calculator, BookOpen, Mail
+  Car, ShieldCheck, Phone, ChevronDown, Menu, X, DollarSign, GitCompare, UserCheck, Sparkles, Flame, Calculator, BookOpen, Mail, User
 } from "lucide-react";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
 import CurrencySelector from "@/components/common/CurrencySelector";
+import { supabase } from "@/lib/supabase";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,6 +16,7 @@ export default function Navbar() {
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -22,11 +24,26 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data?.user || null);
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+    });
+
+    return () => {
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
+
   const primaryLinks = [
     { href: "/marketplace", label: "Marketplace" },
     { href: "/sell", label: "Sell Car" },
     { href: "/ls-performance", label: "L.S Reviews" },
     { href: "/compare", label: "Compare" },
+    { href: "/advice", label: "Advice Hub" },
   ];
 
   const allLinks = [
@@ -34,6 +51,7 @@ export default function Navbar() {
     { href: "/sell", label: "Sell / Valuation" },
     { href: "/ls-performance", label: "L.S Reviews" },
     { href: "/compare", label: "Compare Matrix" },
+    { href: "/advice", label: "Buying Advice" },
     { href: "/inspection", label: "150-Pt Inspection" },
     { href: "/finance", label: "Finance Calculator" },
     { href: "/manufacturers", label: "Manufacturer Intel" },
@@ -171,9 +189,20 @@ export default function Navbar() {
             {/* ── RIGHT ACTIONS ── */}
             <div className="hidden sm:flex items-center gap-2.5">
               <CurrencySelector />
+              <Link
+                href={user ? "/account" : "/login"}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border ${
+                  user
+                    ? "bg-[#1E2530] border-[#2D3748] text-white hover:border-revio-orange/60"
+                    : "bg-[#1E2530] border-[#2D3748] text-zinc-300 hover:text-white hover:border-zinc-500"
+                }`}
+              >
+                <User className="w-3.5 h-3.5 text-revio-orange" />
+                <span className="font-heading uppercase tracking-wider">{user ? "Account" : "Sign In"}</span>
+              </Link>
               <button
                 onClick={() => setConsultationOpen(true)}
-                className="px-4 py-2.5 rounded-xl text-xs font-black uppercase font-heading tracking-wider text-white btn-revio shadow-ambient-glow transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-xl text-xs font-black uppercase font-heading tracking-wider text-white btn-revio shadow-ambient-glow transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <ShieldCheck className="w-4 h-4" /> Book Consultation
               </button>
@@ -207,6 +236,14 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="pt-3 border-t border-[#2D3748] space-y-2">
+              <Link
+                href={user ? "/account" : "/login"}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-[#12161F] border border-[#2D3748]"
+              >
+                <User className="w-4 h-4 text-revio-orange" />
+                {user ? "My Customer Account" : "Sign In / Register"}
+              </Link>
               <div className="py-1">
                 <CurrencySelector />
               </div>
