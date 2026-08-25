@@ -48,9 +48,12 @@ function LoginForm() {
         localStorage.setItem("revio_staff_demo", "true");
         localStorage.setItem("revio_staff_role", "staff");
         localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
+        document.cookie = "revio_staff_session=true; path=/; max-age=604800; SameSite=Lax";
       }
       setSuccess("Staff Passcode Verified! Redirecting...");
-      window.location.href = redirectPath;
+      setTimeout(() => {
+        window.location.href = redirectPath;
+      }, 400);
     } catch (err: any) {
       setError(err.message || "Invalid Staff Passcode. Please check your credentials or contact system admin.");
       setLoading(false);

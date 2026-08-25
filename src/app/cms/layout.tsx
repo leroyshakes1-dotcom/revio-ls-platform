@@ -41,25 +41,29 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
       try {
         const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "staff" : "staff";
         const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
+        const isDemoStaff = typeof window !== "undefined" && (localStorage.getItem("revio_staff_demo") === "true" || document.cookie.includes("revio_staff_session=true"));
+
         const { data: { user } } = await supabase.auth.getUser();
 
-        if (user) {
-          const defaultRole = user.email === "staff@revioautomotive.com" ? "staff" : storedRole;
-          setUserEmail(user.email || storedEmail);
+        if (user || isDemoStaff) {
+          const defaultRole = user?.email === "staff@revioautomotive.com" ? "staff" : storedRole;
+          setUserEmail(user?.email || storedEmail);
           setUserRole(defaultRole);
           setLoading(false);
 
           // Update profile role in background without blocking page render
-          (async () => {
-            try {
-              const { data: profile } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .maybeSingle();
-              if (profile?.role) setUserRole(profile.role);
-            } catch {}
-          })();
+          if (user) {
+            (async () => {
+              try {
+                const { data: profile } = await supabase
+                  .from("profiles")
+                  .select("role")
+                  .eq("id", user.id)
+                  .maybeSingle();
+                if (profile?.role) setUserRole(profile.role);
+              } catch {}
+            })();
+          }
           return;
         }
 
@@ -88,10 +92,14 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     if (typeof window !== "undefined") {
+      localStorage.removeItem("revio_staff_demo");
       localStorage.removeItem("revio_staff_role");
       localStorage.removeItem("revio_staff_email");
+      document.cookie = "revio_staff_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     }
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {}
     router.push("/cms/login");
   };
 

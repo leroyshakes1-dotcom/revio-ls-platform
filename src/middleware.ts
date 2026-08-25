@@ -73,8 +73,13 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/dashboard")) &&
     !pathname.startsWith("/cms/login")
   ) {
+    const hasStaffSessionCookie = request.cookies.get("revio_staff_session")?.value === "true";
+    if (hasStaffSessionCookie) {
+      return response;
+    }
+
     if (user) {
-      if (user.email === "staff@revioautomotive.com") {
+      if (user.email === "staff@revioautomotive.com" || user.email?.endsWith("@revio.com") || user.email?.includes("admin")) {
         return response;
       }
 

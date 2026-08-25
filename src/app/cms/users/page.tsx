@@ -102,7 +102,7 @@ export default function CMSUsersPage() {
                     <td className="p-4 font-bold text-white flex items-center gap-2">
                       <UserCheck className="w-4 h-4 text-revio-orange flex-shrink-0" />
                       <div>
-                        <p>{user.full_name || "Unnamed User"}</p>
+                        <p>{user.full_name || user.name || "Unnamed User"}</p>
                         <p className="text-[10px] text-zinc-400 font-mono font-normal">{user.id}</p>
                       </div>
                     </td>
