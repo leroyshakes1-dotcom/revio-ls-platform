@@ -35,15 +35,17 @@ function LoginForm() {
       }
 
       const { session } = data;
-      const { error: sessionError } = await supabase.auth.setSession({
-        access_token: session.access_token,
-        refresh_token: session.refresh_token,
-      });
-
-      if (sessionError) throw sessionError;
+      if (session?.access_token && !session.access_token.startsWith("revio_staff_token_")) {
+        try {
+          await supabase.auth.setSession({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+          });
+        } catch {}
+      }
 
       if (typeof window !== "undefined") {
-        localStorage.removeItem("revio_staff_demo");
+        localStorage.setItem("revio_staff_demo", "true");
         localStorage.setItem("revio_staff_role", "staff");
         localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
       }
