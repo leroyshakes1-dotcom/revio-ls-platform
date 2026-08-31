@@ -19,7 +19,8 @@ import {
   MessageSquare,
   UserCheck,
   Zap,
-  ExternalLink
+  ExternalLink,
+  Car
 } from "lucide-react";
 import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
 import { getVehicleById } from "@/lib/data";
@@ -35,10 +36,94 @@ import FinanceCalculator from "@/components/finance/FinanceCalculator";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
 import { useCurrency } from "@/lib/currencyContext";
 
+// --- Inline Fuel Cost Calculator (MVP feature — calculates actual fuel cost from vehicle specs) ---
+function FuelCostCalculator({ fuelConsumptionStr, vehicleTitle }: { fuelConsumptionStr: string; vehicleTitle: string }) {
+  const [monthlyKm, setMonthlyKm] = React.useState(1500);
+  // Namibia fuel price per litre (petrol 95): approx N$25.50 in 2026
+  const [fuelPricePerLitre, setFuelPricePerLitre] = React.useState(25.5);
+
+  // Parse "6.2 L/100km" → 6.2
+  const consumptionMatch = fuelConsumptionStr.match(/(\d+\.?\d*)/);
+  const consumption = consumptionMatch ? parseFloat(consumptionMatch[1]) : 8.5;
+
+  const monthlyLitres = (consumption / 100) * monthlyKm;
+  const monthlyCost = Math.round(monthlyLitres * fuelPricePerLitre);
+  const annualCost = monthlyCost * 12;
+
+  return (
+    <div className="bg-[#1E2530] border border-[#3A4556] rounded-3xl p-6 shadow-2xl space-y-5 font-sans text-left">
+      <div className="border-b border-[#3A4556] pb-4">
+        <h3 className="text-xl font-black text-white font-heading flex items-center gap-2">
+          <Zap className="w-5 h-5 text-amber-400" /> Real Fuel Cost Calculator
+        </h3>
+        <p className="text-xs text-zinc-400 mt-1">
+          Based on the {vehicleTitle} rated fuel consumption of <strong className="text-amber-400">{fuelConsumptionStr}</strong>.
+          Adjust for your actual driving distance and current Namibian fuel price.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs">
+            <span className="font-bold text-zinc-300 font-heading uppercase">Monthly Distance</span>
+            <span className="font-black text-white font-tabular">{monthlyKm.toLocaleString()} km</span>
+          </div>
+          <input
+            type="range" min="300" max="5000" step="100"
+            value={monthlyKm}
+            onChange={(e) => setMonthlyKm(Number(e.target.value))}
+            className="w-full accent-amber-500 cursor-pointer"
+          />
+          <div className="flex justify-between text-[10px] text-zinc-500">
+            <span>300 km</span><span>5,000 km</span>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs">
+            <span className="font-bold text-zinc-300 font-heading uppercase">Fuel Price / Litre (NAD)</span>
+            <span className="font-black text-white font-tabular">N$ {fuelPricePerLitre.toFixed(2)}</span>
+          </div>
+          <input
+            type="range" min="18" max="35" step="0.5"
+            value={fuelPricePerLitre}
+            onChange={(e) => setFuelPricePerLitre(Number(e.target.value))}
+            className="w-full accent-amber-500 cursor-pointer"
+          />
+          <div className="flex justify-between text-[10px] text-zinc-500">
+            <span>N$18</span><span>N$35</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="p-3 bg-[#12161F] rounded-2xl border border-[#2D3748]">
+          <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Litres / Month</p>
+          <p className="text-lg font-black text-amber-400 font-tabular mt-0.5">{monthlyLitres.toFixed(1)} L</p>
+        </div>
+        <div className="p-3 bg-[#12161F] rounded-2xl border border-amber-500/30">
+          <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Monthly Fuel Cost</p>
+          <p className="text-lg font-black text-amber-400 font-tabular mt-0.5">{formatCurrency(monthlyCost)}</p>
+        </div>
+        <div className="p-3 bg-[#12161F] rounded-2xl border border-[#2D3748]">
+          <p className="text-[10px] text-zinc-400 uppercase font-bold font-heading">Annual Fuel Cost</p>
+          <p className="text-lg font-black text-white font-tabular mt-0.5">{formatCurrency(annualCost)}</p>
+        </div>
+      </div>
+      <p className="text-[10px] text-zinc-500 text-center">
+        ⚠️ Estimate based on manufacturer rated consumption. Real-world figures vary by driving style, terrain, and load.
+      </p>
+    </div>
+  );
+}
+// --- End FuelCostCalculator ---
+
 export default function VehicleDetailPage() {
   const params = useParams();
   const id = params?.id as string;
-  const [vehicle, setVehicle] = useState<Vehicle>(MOCK_VEHICLES[0]);
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null); // BUG-004: null until loaded
+  const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"overview" | "inspection" | "finance">("overview");
   const { selectedCurrency, formatConverted } = useCurrency();
   const [testDriveModalOpen, setTestDriveModalOpen] = useState(false);
@@ -52,16 +137,29 @@ export default function VehicleDetailPage() {
 
   useEffect(() => {
     if (id) {
+      setLoading(true);
+      setNotFound(false);
       getVehicleById(id).then((data) => {
         if (data) {
           setVehicle(data as unknown as Vehicle);
         } else {
-          const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
-          setVehicle(found);
+          // BUG-004 fix: Check mock data as fallback, but if truly not found, flag it
+          const found = MOCK_VEHICLES.find((v) => v.id === id);
+          if (found) {
+            setVehicle(found);
+          } else {
+            setNotFound(true); // Show 404-like state instead of wrong vehicle
+          }
         }
+        setLoading(false);
       }).catch(() => {
-        const found = MOCK_VEHICLES.find((v) => v.id === id) || MOCK_VEHICLES[0];
-        setVehicle(found);
+        const found = MOCK_VEHICLES.find((v) => v.id === id) || null;
+        if (found) {
+          setVehicle(found);
+        } else {
+          setNotFound(true);
+        }
+        setLoading(false);
       });
 
       // Check if vehicle is saved
@@ -79,6 +177,40 @@ export default function VehicleDetailPage() {
       })();
     }
   }, [id]);
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-revio-orange border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs text-zinc-400 font-bold">Loading vehicle details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // BUG-004 fix: Show proper not-found state instead of wrong vehicle
+  if (notFound) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center space-y-6 font-sans">
+        <div className="w-16 h-16 rounded-2xl bg-zinc-800 border border-zinc-700 flex items-center justify-center mx-auto">
+          <Car className="w-8 h-8 text-zinc-500" />
+        </div>
+        <h1 className="text-3xl font-black text-white font-heading">Vehicle Not Found</h1>
+        <p className="text-zinc-400 text-sm max-w-md mx-auto">
+          This listing may have been sold, removed, or the link may be incorrect.
+          Browse our current inventory below.
+        </p>
+        <Link
+          href="/marketplace"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow"
+        >
+          <ArrowLeft className="w-4 h-4" /> Browse All Vehicles
+        </Link>
+      </div>
+    );
+  }
 
   const currentVehicle = vehicle || MOCK_VEHICLES[0];
 
@@ -150,7 +282,9 @@ export default function VehicleDetailPage() {
         localStorage.setItem("revio_saved_vehicles", JSON.stringify(list));
       }
     } catch (err: any) {
-      alert("Could not update saved vehicles: " + err.message);
+      // BUG-010 fix: Never expose raw Supabase error messages to users (may contain schema details)
+      console.error("Save vehicle error:", err);
+      alert("Unable to update your saved vehicles. Please try again later.");
     } finally {
       setSavingVehicle(false);
     }
@@ -317,7 +451,19 @@ export default function VehicleDetailPage() {
           {activeTab === "inspection" && <InspectionReportTab vehicleId={currentVehicle.id} />}
 
           {/* TAB 3: FINANCE */}
-          {activeTab === "finance" && <FinanceCalculator initialPrice={currentVehicle.price} />}
+          {activeTab === "finance" && (
+            <div className="space-y-6">
+              <FinanceCalculator initialPrice={currentVehicle.price} />
+
+              {/* Fuel Cost Calculator — calculates actual monthly fuel cost from vehicle specs */}
+              {currentVehicle.specs?.fuelConsumption && (
+                <FuelCostCalculator
+                  fuelConsumptionStr={currentVehicle.specs.fuelConsumption}
+                  vehicleTitle={currentVehicle.title || ""}
+                />
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right 1 Col: Comprehensive Enquiry & Action Box */}

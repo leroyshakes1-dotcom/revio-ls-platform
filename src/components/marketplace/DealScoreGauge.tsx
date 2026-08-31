@@ -21,8 +21,9 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
   const radius = size === "lg" ? 42 : size === "md" ? 26 : 16;
   const sw = size === "lg" ? 7 : size === "md" ? 4.5 : 3;
   const circ = 2 * Math.PI * radius;
-  const targetScore = dealScore <= 10 ? dealScore : dealScore / 10;
-  const normPercent = Math.min(100, Math.max(0, (targetScore / 10) * 100));
+  // BUG-001 fix: dealScore is now always 0–10 (from calculateDealScore). No dual-scale logic needed.
+  const targetScore = Math.min(10, Math.max(0, dealScore || 0));
+  const normPercent = (targetScore / 10) * 100;
 
   // Count-up animation on view
   useEffect(() => {
@@ -47,7 +48,9 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
   }, [targetScore]);
 
   const offset = hasAnimated ? circ - (normPercent / 100) * circ : circ;
-  const gradientId = `deal-score-grad-${Math.random().toString(36).substring(2, 8)}`;
+  // BUG-014 fix: stable ID using useId() instead of Math.random() on every render
+  const uid = React.useId().replace(/:/g, "-");
+  const gradientId = `deal-score-grad-${uid}`;
 
   const label = targetScore >= 9.0 ? "Exceptional Deal" : targetScore >= 7.5 ? "Great Value" : "Fair Market";
 
@@ -134,7 +137,8 @@ export default function DealScoreGauge({ dealScore, dealResult, size = "md", int
                 <h3 className="text-xl font-black text-white font-heading tracking-wide flex items-center gap-2">
                   Revio Deal Score Matrix
                   <span className="text-sm px-2.5 py-0.5 rounded-full font-black font-tabular bg-[#2D3748] text-revio-gold border border-revio-gold/40">
-                    {targetScore.toFixed(1)} / 10
+                    {/* BUG-001 fix: use algorithmically-calculated score (0-10 scale) for consistency */}
+                    {(dealResult?.score ?? targetScore).toFixed(1)} / 10
                   </span>
                 </h3>
                 <p className="text-xs text-zinc-400">Algorithmic Namibian market fair-value & condition evaluation</p>

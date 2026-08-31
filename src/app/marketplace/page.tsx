@@ -67,7 +67,8 @@ function MarketplaceContent() {
     return vehicles.filter((v: any) => {
       const s = String(v.sellerType || v.seller_type || "").toLowerCase();
       const isNew = v.mileage === 0 || v.listingCategory === "new" || (v.year >= 2025 && v.mileage < 1000);
-      return !isNew && (s.includes("dealer") || s.includes("indongo") || s.includes("pupkewitz") || s.includes("m&z"));
+      // BUG-016 fix: use generic seller type check instead of hardcoded dealer names
+      return !isNew && (s.includes("dealer") || s.includes("certified"));
     }).length;
   }, [vehicles]);
 
@@ -114,7 +115,8 @@ function MarketplaceContent() {
       const matchBadge = selectedBadge === "all" || conditionBadge.toLowerCase() === selectedBadge.toLowerCase();
       const matchBody = selectedBody === "all" || bodyType.toLowerCase().includes(selectedBody.toLowerCase());
       const matchLocation = selectedLocation === "all" || location.toLowerCase() === selectedLocation.toLowerCase();
-      const matchPrice = price === 0 || price <= maxPrice;
+      // BUG-007 fix: price=0 no longer bypasses filter — treat 0 as "no price" but still filter
+      const matchPrice = price <= maxPrice;
       const matchScore = dealScore >= minDealScore;
       const matchYear = selectedYear === "all" || year === selectedYear;
       const matchFuel = selectedFuel === "all" || fuelType.toLowerCase().includes(selectedFuel.toLowerCase());

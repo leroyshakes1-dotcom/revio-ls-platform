@@ -7,34 +7,36 @@ import { MOCK_REVIEWS } from "@/data/reviews";
 import { MOCK_MANUFACTURERS } from "@/data/manufacturers";
 
 function normalizeVehicle(v: any) {
+  // BUG-019 fix: Use neutral generic fallbacks instead of brand-specific ones (was "Toyota Hilux")
   return {
     ...v,
     id: v.id,
-    title: v.title || `${v.year || 2024} ${v.make || "Toyota"} ${v.model || "Hilux"}`,
-    price: Number(v.price_nad ?? v.price ?? 895000),
-    marketPrice: Number(v.market_price_nad ?? v.marketPrice ?? 940000),
-    make: v.make || "Toyota",
-    model: v.model || "Hilux",
-    year: Number(v.year || 2024),
-    mileage: Number(v.mileage_km ?? v.mileage ?? 12500),
+    title: v.title || `${v.year || new Date().getFullYear()} ${v.make || "Vehicle"} ${v.model || ""}`.trim(),
+    price: Number(v.price_nad ?? v.price ?? 0),
+    marketPrice: Number(v.market_price_nad ?? v.marketPrice ?? 0),
+    make: v.make || "Unknown",
+    model: v.model || "",
+    year: Number(v.year || new Date().getFullYear()),
+    mileage: Number(v.mileage_km ?? v.mileage ?? 0),
     location: v.location_city || v.location || "Windhoek",
-    dealership: v.dealership || "Indongo Toyota Windhoek",
-    fuelType: v.fuel_type || v.fuelType || "Diesel",
+    dealership: v.dealership || "Revio Automotive",
+    fuelType: v.fuel_type || v.fuelType || "Petrol",
     transmission: v.gearbox || v.transmission || "Automatic",
-    bodyType: v.body_type || v.bodyType || "Bakkie",
-    horsepower: Number(v.power_hp ?? v.horsepower ?? 220),
-    color: v.color || "Black",
-    vin: v.vin || "AHTCB3CD509123456",
-    conditionBadge: v.condition_tier || v.conditionBadge || "Platinum",
-    sellerType: v.seller_type || v.sellerType || "Certified Dealer",
-    listingCategory: v.listingCategory || "used",
+    bodyType: v.body_type || v.bodyType || "Sedan",
+    horsepower: Number(v.power_hp ?? v.horsepower ?? 0),
+    color: v.color || "",
+    vin: v.vin || "",
+    conditionBadge: v.condition_tier || v.conditionBadge || "Silver",
+    sellerType: v.seller_type || v.sellerType || "Dealer",
+    listingCategory: v.listingCategory || v.listing_type || "used",
     heroImage: v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
     images: Array.isArray(v.images) && v.images.length > 0 ? v.images : [v.hero_image || v.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"],
-    featured: v.featured ?? true,
-    dealScore: Number(v.deal_score ?? v.dealScore ?? 9.4),
-    serviceHistory: v.serviceHistory || "Full Agent Service History",
+    featured: v.featured ?? false,
+    dealScore: Number(v.deal_score ?? v.dealScore ?? 0),
+    serviceHistory: v.serviceHistory || v.service_history || "",
     owners: v.owners || 1,
-    inspectionScore: v.inspectionScore || 95,
+    inspectionScore: Number(v.inspection_score ?? v.inspectionScore ?? 0),
+    specs: v.specs || { fuelConsumption: v.fuel_consumption || "" },
   };
 }
 
@@ -50,6 +52,7 @@ export async function getManufacturers() {
 
 export async function getVehicles() {
   let dbVehicles: any[] = [];
+  let dbLoaded = false;
   try {
     const { data } = await supabase
       .from("vehicles")
@@ -57,6 +60,7 @@ export async function getVehicles() {
       .order("created_at", { ascending: false });
     if (data && Array.isArray(data) && data.length > 0) {
       dbVehicles = data;
+      dbLoaded = true;
     }
   } catch (err) {
     console.warn("Supabase vehicles query error:", err);
@@ -70,8 +74,19 @@ export async function getVehicles() {
     } catch {}
   }
 
-  // Combine DB vehicles, local custom vehicles, and mock catalog
-  const combined = [...dbVehicles, ...localVehicles, ...MOCK_VEHICLES];
+  // BUG-005 fix: When DB is available and returned vehicles, do NOT append MOCK_VEHICLES.
+  // Mixing mock data with real DB data caused deleted vehicles to "reappear" from the mock catalog.
+  // Only use mock data as a full fallback when DB is completely unavailable.
+  let combined: any[];
+  if (dbLoaded) {
+    // DB is live: use DB vehicles + localStorage additions only (no mock pollution)
+    // LocalStorage additions are vehicles created via CMS not yet synced, so they come first
+    combined = [...localVehicles, ...dbVehicles];
+  } else {
+    // DB unavailable: fall back to localStorage + mock catalog for resilience
+    combined = [...localVehicles, ...MOCK_VEHICLES];
+  }
+
   const unique = combined.filter((v, idx, self) => idx === self.findIndex((t) => t.id === v.id));
   return unique.map(normalizeVehicle);
 }

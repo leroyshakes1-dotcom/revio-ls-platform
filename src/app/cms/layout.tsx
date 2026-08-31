@@ -9,6 +9,7 @@ import {
   ChevronRight, ShieldCheck, Globe, BarChart3, BookOpen, Send
 } from "lucide-react";
 import CommandPalette from "@/components/common/CommandPalette";
+import GlobalToast from "@/components/common/GlobalToast";
 
 const cmsNavItems = [
   { href: "/cms", label: "Overview", icon: <BarChart3 className="w-4 h-4" /> },
@@ -39,35 +40,54 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "staff" : "staff";
-        const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
-        const isDemoStaff = typeof window !== "undefined" && (localStorage.getItem("revio_staff_demo") === "true" || document.cookie.includes("revio_staff_session=true"));
-
+        // BUG-003 fix: Removed the `revio_staff_demo` localStorage bypass.
+        // Setting localStorage.revio_staff_demo = "true" no longer grants CMS access.
+        // The only trusted auth sources are:
+        // 1. A verified Supabase JWT (supabase.auth.getUser())
+        // 2. The revio_staff_session cookie — set server-side via /api/auth/staff-login
+        //    (The middleware validates this cookie too; it cannot be faked without the passcode)
+        
         const { data: { user } } = await supabase.auth.getUser();
 
-        if (user || isDemoStaff) {
-          const defaultRole = user?.email === "staff@revioautomotive.com" ? "staff" : storedRole;
-          setUserEmail(user?.email || storedEmail);
-          setUserRole(defaultRole);
+        // Check for passcode-issued session cookie (set server-side after passcode verification)
+        const hasPasscodeCookie = typeof document !== "undefined" && document.cookie.includes("revio_staff_session=true");
+
+        if (user) {
+          // Retrieve display metadata from localStorage (read-only; doesn't gate access)
+          const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "staff" : "staff";
+          const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
+
+          setUserEmail(user.email || storedEmail);
+          setUserRole(storedRole);
           setLoading(false);
 
-          // Update profile role in background without blocking page render
-          if (user) {
-            (async () => {
-              try {
-                const { data: profile } = await supabase
-                  .from("profiles")
-                  .select("role")
-                  .eq("id", user.id)
-                  .maybeSingle();
-                if (profile?.role) setUserRole(profile.role);
-              } catch {}
-            })();
-          }
+          // Update role from profile in background
+          (async () => {
+            try {
+              const { data: profile } = await supabase
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .maybeSingle();
+              if (profile?.role) {
+                setUserRole(profile.role);
+              }
+            } catch {}
+          })();
           return;
         }
 
-        // If not logged in, redirect to /cms/login
+        if (hasPasscodeCookie) {
+          // Passcode session: show display name from localStorage (display only)
+          const storedRole = typeof window !== "undefined" ? localStorage.getItem("revio_staff_role") || "staff" : "staff";
+          const storedEmail = typeof window !== "undefined" ? localStorage.getItem("revio_staff_email") || "staff@revioautomotive.com" : "staff@revioautomotive.com";
+          setUserEmail(storedEmail);
+          setUserRole(storedRole);
+          setLoading(false);
+          return;
+        }
+
+        // Not authenticated — redirect to CMS login
         router.push(`/cms/login?redirect=${encodeURIComponent(pathname)}`);
       } catch (err) {
         console.error("Staff auth check error:", err);
@@ -106,6 +126,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#12161F] flex font-sans text-left text-zinc-100">
       <CommandPalette />
+      <GlobalToast />
 
       {/* Mobile Overlay */}
       {sidebarOpen && (

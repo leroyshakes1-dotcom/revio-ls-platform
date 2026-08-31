@@ -2,19 +2,8 @@ import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
 
-const rateLimitMap = new Map<string, number>();
-
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
-    const now = Date.now();
-    
-    // Rate limit: 3s cooldown
-    const lastSubmission = rateLimitMap.get(ip);
-    if (lastSubmission && now - lastSubmission < 3000) {
-      return NextResponse.json({ success: true, message: 'Message already received.' });
-    }
-    
     const body = await request.json();
     const { name, email, message, phone } = body;
     
@@ -30,11 +19,28 @@ export async function POST(request: Request) {
     if (!message || typeof message !== 'string' || message.length < 3) {
       return NextResponse.json({ error: 'Message must be at least 3 characters' }, { status: 400 });
     }
-    
-    rateLimitMap.set(ip, now);
+
+    // BUG-012 fix: DB-based dedup — check if same email submitted in last 60s (works on serverless)
+    const supabase = getAdminSupabase();
+    try {
+      const sixtySecsAgo = new Date(Date.now() - 60000).toISOString();
+      const { data: recent } = await supabase
+        .from('leads')
+        .select('id')
+        .eq('email', email)
+        .eq('source', 'contact_form')
+        .gte('created_at', sixtySecsAgo)
+        .limit(1);
+      if (recent && recent.length > 0) {
+        return NextResponse.json(
+          { success: false, error: 'Your message was already received. Please wait a moment before submitting again.' },
+          { status: 429 }
+        );
+      }
+    } catch {}
+
 
     try {
-      const supabase = getAdminSupabase();
       
       // Insert into Supabase leads table
       const { error } = await supabase.from('leads').insert([

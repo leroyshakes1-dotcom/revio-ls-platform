@@ -196,7 +196,7 @@ function LoginForm() {
                 <input
                   type="email"
                   required
-                  placeholder="revioautomotivecc@gmail.com"
+                  placeholder="your@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-[#2E3440] border border-[#4C566A] rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-revio-orange"

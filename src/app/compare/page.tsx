@@ -168,12 +168,25 @@ export default function VehicleComparisonPage() {
             </tr>
 
             <tr className="bg-[#1A202C]/50">
-              <td className="p-4 font-bold text-zinc-400 font-heading uppercase">Namibian Deal Score</td>
-              {selectedVehicles.map((v) => (
-                <td key={v.id} className="p-4 font-black text-base text-revio-orange font-tabular">
-                  {v.dealScore || 9.4} / 10
-                </td>
-              ))}
+              <td className="p-4 font-bold text-zinc-400 font-heading uppercase">Revio Deal Score</td>
+              {selectedVehicles.map((v) => {
+                const score = Number(v.dealScore || v.deal_score || 9.0);
+                const ratingLabel = score >= 9.0 ? "Exceptional" : score >= 7.5 ? "Great Value" : "Fair Market";
+                const maxScore = Math.max(...selectedVehicles.map((sv) => Number(sv.dealScore || sv.deal_score || 0)));
+                const isBest = score === maxScore && selectedVehicles.length > 1;
+                return (
+                  <td key={v.id} className="p-4">
+                    <div className="flex flex-col gap-0.5">
+                      <span className={`font-black text-xl font-tabular ${isBest ? "text-revio-orange" : "text-white"}`}>
+                        {score.toFixed(1)}<span className="text-xs text-zinc-500 font-normal"> / 10</span>
+                      </span>
+                      <span className={`text-[10px] font-black uppercase font-heading ${isBest ? "text-revio-orange" : "text-zinc-400"}`}>
+                        {isBest ? "★ " : ""}{ratingLabel}
+                      </span>
+                    </div>
+                  </td>
+                );
+              })}
               {selectedVehicles.length < 4 && <td />}
             </tr>
 

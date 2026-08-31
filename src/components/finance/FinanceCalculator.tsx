@@ -42,12 +42,14 @@ export default function FinanceCalculator({ initialPrice = 895000 }: FinanceCalc
       (Math.pow(1 + monthlyInterestRate, loanTermMonths) - 1);
   }
 
-  // Monthly balloon interest
-  const monthlyBalloonInterest = balloonAmount * monthlyInterestRate;
-  const totalMonthlyPayment = Math.round(monthlyPayment + monthlyBalloonInterest);
+  // BUG-002 fix: Removed incorrect monthlyBalloonInterest addition.
+  // The balloon amount is already excluded from principalToFinance, so monthly payments
+  // only cover the amortized portion. The balloon itself is a lump sum due at term end.
+  // Adding balloonAmount * monthlyInterestRate each month was double-charging interest.
+  const totalMonthlyPayment = Math.round(monthlyPayment);
 
-  // Total Ownership Cost
-  const totalMonthlyOwnership = totalMonthlyPayment + monthlyFuel + monthlyMaintenance + monthlyInsurance;
+  // Total Ownership Cost (BUG-022 fix: clamp running costs to zero minimum)
+  const totalMonthlyOwnership = totalMonthlyPayment + Math.max(0, monthlyFuel) + Math.max(0, monthlyMaintenance) + Math.max(0, monthlyInsurance);
 
   return (
     <div className="bg-[#1E2530] border border-[#3A4556] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-left font-sans">
@@ -217,6 +219,12 @@ export default function FinanceCalculator({ initialPrice = 895000 }: FinanceCalc
                 <span className="text-zinc-400">Total Financed Amount:</span>
                 <span className="font-black text-white font-tabular">{formatCurrency(loanAmount)}</span>
               </div>
+              {balloonAmount > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Balloon Payment (End of Term):</span>
+                  <span className="font-black text-amber-400 font-tabular">{formatCurrency(balloonAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-zinc-400">Estimated Monthly Fuel:</span>
                 <span className="font-black text-zinc-300 font-tabular">{formatCurrency(monthlyFuel)}</span>
@@ -229,8 +237,9 @@ export default function FinanceCalculator({ initialPrice = 895000 }: FinanceCalc
                 <span className="text-zinc-400">Comprehensive Insurance:</span>
                 <span className="font-black text-zinc-300 font-tabular">{formatCurrency(monthlyInsurance)}</span>
               </div>
+              {/* BUG-013 fix: Renamed to "Monthly Cost of Ownership" — was misleadingly called "Total Cost of Ownership" */}
               <div className="pt-2 border-t border-[#2D3748] flex justify-between font-bold text-sm">
-                <span className="text-emerald-400 font-heading uppercase">Total Cost of Ownership:</span>
+                <span className="text-emerald-400 font-heading uppercase">Est. Monthly Cost of Ownership:</span>
                 <span className="text-emerald-400 font-black font-tabular">{formatCurrency(totalMonthlyOwnership)} / mo</span>
               </div>
             </div>
