@@ -35,17 +35,7 @@ export default function CMSArticlesPage() {
       if (data && Array.isArray(data)) dbArticles = data;
     } catch {}
 
-    let localArticles: any[] = [];
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_articles");
-        if (stored) localArticles = JSON.parse(stored);
-      } catch {}
-    }
-
-    const merged = [...localArticles, ...dbArticles];
-    const unique = merged.filter((a, idx, self) => idx === self.findIndex((t) => (t.slug || t.id) === (a.slug || a.id)));
-    setArticles(unique);
+    setArticles(dbArticles);
     setLoading(false);
   }
 
@@ -101,17 +91,7 @@ export default function CMSArticlesPage() {
       return;
     }
 
-    const updated = editId
-      ? articles.map((a) => (a.id === editId ? { ...a, ...payload } : a))
-      : [payload, ...articles];
-
-    setArticles(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("revio_custom_articles", JSON.stringify(updated));
-      } catch {}
-    }
-
+    await loadArticles();
     setModalOpen(false);
     setSaving(false);
     alert(editId ? "Article updated successfully!" : "New article published!");
@@ -129,11 +109,6 @@ export default function CMSArticlesPage() {
 
     const updated = articles.filter((a) => a.id !== id);
     setArticles(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("revio_custom_articles", JSON.stringify(updated));
-      } catch {}
-    }
   };
 
   const safeArticles = Array.isArray(articles) ? articles : [];

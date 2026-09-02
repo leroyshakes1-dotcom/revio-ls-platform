@@ -25,19 +25,7 @@ export default function CMSReviewsPage() {
       dbReviews = [];
     }
 
-    // Merge with localStorage custom reviews fallback
-    let localReviews: any[] = [];
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_reviews");
-        if (stored) localReviews = JSON.parse(stored);
-      } catch {}
-    }
-
-    const merged = [...localReviews, ...dbReviews];
-    // Unique by id
-    const unique = merged.filter((item, idx, self) => idx === self.findIndex((t) => t.id === item.id));
-    setReviews(unique);
+    setReviews(dbReviews);
     setLoading(false);
   }
 
@@ -73,16 +61,9 @@ export default function CMSReviewsPage() {
       return;
     }
 
-    // Always update local state and localStorage fallback
+    // Update local state immediately
     const updated = [newReview, ...reviews];
     setReviews(updated);
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_reviews");
-        const existing = stored ? JSON.parse(stored) : [];
-        localStorage.setItem("revio_custom_reviews", JSON.stringify([newReview, ...existing]));
-      } catch {}
-    }
 
     setYoutubeUrl("");
     setSyncing(false);
@@ -121,17 +102,6 @@ export default function CMSReviewsPage() {
         if (error) console.warn("Supabase bulk upsert note:", error);
       } catch {}
 
-      // Save to localStorage
-      if (typeof window !== "undefined") {
-        try {
-          const stored = localStorage.getItem("revio_custom_reviews");
-          const existing = stored ? JSON.parse(stored) : [];
-          const combined = [...newReviews, ...existing];
-          const unique = combined.filter((item, idx, self) => idx === self.findIndex((t) => t.id === item.id));
-          localStorage.setItem("revio_custom_reviews", JSON.stringify(unique));
-        } catch {}
-      }
-
       await loadReviews();
       alert(`Success! Auto-synced ${newReviews.length} videos from L.S Performance YouTube channel!`);
     } catch (err: any) {
@@ -153,13 +123,6 @@ export default function CMSReviewsPage() {
 
     const updated = reviews.filter((r) => r.id !== id);
     setReviews(updated);
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_reviews");
-        const existing = stored ? JSON.parse(stored) : [];
-        localStorage.setItem("revio_custom_reviews", JSON.stringify(existing.filter((r: any) => r.id !== id)));
-      } catch {}
-    }
   };
 
   return (

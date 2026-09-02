@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Flame, ArrowLeft, Clock, Star, CheckCircle2, AlertTriangle, Play, ShieldCheck, Car, MessageSquare, Send, X, Calendar, User, Share2 } from "lucide-react";
-import { MOCK_REVIEWS } from "@/data/reviews";
 import { getReviewById, getVehicles } from "@/lib/data";
 
 export default function ReviewDetailPage() {
@@ -36,14 +35,8 @@ export default function ReviewDetailPage() {
           setVehicles(vehData || []);
           if (revData) {
             setReview(revData);
-          } else {
-            const found = MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0];
-            setReview(found);
           }
-        } catch {
-          const found = MOCK_REVIEWS.find((r) => r.id === id) || MOCK_REVIEWS[0];
-          setReview(found);
-        }
+        } catch {}
       }
       setLoading(false);
     }

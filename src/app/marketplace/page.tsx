@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw, Building2, User, Sparkles } from "lucide-react";
-import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
+import { Search, SlidersHorizontal, ShieldCheck, Filter, RotateCcw, Building2, User, Sparkles, Car } from "lucide-react";
+import { Vehicle } from "@/data/vehicles";
 import { getVehicles } from "@/lib/data";
 import VehicleCard from "@/components/marketplace/VehicleCard";
 import RevioConditionBadge from "@/components/marketplace/RevioConditionBadge";
@@ -19,7 +19,8 @@ function MarketplaceContent() {
     rawCond === "private" ? "private" :
     (rawCond === "cpo" || rawCond === "dealer") ? "cpo" : "all";
 
-  const [vehicles, setVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || searchParams.get("q") || "");
   const [selectedConditionType, setSelectedConditionType] = useState<"all" | "new" | "cpo" | "private">(initialCond);
   const [selectedMake, setSelectedMake] = useState(searchParams.get("make") || "all");
@@ -36,7 +37,8 @@ function MarketplaceContent() {
   useEffect(() => {
     getVehicles().then((data) => {
       if (data && data.length > 0) setVehicles(data as Vehicle[]);
-    }).catch(() => { /* keep mock data */ });
+      setLoadingVehicles(false);
+    }).catch(() => { setLoadingVehicles(false); });
   }, []);
 
   // Sync URL search params if changed externally
@@ -389,7 +391,7 @@ function MarketplaceContent() {
         <div className="lg:col-span-3 space-y-6">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold text-zinc-400">
-              Showing <span className="text-white font-tabular font-black">{filteredVehicles.length}</span> verified vehicles
+              {loadingVehicles ? "Loading" : "Showing"} <span className="text-white font-tabular font-black">{loadingVehicles ? "..." : filteredVehicles.length}</span> verified vehicles
             </p>
             {searchTerm && (
               <span className="text-xs text-revio-orange bg-revio-orange/10 px-3 py-1 rounded-full border border-revio-orange/30 font-bold font-heading uppercase">
@@ -398,8 +400,22 @@ function MarketplaceContent() {
             )}
           </div>
 
-          {filteredVehicles.length === 0 ? (
+          {loadingVehicles ? (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="bg-[#1E2530] border border-[#2D3748] rounded-3xl overflow-hidden animate-pulse">
+                  <div className="aspect-[4/3] bg-[#2E3440]" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-4 bg-[#2E3440] rounded w-3/4" />
+                    <div className="h-3 bg-[#2E3440] rounded w-1/2" />
+                    <div className="h-5 bg-[#2E3440] rounded w-1/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredVehicles.length === 0 ? (
             <div className="p-12 text-center bg-[#1E2530] rounded-3xl border border-dashed border-zinc-700 space-y-4">
+              <Car className="w-10 h-10 text-revio-orange/40 mx-auto" />
               <p className="text-base font-black text-white font-heading uppercase">No vehicles found matching your criteria</p>
               <p className="text-xs text-zinc-400">Try adjusting your filters or resetting search terms.</p>
               <button

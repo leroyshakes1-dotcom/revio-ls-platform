@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx scripts/seed-supabase.ts"
+    "seed": "tsx scripts/seed-supabase.ts",
+    "seed:ls": "tsx scripts/seed-ls-vehicles.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

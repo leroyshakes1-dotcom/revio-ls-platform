@@ -150,15 +150,6 @@ export default function CMSSellSubmissionsPage() {
         throw insertError;
       }
 
-      // Save to localStorage resilience cache so promoted vehicle renders live on marketplace
-      if (typeof window !== "undefined") {
-        try {
-          const stored = localStorage.getItem("revio_custom_vehicles");
-          const existing: any[] = stored ? JSON.parse(stored) : [];
-          localStorage.setItem("revio_custom_vehicles", JSON.stringify([payload, ...existing]));
-        } catch {}
-      }
-
       if (selectedLead?.id) {
         await handleUpdateStatus(selectedLead.id, "listed");
       }

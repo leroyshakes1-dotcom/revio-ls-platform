@@ -1,19 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Bot, Send, Sparkles, ShieldCheck, Flame, ArrowRight, User } from "lucide-react";
 import Link from "next/link";
-import { MOCK_VEHICLES } from "@/data/vehicles";
+import { Vehicle } from "@/data/vehicles";
+import { getVehicles } from "@/lib/data";
 import { formatCurrency } from "@/lib/utils";
 
 interface ChatMessage {
   sender: "ai" | "user";
   text: string;
-  recommendations?: typeof MOCK_VEHICLES;
+  recommendations?: Vehicle[];
 }
 
 export default function AIChatAssistant() {
   const [inputQuery, setInputQuery] = useState("");
+  const [liveVehicles, setLiveVehicles] = useState<Vehicle[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       sender: "ai",
@@ -21,6 +23,14 @@ export default function AIChatAssistant() {
     },
   ]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    getVehicles().then((data) => {
+      if (data && Array.isArray(data)) {
+        setLiveVehicles(data as Vehicle[]);
+      }
+    }).catch(() => {});
+  }, []);
 
   const handleSend = (queryText?: string) => {
     const textToSend = queryText || inputQuery;
@@ -35,17 +45,21 @@ export default function AIChatAssistant() {
     setLoading(true);
 
     setTimeout(() => {
-      // Intelligent matching logic
+      // Intelligent matching logic against live Supabase database
       const lower = textToSend.toLowerCase();
-      let matches = MOCK_VEHICLES;
-      let replyText = "Based on your criteria and current Namibian market telemetry, here are top recommendations:";
+      let matches = liveVehicles;
+      let replyText = "Based on your criteria and current Namibian market telemetry, here are top recommendations from our live inventory:";
 
-      if (lower.includes("suv") || lower.includes("offroad") || lower.includes("desert") || lower.includes("350,000") || lower.includes("reliable")) {
-        matches = MOCK_VEHICLES.filter((v) => v.drivetrain === "4WD" || v.bodyType === "SUV" || v.bodyType === "Bakkie / Pickup");
+      if (lower.includes("suv") || lower.includes("offroad") || lower.includes("desert") || lower.includes("4x4") || lower.includes("bakkie") || lower.includes("reliable")) {
+        matches = liveVehicles.filter((v) => {
+          const body = (v.bodyType || "").toLowerCase();
+          const drive = (v.drivetrain || "").toLowerCase();
+          return body.includes("suv") || body.includes("bakkie") || drive.includes("4x4") || drive.includes("awd") || drive.includes("4wd");
+        });
         replyText = "For Namibian offroad terrain and desert expeditions, I strongly recommend vehicles with verified 4WD, Revio Platinum/Gold certification, and robust chassis telemetry:";
-      } else if (lower.includes("supercar") || lower.includes("porsche") || lower.includes("fast") || lower.includes("performance")) {
-        matches = MOCK_VEHICLES.filter((v) => v.make === "Porsche" || v.make === "BMW" || v.horsepower > 350);
-        replyText = "Here are our highest-rated L.S Performance supercars and track-focused machines available in Namibia:";
+      } else if (lower.includes("supercar") || lower.includes("fast") || lower.includes("performance") || lower.includes("amg") || lower.includes("bmw")) {
+        matches = liveVehicles.filter((v) => (v.horsepower || 0) >= 200 || (v.make || "").toLowerCase().includes("mercedes") || (v.make || "").toLowerCase().includes("bmw"));
+        replyText = "Here are our highest-rated L.S Performance verified machines available in Namibia:";
       }
 
       setMessages((prev) => [
@@ -57,7 +71,7 @@ export default function AIChatAssistant() {
         },
       ]);
       setLoading(false);
-    }, 900);
+    }, 700);
   };
 
   const presetQueries = [

@@ -31,17 +31,7 @@ export default function CMSDealersPage() {
       if (Array.isArray(data)) dbDealers = data;
     } catch {}
 
-    let localDealers: any[] = [];
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_dealers");
-        if (stored) localDealers = JSON.parse(stored);
-      } catch {}
-    }
-
-    const merged = [...localDealers, ...dbDealers];
-    const unique = merged.filter((item, idx, self) => idx === self.findIndex((t) => (t.slug || t.id) === (item.slug || item.id)));
-    setDealers(unique);
+    setDealers(dbDealers);
     setLoading(false);
   }
 
@@ -103,18 +93,7 @@ export default function CMSDealersPage() {
       return;
     }
 
-    // Always update local state and localStorage fallback
-    const updated = editId
-      ? dealers.map((d) => ((d.slug === editId || d.id === editId) ? { ...d, ...newDealer } : d))
-      : [newDealer, ...dealers];
-
-    setDealers(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("revio_custom_dealers", JSON.stringify(updated));
-      } catch {}
-    }
-
+    await loadDealers();
     setModalOpen(false);
     setSaving(false);
     alert(editId ? "Dealer profile updated!" : "Verified Dealer Account Created!");
@@ -132,11 +111,6 @@ export default function CMSDealersPage() {
 
     const updated = dealers.filter((d) => d.id !== id);
     setDealers(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("revio_custom_dealers", JSON.stringify(updated));
-      } catch {}
-    }
   };
 
   return (

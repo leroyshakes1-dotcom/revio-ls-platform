@@ -4,13 +4,13 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { GitCompare, X, Plus, ShieldCheck, Flame, ArrowRight, CheckCircle2, Search } from "lucide-react";
-import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
+import { Vehicle } from "@/data/vehicles";
 import { getVehicles } from "@/lib/data";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import RevioConditionBadge from "@/components/marketplace/RevioConditionBadge";
 
 export default function VehicleComparisonPage() {
-  const [allVehicles, setAllVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
+  const [allVehicles, setAllVehicles] = useState<Vehicle[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,9 +22,7 @@ export default function VehicleComparisonPage() {
         const available = d.map((v) => v.id);
         setSelectedIds(available.slice(0, 3));
       }
-    }).catch(() => {
-      setSelectedIds(MOCK_VEHICLES.slice(0, 3).map((v) => v.id));
-    });
+    }).catch(() => {});
   }, []);
 
   const removeVehicle = (id: string) => {

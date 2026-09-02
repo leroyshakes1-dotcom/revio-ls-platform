@@ -22,7 +22,7 @@ import {
   ExternalLink,
   Car
 } from "lucide-react";
-import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
+import { Vehicle } from "@/data/vehicles";
 import { getVehicleById } from "@/lib/data";
 import { notifyStaff } from "@/lib/notifications";
 import { supabase } from "@/lib/supabase";
@@ -121,7 +121,7 @@ function FuelCostCalculator({ fuelConsumptionStr, vehicleTitle }: { fuelConsumpt
 export default function VehicleDetailPage() {
   const params = useParams();
   const id = params?.id as string;
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null); // BUG-004: null until loaded
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"overview" | "inspection" | "finance">("overview");
@@ -143,22 +143,11 @@ export default function VehicleDetailPage() {
         if (data) {
           setVehicle(data as unknown as Vehicle);
         } else {
-          // BUG-004 fix: Check mock data as fallback, but if truly not found, flag it
-          const found = MOCK_VEHICLES.find((v) => v.id === id);
-          if (found) {
-            setVehicle(found);
-          } else {
-            setNotFound(true); // Show 404-like state instead of wrong vehicle
-          }
+          setNotFound(true);
         }
         setLoading(false);
       }).catch(() => {
-        const found = MOCK_VEHICLES.find((v) => v.id === id) || null;
-        if (found) {
-          setVehicle(found);
-        } else {
-          setNotFound(true);
-        }
+        setNotFound(true);
         setLoading(false);
       });
 
@@ -212,7 +201,8 @@ export default function VehicleDetailPage() {
     );
   }
 
-  const currentVehicle = vehicle || MOCK_VEHICLES[0];
+  const currentVehicle = vehicle;
+  if (!currentVehicle) return null;
 
   const dealResult = calculateDealScore({
     price: currentVehicle?.price || 895000,

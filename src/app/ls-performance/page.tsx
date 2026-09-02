@@ -3,17 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Flame, Play, Clock, ArrowRight, Star, Shield, Filter, Newspaper, User, Sparkles } from "lucide-react";
-import { MOCK_REVIEWS, MOCK_NEWS, LSReview } from "@/data/reviews";
+import { Flame, Play, Clock, ArrowRight, Star, Shield, Filter, Newspaper, User, Sparkles, Car } from "lucide-react";
+import { MOCK_NEWS, LSReview } from "@/data/reviews";
 import { getReviews } from "@/lib/data";
 
 export default function LSPerformancePage() {
-  const [reviews, setReviews] = useState<LSReview[]>(MOCK_REVIEWS);
+  const [reviews, setReviews] = useState<LSReview[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [videoModalUrl, setVideoModalUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    // Fetch from YouTube API route with fallback
+    // Fetch from YouTube API route with fallback to Supabase
     fetch('/api/youtube')
       .then((r) => r.json())
       .then((data) => {
@@ -36,11 +37,13 @@ export default function LSPerformancePage() {
             if (data && data.length > 0) setReviews(data as unknown as LSReview[]);
           }).catch(() => { });
         }
+        setLoadingReviews(false);
       })
       .catch(() => {
         getReviews().then((data) => {
           if (data && data.length > 0) setReviews(data as unknown as LSReview[]);
         }).catch(() => { });
+        setLoadingReviews(false);
       });
   }, []);
 

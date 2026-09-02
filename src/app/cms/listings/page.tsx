@@ -152,18 +152,6 @@ export default function CMSListingsPage() {
       return;
     }
 
-    // Save to localStorage resilience cache so marketplace immediately displays it
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_vehicles");
-        const existing: any[] = stored ? JSON.parse(stored) : [];
-        const updated = editId
-          ? existing.map((v) => (v.id === editId ? { ...v, ...newVehicleObj } : v))
-          : [newVehicleObj, ...existing];
-        localStorage.setItem("revio_custom_vehicles", JSON.stringify(updated));
-      } catch {}
-    }
-
     alert(editId ? "Vehicle listing updated successfully!" : "New vehicle listing created & published live!");
     setModalOpen(false);
     loadVehicles();
@@ -205,13 +193,6 @@ export default function CMSListingsPage() {
 
     const updated = vehicles.filter((v) => v.id !== id);
     setVehicles(updated);
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("revio_custom_vehicles");
-        const existing: any[] = stored ? JSON.parse(stored) : [];
-        localStorage.setItem("revio_custom_vehicles", JSON.stringify(existing.filter((v: any) => v.id !== id)));
-      } catch {}
-    }
   };
 
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];

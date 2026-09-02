@@ -9,8 +9,8 @@ import {
   UserCheck, DollarSign, GitCompare, Building2, User, ChevronRight,
   Sparkles, Zap, BookOpen, Award, Play, Gauge, Shield, MapPin
 } from "lucide-react";
-import { MOCK_VEHICLES, Vehicle } from "@/data/vehicles";
-import { MOCK_REVIEWS, LSReview } from "@/data/reviews";
+import { Vehicle } from "@/data/vehicles";
+import { LSReview } from "@/data/reviews";
 import { getVehicles, getReviews } from "@/lib/data";
 import VehicleCard from "@/components/marketplace/VehicleCard";
 import RevioConditionBadge from "@/components/marketplace/RevioConditionBadge";
@@ -24,14 +24,16 @@ export default function HomePage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [consultationOpen, setConsultationOpen] = useState(false);
-  const [vehicles, setVehicles] = useState<Vehicle[]>(MOCK_VEHICLES);
-  const [reviews, setReviews] = useState<LSReview[]>(MOCK_REVIEWS);
-  const [featuredReview, setFeaturedReview] = useState<any>(MOCK_REVIEWS[0]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [reviews, setReviews] = useState<LSReview[]>([]);
+  const [featuredReview, setFeaturedReview] = useState<any>(null);
+  const [loadingVehicles, setLoadingVehicles] = useState(true);
 
   useEffect(() => {
     getVehicles().then((d) => {
       if (d && d.length > 0) setVehicles(d as unknown as Vehicle[]);
-    }).catch(() => { });
+      setLoadingVehicles(false);
+    }).catch(() => { setLoadingVehicles(false); });
 
     // Fetch live latest video from L.S Performance YouTube channel
     fetch('/api/youtube')
@@ -80,7 +82,7 @@ export default function HomePage() {
   };
 
   const featuredVehicles = Array.isArray(vehicles) ? vehicles.filter((v) => v.featured) : [];
-  const heroCar = featuredVehicles[0] || vehicles[0] || MOCK_VEHICLES[0];
+  const heroCar = featuredVehicles[0] || vehicles[0] || null;
 
   return (
     <div className="bg-[#12161F] min-h-screen font-sans text-zinc-100 selection:bg-revio-orange selection:text-white">
@@ -179,6 +181,7 @@ export default function HomePage() {
 
             {/* RIGHT COLUMN: Asymmetric Hero Vehicle Showcase (5 Cols) */}
             <div className="lg:col-span-5 relative">
+              {heroCar ? (
               <div className="relative group rounded-3xl overflow-hidden border border-[#3A4556] bg-[#1E2530] shadow-card hover:shadow-glow-orange transition-all duration-500 hover:-translate-y-1">
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
                   <Image
@@ -219,6 +222,16 @@ export default function HomePage() {
                   </div>
                 </div>
               </div>
+              ) : (
+              <div className="relative rounded-3xl overflow-hidden border border-[#3A4556] bg-[#1E2530] shadow-card">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#1E2530] animate-pulse flex items-center justify-center">
+                  <div className="text-center space-y-3">
+                    <Car className="w-12 h-12 text-revio-orange/40 mx-auto" />
+                    <p className="text-xs text-zinc-500 font-bold font-heading uppercase">Loading Featured Inventory...</p>
+                  </div>
+                </div>
+              </div>
+              )}
             </div>
 
           </div>
@@ -513,11 +526,35 @@ export default function HomePage() {
         </div>
 
         {/* Vehicle Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredVehicles.slice(0, 6).map((vehicle, idx) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} isHero={idx === 0} />
-          ))}
-        </div>
+        {loadingVehicles ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-[#1E2530] border border-[#2D3748] rounded-3xl overflow-hidden animate-pulse">
+                <div className="aspect-[4/3] bg-[#2E3440]" />
+                <div className="p-5 space-y-3">
+                  <div className="h-4 bg-[#2E3440] rounded w-3/4" />
+                  <div className="h-3 bg-[#2E3440] rounded w-1/2" />
+                  <div className="h-5 bg-[#2E3440] rounded w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : featuredVehicles.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {featuredVehicles.slice(0, 6).map((vehicle, idx) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} isHero={idx === 0} />
+            ))}
+          </div>
+        ) : (
+          <div className="p-12 text-center bg-[#1E2530] rounded-3xl border border-dashed border-zinc-700 space-y-4">
+            <Car className="w-10 h-10 text-revio-orange/40 mx-auto" />
+            <p className="text-sm font-black text-white font-heading uppercase">Featured Inventory Coming Soon</p>
+            <p className="text-xs text-zinc-400">New L.S Performance verified vehicles will appear here once published via the CMS.</p>
+            <Link href="/marketplace" className="inline-flex px-6 py-3 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow">
+              Browse All Vehicles <ArrowRight className="w-4 h-4 ml-2" />
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* ────────────────── CONDITION TIERS (METALLIC SYSTEM) ────────────────── */}
