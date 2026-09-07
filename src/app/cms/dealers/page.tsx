@@ -63,14 +63,15 @@ export default function CMSDealersPage() {
     e.preventDefault();
     setSaving(true);
     const slug = formData.company_name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const id = `dealer-${Date.now()}`;
-    const newDealer = {
-      id,
+    const newDealer: any = {
       ...formData,
       slug,
       verified: true,
       status: "active",
     };
+    if (typeof crypto !== "undefined" && crypto.randomUUID) {
+      newDealer.id = crypto.randomUUID();
+    }
 
     try {
       if (editId) {

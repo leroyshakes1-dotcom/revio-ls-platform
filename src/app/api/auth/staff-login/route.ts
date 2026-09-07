@@ -37,17 +37,22 @@ export async function POST(request: Request) {
     const staffPassword = process.env.STAFF_ACCOUNT_PASSWORD || "RevioStaffPassword2026!";
     const staffEmail = process.env.STAFF_ACCOUNT_EMAIL || "staff@revioautomotive.com";
 
-    const cookieStore = cookies();
+    let cookieStore: any = null;
+    try {
+      cookieStore = cookies();
+    } catch {}
     const responseCookies: { name: string; value: string; options: any }[] = [];
 
     const supabase = createServerClient(supabaseUrl, anonKey, {
       cookies: {
         getAll() {
-          return cookieStore.getAll();
+          return cookieStore ? cookieStore.getAll() : [];
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
+            if (cookieStore) {
+              try { cookieStore.set(name, value, options); } catch {}
+            }
             responseCookies.push({ name, value, options });
           });
         },
