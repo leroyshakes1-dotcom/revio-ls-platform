@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, ArrowUpRight, Flame, ShieldCheck, Building2, User, GitCompare, Heart, Sparkles, Gauge, Calendar, Zap, Award } from "lucide-react";
@@ -23,6 +23,34 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
   const { selectedCurrency, formatConverted } = useCurrency();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function checkSaved() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data } = await supabase
+            .from("saved_vehicles")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("vehicle_id", vehicle.id)
+            .maybeSingle();
+          if (isMounted && data) setSaved(true);
+        } else if (typeof window !== "undefined") {
+          const raw = localStorage.getItem("revio_saved_vehicles");
+          if (raw) {
+            const list = JSON.parse(raw);
+            if (isMounted && Array.isArray(list) && list.includes(vehicle.id)) {
+              setSaved(true);
+            }
+          }
+        }
+      } catch {}
+    }
+    checkSaved();
+    return () => { isMounted = false; };
+  }, [vehicle.id]);
 
   const dealResult = calculateDealScore({
     price: vehicle.price,
@@ -72,7 +100,9 @@ export default function VehicleCard({ vehicle, isHero = false, onCompareAdd, isI
 
   const imageSrc = vehicle.youtube_video_id
     ? `https://i.ytimg.com/vi/${vehicle.youtube_video_id}/hqdefault.jpg`
-    : vehicle.heroImage || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80";
+    : vehicle.heroImage ||
+      (Array.isArray(vehicle.images) && vehicle.images.length > 0 ? vehicle.images[0] : null) ||
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80";
 
   const isBrandNew = vehicle.mileage === 0 || vehicle.listingCategory === "new" || (vehicle.year >= 2025 && vehicle.mileage < 1000);
   const isPrivate = String(vehicle.sellerType || "").toLowerCase().includes("private");

@@ -63,9 +63,11 @@ export default function SavedVehiclesPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {vehicles.map((v) => (
+                    {vehicles.map((v) => {
+                        const img = v.hero_image || (Array.isArray(v.images) && v.images.length > 0 ? v.images[0] : null) || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80";
+                        return (
                         <div key={v.id} className="bg-surface-card border border-surface-border rounded-2xl overflow-hidden group">
-                            {v.hero_image && <img src={v.hero_image} alt={v.title} className="w-full h-40 object-cover" />}
+                            <img src={img} alt={v.title} className="w-full h-40 object-cover" />
                             <div className="p-4">
                                 <p className="font-bold text-white text-sm">{v.title}</p>
                                 <p className="text-xs text-zinc-500 mt-0.5">{v.make} · {v.year} · {v.mileage?.toLocaleString()} km</p>
@@ -76,7 +78,8 @@ export default function SavedVehiclesPage() {
                                 </div>
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>
