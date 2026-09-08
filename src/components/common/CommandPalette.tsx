@@ -27,7 +27,6 @@ export default function CommandPalette() {
     { title: "View Test Drive Bookings", category: "Leads", href: "/cms/bookings", icon: <Calendar className="w-4 h-4 text-cyan-400" /> },
     { title: "View Customer Leads", category: "Leads", href: "/cms/leads", icon: <Users className="w-4 h-4 text-purple-400" /> },
     { title: "Customer Sell & Valuation Requests", category: "Leads", href: "/cms/sell-submissions", icon: <Globe className="w-4 h-4 text-emerald-400" /> },
-    { title: "Staff CMS Control Hub", category: "Content", href: "/cms", icon: <Globe className="w-4 h-4 text-blue-400" /> },
     { title: "L.S Performance Reviews", category: "Content", href: "/cms/reviews", icon: <Flame className="w-4 h-4 text-rose-400" /> },
     { title: "150-Point Inspection Reports", category: "Quality", href: "/cms/inspections", icon: <ShieldCheck className="w-4 h-4 text-amber-400" /> },
     { title: "Staff & User Access Management", category: "Admin", href: "/cms/users", icon: <Settings className="w-4 h-4 text-zinc-400" /> },

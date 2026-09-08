@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { UploadCloud, X, Image as ImageIcon, CheckCircle2, Camera, Sparkles } from "lucide-react";
+import { validatePhotoClient } from "@/lib/photo-validation";
 
 interface ImageUploaderProps {
   images: string[];
@@ -32,6 +33,17 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
     for (let i = 0; i < files.length; i++) {
       if (uploadedUrls.length >= maxImages) break;
       const file = files[i];
+
+      const validation = validatePhotoClient(file);
+      if (!validation.valid) {
+        alert(`Validation errors for ${file.name}:\n${validation.errors.join("\n")}`);
+        setUploading(false);
+        return;
+      }
+      if (validation.warnings.length > 0) {
+        alert(`Warnings for ${file.name}:\n${validation.warnings.join("\n")}`);
+      }
+
       const fileExt = file.name.split(".").pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
       const filePath = `listings/${fileName}`;

@@ -5,8 +5,6 @@ import { supabase } from "@/lib/supabase";
 import { getVehicles } from "@/lib/data";
 import { ShieldCheck, Plus, Pencil, CheckCircle2, X, AlertTriangle, Search, FileText, Check, Car, Trash2 } from "lucide-react";
 
-import { SAMPLE_INSPECTIONS } from "@/data/inspections";
-
 const EMPTY_INSPECTION = {
   vehicle_id: "",
   inspector_name: "Revio Certified Master Inspector",
@@ -46,26 +44,7 @@ export default function CMSInspectionsPage() {
       const vList = Array.isArray(vData) ? vData : [];
       setVehicles(vList);
 
-      // Format sample inspections as fallback
-      const samples = Object.entries(SAMPLE_INSPECTIONS).map(([vId, s]) => ({
-        id: s.id || `insp-${vId}`,
-        vehicle_id: s.vehicleId || vId,
-        inspector_name: s.inspectorName || "Herman van Zyl (Revio Master Inspector #04)",
-        overall_score: s.overallScore || 96,
-        exterior_score: 96,
-        interior_score: 95,
-        mechanical_score: 97,
-        paint_thickness_avg: 112,
-        diagnostic_codes: "OBD-II Clean — Zero Fault Codes",
-        notes: "Vehicle passed all 150-Point Diagnostic Checks.",
-        status: "completed",
-        created_at: new Date().toISOString()
-      }));
-
-      // Combine db with samples (unique by vehicle_id or id)
-      const combined = [...dbInspections, ...samples];
-      const unique = combined.filter((item, idx, self) => idx === self.findIndex((t) => t.vehicle_id === item.vehicle_id));
-      setInspections(unique);
+      setInspections(dbInspections);
     } catch (err) {
       console.error("Error loading inspections data:", err);
     } finally {

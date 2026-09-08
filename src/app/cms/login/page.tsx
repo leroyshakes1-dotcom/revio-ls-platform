@@ -35,21 +35,13 @@ function LoginForm() {
       }
 
       const { session } = data;
-      if (session?.access_token && !session.access_token.startsWith("revio_staff_token_")) {
-        try {
-          await supabase.auth.setSession({
-            access_token: session.access_token,
-            refresh_token: session.refresh_token,
-          });
-        } catch {}
+      if (session?.access_token && session?.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: session.access_token,
+          refresh_token: session.refresh_token,
+        });
       }
 
-      if (typeof window !== "undefined") {
-        localStorage.setItem("revio_staff_demo", "true");
-        localStorage.setItem("revio_staff_role", "staff");
-        localStorage.setItem("revio_staff_email", "staff@revioautomotive.com");
-        document.cookie = "revio_staff_session=true; path=/; max-age=604800; SameSite=Lax";
-      }
       setSuccess("Staff Passcode Verified! Redirecting...");
       setTimeout(() => {
         window.location.href = redirectPath;
@@ -74,19 +66,6 @@ function LoginForm() {
       if (authError) throw authError;
 
       if (data?.user) {
-        // Verify user role in public.profiles
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", data.user.id)
-          .maybeSingle();
-
-        const role = profile?.role || "staff";
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("revio_staff_demo");
-          localStorage.setItem("revio_staff_role", role);
-          localStorage.setItem("revio_staff_email", data.user.email || email);
-        }
         setSuccess("Signed in successfully! Redirecting...");
         setTimeout(() => {
           router.push(redirectPath);

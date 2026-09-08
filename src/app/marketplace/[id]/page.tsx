@@ -35,6 +35,7 @@ import InspectionReportTab from "@/components/marketplace/InspectionReportTab";
 import FinanceCalculator from "@/components/finance/FinanceCalculator";
 import ConsultationModal from "@/components/consultation/ConsultationModal";
 import { useCurrency } from "@/lib/currencyContext";
+import DisclaimerBadge from "@/components/legal/DisclaimerBadge";
 
 // --- Inline Fuel Cost Calculator (MVP feature — calculates actual fuel cost from vehicle specs) ---
 function FuelCostCalculator({ fuelConsumptionStr, vehicleTitle }: { fuelConsumptionStr: string; vehicleTitle: string }) {
@@ -320,6 +321,7 @@ export default function VehicleDetailPage() {
             {selectedCurrency !== 'NAD' && (
               <p className="text-sm font-bold text-zinc-400 mt-1">{formatConverted(currentVehicle.price)}</p>
             )}
+            <DisclaimerBadge type="listing" className="mt-4 max-w-xs" />
           </div>
           <DealScoreGauge dealScore={currentVehicle.dealScore} dealResult={dealResult} size="lg" />
         </div>
@@ -438,12 +440,18 @@ export default function VehicleDetailPage() {
           )}
 
           {/* TAB 2: INSPECTION */}
-          {activeTab === "inspection" && <InspectionReportTab vehicleId={currentVehicle.id} />}
+          {activeTab === "inspection" && (
+            <div className="space-y-6">
+              <InspectionReportTab vehicleId={currentVehicle.id} />
+              <DisclaimerBadge type="inspection" />
+            </div>
+          )}
 
           {/* TAB 3: FINANCE */}
           {activeTab === "finance" && (
             <div className="space-y-6">
               <FinanceCalculator initialPrice={currentVehicle.price} />
+              <DisclaimerBadge type="finance" />
 
               {/* Fuel Cost Calculator — calculates actual monthly fuel cost from vehicle specs */}
               {currentVehicle.specs?.fuelConsumption && (

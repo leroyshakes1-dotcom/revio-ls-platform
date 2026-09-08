@@ -119,6 +119,49 @@ export async function getVehicles() {
   }
 }
 
+export async function getVehiclesPaginated(opts: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: string;
+  make?: string;
+  sortBy?: string;
+  sortAsc?: boolean;
+} = {}) {
+  const { page = 1, pageSize = 25, search, status, make, sortBy = 'created_at', sortAsc = false } = opts;
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  try {
+    let query = supabase
+      .from('vehicles')
+      .select('*', { count: 'exact' });
+
+    if (status) query = query.eq('status', status);
+    if (make) query = query.eq('make', make);
+    if (search) query = query.or(`title.ilike.%${search}%,make.ilike.%${search}%,model.ilike.%${search}%`);
+
+    query = query.order(sortBy, { ascending: sortAsc }).range(from, to);
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      console.warn('Supabase paginated vehicles error:', error.message);
+      return { vehicles: [], total: 0, page, pageSize };
+    }
+
+    return {
+      vehicles: (data || []).map(normalizeVehicle),
+      total: count || 0,
+      page,
+      pageSize,
+    };
+  } catch (err) {
+    console.warn('Supabase paginated vehicles connection error:', err);
+    return { vehicles: [], total: 0, page, pageSize };
+  }
+}
+
 export async function getVehicleById(id: string) {
   // Try direct DB lookup first (faster than fetching all)
   try {
@@ -300,10 +343,35 @@ import { MOCK_MANUFACTURERS } from "@/data/manufacturers";
 
 export async function getManufacturers() {
   try {
-    const { data, error } = await supabase.from("manufacturers").select("*");
-    if (error || !data || !Array.isArray(data) || data.length === 0)
-      return MOCK_MANUFACTURERS;
-    return data;
+    // First try to get live listing counts from vehicles table
+    const { data: vehicles } = await supabase
+      .from('vehicles')
+      .select('make')
+      .eq('status', 'published');
+
+    const liveCounts: Record<string, number> = {};
+    if (vehicles && Array.isArray(vehicles)) {
+      vehicles.forEach((v: any) => {
+        const make = v.make?.trim();
+        if (make) liveCounts[make] = (liveCounts[make] || 0) + 1;
+      });
+    }
+
+    // Try manufacturers table for metadata
+    const { data: mfrs } = await supabase.from('manufacturers').select('*');
+    
+    if (mfrs && Array.isArray(mfrs) && mfrs.length > 0) {
+      return mfrs.map((m: any) => ({
+        ...m,
+        activeListingsCount: liveCounts[m.name] || liveCounts[m.slug] || m.active_listings_count || 0,
+      }));
+    }
+
+    // Fallback to mock data with live counts overlaid
+    return MOCK_MANUFACTURERS.map((m: any) => ({
+      ...m,
+      activeListingsCount: liveCounts[m.name] || m.activeListingsCount || 0,
+    }));
   } catch {
     return MOCK_MANUFACTURERS;
   }

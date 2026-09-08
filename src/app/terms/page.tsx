@@ -76,10 +76,18 @@ export default function TermsOfServicePage() {
           </p>
         </section>
 
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-white">8. Dispute Resolution</h2>
-          <p>
-            Any dispute arising from these terms shall first be submitted to mediation in Windhoek, Namibia. If mediation fails within 30 days, either party may submit the dispute to the courts of competent jurisdiction in the Republic of Namibia.
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-white">8. Dispute Resolution</h2>
+          <p className="text-sm text-zinc-400 leading-relaxed">
+            Any dispute arising from the use of the Revio Automotive platform shall first be addressed through 
+            informal negotiation by contacting us at revioautomotivecc@gmail.com. If a resolution is not reached 
+            within 30 days, the matter shall be referred to mediation under the laws of the Republic of Namibia. 
+            The jurisdiction for any legal proceedings shall be the courts of Windhoek, Namibia.
+          </p>
+          <p className="text-sm text-zinc-400 leading-relaxed">
+            Vehicle condition disputes must be raised within 7 days of physical vehicle collection. Revio Automotive 
+            is a marketplace intermediary and is not liable for misrepresentation by third-party sellers or dealers. 
+            All inspection reports are advisory and do not constitute a warranty.
           </p>
         </section>
 

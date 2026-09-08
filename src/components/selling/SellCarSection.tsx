@@ -15,6 +15,7 @@ export default function SellCarSection() {
   const [phone, setPhone] = useState("");
   const [town, setTown] = useState("Windhoek");
   const [consent, setConsent] = useState(true);
+  const [photoConsent, setPhotoConsent] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -24,6 +25,10 @@ export default function SellCarSection() {
     e.preventDefault();
     if (!consent) {
       setError("Please agree to the privacy policy to proceed.");
+      return;
+    }
+    if (!photoConsent) {
+      setError("Please agree to the photo usage rights to proceed.");
       return;
     }
     setSubmitting(true);
@@ -235,6 +240,11 @@ export default function SellCarSection() {
             )}
 
             <ConsentCheckbox checked={consent} onChange={setConsent} />
+            <ConsentCheckbox 
+              checked={photoConsent} 
+              onChange={setPhotoConsent} 
+              label="I confirm that I own or have rights to the photos uploaded, and I grant Revio Automotive a non-exclusive license to use these images for marketing and listing purposes."
+            />
 
             <button
               type="submit"
