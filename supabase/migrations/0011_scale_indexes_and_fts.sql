@@ -1,4 +1,4 @@
-﻿-- Migration 0011: Scale Indexes + Full-Text Search + Policy Cleanup
+-- Migration 0011: Scale Indexes + Full-Text Search + Policy Cleanup
 -- Phase 2 of launch execution
 
 -- ============================================================
@@ -66,7 +66,7 @@ CREATE INDEX IF NOT EXISTS idx_vehicles_search ON public.vehicles USING gin(sear
 CREATE OR REPLACE FUNCTION public.vehicles_search_vector_update()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$$
+AS $$
 BEGIN
   NEW.search_vector := to_tsvector('english', 
     coalesce(NEW.title, '') || ' ' || 
@@ -80,7 +80,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$$$;
+$$;
 
 DROP TRIGGER IF EXISTS trg_vehicles_search_vector ON public.vehicles;
 CREATE TRIGGER trg_vehicles_search_vector
@@ -95,12 +95,12 @@ CREATE TRIGGER trg_vehicles_search_vector
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$$
+AS $$
 BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$$;
+$$;
 
 DROP TRIGGER IF EXISTS trg_vehicles_updated_at ON public.vehicles;
 CREATE TRIGGER trg_vehicles_updated_at

@@ -1,4 +1,4 @@
-﻿-- Migration 0010: Security Hardening — is_staff() function + RLS rewrite
+-- Migration 0010: Security Hardening — is_staff() function + RLS rewrite
 
 -- 1. Create the is_staff() function
 CREATE OR REPLACE FUNCTION public.is_staff()
@@ -6,7 +6,7 @@ RETURNS boolean
 LANGUAGE plpgsql
 SECURITY DEFINER
 STABLE
-AS $$$
+AS $$
 DECLARE
   _role text;
 BEGIN
@@ -16,7 +16,7 @@ BEGIN
   IF _role IN ('staff', 'admin', 'owner', 'sales') THEN RETURN true; END IF;
   RETURN false;
 END;
-$$$;
+$$;
 
 GRANT EXECUTE ON FUNCTION public.is_staff() TO authenticated;
 
