@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getDealers } from "@/lib/data";
-import { supabase } from "@/lib/supabase";
+import { cmsDealers } from "@/lib/cms-client";
 import { ShieldCheck, Plus, Building2, MapPin, Phone, Mail, Edit3, Trash2, ExternalLink } from "lucide-react";
 
 export default function CMSDealersPage() {
@@ -25,13 +24,9 @@ export default function CMSDealersPage() {
 
   async function loadDealers() {
     setLoading(true);
-    let dbDealers: any[] = [];
-    try {
-      const data = await getDealers();
-      if (Array.isArray(data)) dbDealers = data;
-    } catch {}
-
-    setDealers(dbDealers);
+    const result = await cmsDealers.list();
+    setDealers(Array.isArray(result.data) ? result.data : []);
+    if (result.error) console.error("Error loading dealers:", result.error);
     setLoading(false);
   }
 
@@ -62,34 +57,13 @@ export default function CMSDealersPage() {
   const handleSaveDealer = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const slug = formData.company_name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const newDealer: any = {
-      ...formData,
-      slug,
-      verified: true,
-      status: "active",
-    };
-    if (typeof crypto !== "undefined" && crypto.randomUUID) {
-      newDealer.id = crypto.randomUUID();
-    }
 
-    try {
-      if (editId) {
-        const updatePayload = {
-          ...formData,
-          slug,
-          verified: true,
-          status: "active",
-        };
-        const { error } = await supabase.from("dealers").update(updatePayload).eq("id", editId);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("dealers").insert([newDealer]);
-        if (error) throw error;
-      }
-    } catch (err: any) {
-      console.warn("Supabase dealer insert warning:", err);
-      alert("Error saving dealer profile: " + (err.message || "Unknown error"));
+    const result = editId
+      ? await cmsDealers.update(editId, formData)
+      : await cmsDealers.create(formData);
+
+    if (result.error) {
+      alert("Error saving dealer profile: " + result.error);
       setSaving(false);
       return;
     }
@@ -102,16 +76,12 @@ export default function CMSDealersPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this dealer storefront profile?")) return;
-    try {
-      const { error } = await supabase.from("dealers").delete().eq("id", id);
-      if (error) throw error;
-    } catch (err: any) {
-      alert("Error deleting dealer: " + err.message);
+    const result = await cmsDealers.delete(id);
+    if (result.error) {
+      alert("Error deleting dealer: " + result.error);
       return;
     }
-
-    const updated = dealers.filter((d) => d.id !== id);
-    setDealers(updated);
+    setDealers(dealers.filter((d) => d.id !== id));
   };
 
   return (

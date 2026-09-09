@@ -48,6 +48,10 @@ function normalizeVehicle(v: any) {
   const mileage = Number(v.mileage_km ?? v.mileage ?? 0);
   const horsepower = Number(v.power_hp ?? v.horsepower ?? (v.specs?.horsepower || 220));
 
+  const torque = Number(v.torque_nm ?? v.specs?.torque ?? 400);
+  const engine = v.engine || v.specs?.engine || "2.0L Turbo";
+  const fuelConsumption = v.fuel_consumption || v.specs?.fuelConsumption || "7.8 L/100km";
+
   return {
     ...v,
     id: v.id,
@@ -72,6 +76,9 @@ function normalizeVehicle(v: any) {
     body_type: v.body_type || v.bodyType || "Sedan",
     horsepower,
     power_hp: horsepower,
+    torque_nm: torque,
+    engine,
+    fuel_consumption: fuelConsumption,
     color: v.color || "",
     vin: v.vin || "",
     conditionBadge: v.condition_tier || v.conditionBadge || "Platinum",
@@ -90,7 +97,14 @@ function normalizeVehicle(v: any) {
     owners: v.owners || 1,
     inspectionScore: Number(v.inspection_score ?? v.inspectionScore ?? 96),
     inspection_score: Number(v.inspection_score ?? v.inspectionScore ?? 96),
-    specs: v.specs || { fuelConsumption: v.fuel_consumption || "7.8L/100km", horsepower },
+    specs: {
+      horsepower,
+      torque,
+      engine,
+      fuelConsumption,
+      transmission: v.gearbox || v.transmission || "Automatic",
+      drivetrain: v.drivetrain || "4WD",
+    },
   };
 }
 

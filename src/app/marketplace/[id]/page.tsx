@@ -405,19 +405,19 @@ export default function VehicleDetailPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Engine & Powertrain</span>
-                    <span className="font-bold text-white">{currentVehicle.specs?.engine || currentVehicle.fuelType || "2.0L Turbo"}</span>
+                    <span className="font-bold text-white">{currentVehicle.engine || currentVehicle.specs?.engine || currentVehicle.fuelType || "2.0L Turbo"}</span>
                   </div>
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Horsepower</span>
-                    <span className="font-bold text-orange-400 font-mono">{currentVehicle.specs?.horsepower || currentVehicle.horsepower || 200} HP</span>
+                    <span className="font-bold text-orange-400 font-mono">{currentVehicle.horsepower || currentVehicle.specs?.horsepower || 200} HP</span>
                   </div>
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Torque</span>
-                    <span className="font-bold text-white font-mono">{currentVehicle.specs?.torque || 400} Nm</span>
+                    <span className="font-bold text-white font-mono">{currentVehicle.torque_nm || currentVehicle.specs?.torque || 400} Nm</span>
                   </div>
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Fuel Consumption</span>
-                    <span className="font-bold text-white">{currentVehicle.specs?.fuelConsumption || "8.2 L/100km"}</span>
+                    <span className="font-bold text-white">{currentVehicle.fuel_consumption || currentVehicle.specs?.fuelConsumption || "8.2 L/100km"}</span>
                   </div>
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Transmission</span>
@@ -425,7 +425,7 @@ export default function VehicleDetailPage() {
                   </div>
                   <div className="bg-dark-900 p-3 rounded-xl border border-zinc-700/60">
                     <span className="text-zinc-400 text-[10px] block uppercase font-bold">Drivetrain</span>
-                    <span className="font-bold text-white">{currentVehicle.specs?.drivetrain || "4x4 / AWD"}</span>
+                    <span className="font-bold text-white">{currentVehicle.drivetrain || currentVehicle.specs?.drivetrain || "4x4 / AWD"}</span>
                   </div>
                 </div>
               </div>

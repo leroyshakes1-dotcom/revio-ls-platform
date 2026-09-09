@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { getVehicles } from "@/lib/data";
+import { cmsInspections, cmsVehicles } from "@/lib/cms-client";
 import { ShieldCheck, Plus, Pencil, CheckCircle2, X, AlertTriangle, Search, FileText, Check, Car, Trash2 } from "lucide-react";
 
 const EMPTY_INSPECTION = {
@@ -35,16 +34,12 @@ export default function CMSInspectionsPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const [iRes, vData] = await Promise.all([
-        supabase.from("inspections").select("*").order("created_at", { ascending: false }),
-        getVehicles(),
+      const [iResult, vResult] = await Promise.all([
+        cmsInspections.list(),
+        cmsVehicles.list(),
       ]);
-
-      const dbInspections = iRes.data && Array.isArray(iRes.data) ? iRes.data : [];
-      const vList = Array.isArray(vData) ? vData : [];
-      setVehicles(vList);
-
-      setInspections(dbInspections);
+      setInspections(Array.isArray(iResult.data) ? iResult.data : []);
+      setVehicles(Array.isArray(vResult.data) ? vResult.data : []);
     } catch (err) {
       console.error("Error loading inspections data:", err);
     } finally {
@@ -79,54 +74,31 @@ export default function CMSInspectionsPage() {
     e.preventDefault();
     setSaving(true);
 
-    const payload = {
-      ...form,
-      overall_score: Number(form.overall_score) || 95,
-      exterior_score: Number(form.exterior_score) || 96,
-      interior_score: Number(form.interior_score) || 94,
-      mechanical_score: Number(form.mechanical_score) || 95,
-      paint_thickness_avg: Number(form.paint_thickness_avg) || 110,
-    };
+    const result = editId
+      ? await cmsInspections.update(editId, form)
+      : await cmsInspections.create({ ...form, id: `insp-${Date.now()}` });
 
-    try {
-      if (editId) {
-        const { error } = await supabase.from("inspections").update(payload).eq("id", editId);
-        if (error) throw error;
-      } else {
-        const inspectionId = `insp-${Date.now()}`;
-        const { error } = await supabase.from("inspections").insert([{ ...payload, id: inspectionId }]);
-        if (error) throw error;
-      }
-
-      // Update vehicles.inspectionScore in Supabase
-      if (form.vehicle_id) {
-        const { error: vError } = await supabase
-          .from("vehicles")
-          .update({ inspection_score: payload.overall_score })
-          .eq("id", form.vehicle_id);
-        if (vError) throw vError;
-      }
-
-      alert(editId ? "150-Point Inspection Report updated!" : "150-Point Inspection Report created!");
-      setModalOpen(false);
-      loadData();
-    } catch (err: any) {
-      alert("Error saving inspection report: " + err.message);
-    } finally {
+    if (result.error) {
+      alert("Error saving inspection report: " + result.error);
       setSaving(false);
+      return;
     }
+
+    alert(editId ? "150-Point Inspection Report updated!" : "150-Point Inspection Report created!");
+    setModalOpen(false);
+    loadData();
+    setSaving(false);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this inspection report?")) return;
-    try {
-      const { error } = await supabase.from("inspections").delete().eq("id", id);
-      if (error) throw error;
-      setInspections(inspections.filter((i) => i.id !== id));
-      alert("Inspection report deleted successfully.");
-    } catch (err: any) {
-      alert("Error deleting inspection report: " + err.message);
+    const result = await cmsInspections.delete(id);
+    if (result.error) {
+      alert("Error deleting inspection report: " + result.error);
+      return;
     }
+    setInspections(inspections.filter((i) => i.id !== id));
+    alert("Inspection report deleted successfully.");
   };
 
   const getVehicleTitle = (vid: string) => {

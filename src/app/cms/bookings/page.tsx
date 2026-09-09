@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { cmsBookings } from "@/lib/cms-client";
 import { Calendar, Search, Filter, Phone, Mail, Clock, CheckCircle2, XCircle } from "lucide-react";
 const fmtDate = (d: string) => new Date(d).toLocaleString('en-NA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -18,13 +18,9 @@ export default function BookingsPage() {
   async function fetchBookings() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('bookings')
-        .select('*')
-        .order('created_at', { ascending: false });
-        
-      if (error) throw error;
-      setBookings(Array.isArray(data) ? data : []);
+      const result = await cmsBookings.list();
+      setBookings(Array.isArray(result.data) ? result.data : []);
+      if (result.error) console.error("Error loading bookings:", result.error);
     } catch (err) {
       console.error(err);
     } finally {
@@ -33,33 +29,21 @@ export default function BookingsPage() {
   }
 
   const handleUpdateStatus = async (id: string, status: string) => {
-    try {
-      const { error } = await supabase
-        .from('bookings')
-        .update({ status })
-        .eq('id', id);
-
-      if (error) throw error;
-      setBookings(bookings.map(b => b.id === id ? { ...b, status } : b));
-    } catch (err: any) {
-      console.error(err);
-      alert("Error updating booking status: " + (err.message || "Unknown error"));
+    const result = await cmsBookings.update(id, { status });
+    if (result.error) {
+      alert("Error updating booking status: " + result.error);
+      return;
     }
+    setBookings(bookings.map(b => b.id === id ? { ...b, status } : b));
   };
 
   const handleAddNotes = async (id: string, notes: string) => {
-    try {
-      const { error } = await supabase
-        .from('bookings')
-        .update({ admin_notes: notes })
-        .eq('id', id);
-
-      if (error) throw error;
-      setBookings(bookings.map(b => b.id === id ? { ...b, admin_notes: notes } : b));
-    } catch (err: any) {
-      console.error(err);
-      alert("Error saving booking notes: " + (err.message || "Unknown error"));
+    const result = await cmsBookings.update(id, { admin_notes: notes });
+    if (result.error) {
+      alert("Error saving notes: " + result.error);
+      return;
     }
+    setBookings(bookings.map(b => b.id === id ? { ...b, admin_notes: notes } : b));
   };
 
   const filteredBookings = bookings.filter(b => {

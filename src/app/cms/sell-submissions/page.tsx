@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { getVehicles } from "@/lib/data";
+import { cmsSellSubmissions, cmsVehicles } from "@/lib/cms-client";
 import { Send, CheckCircle2, X, Phone, Mail, MapPin, DollarSign, Calendar, Sparkles, Plus, Image as ImageIcon, ArrowUpRight, Flame, Star, Gauge } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 
@@ -44,15 +44,9 @@ export default function CMSSellSubmissionsPage() {
   async function loadSubmissions() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("sell_submissions")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.warn("Supabase fetch sell_submissions error:", error.message);
-      }
-      setSubmissions(data && Array.isArray(data) ? data : []);
+      const result = await cmsSellSubmissions.list();
+      setSubmissions(Array.isArray(result.data) ? result.data : []);
+      if (result.error) console.error("Error loading submissions:", result.error);
     } catch (err) {
       console.warn("Error fetching sell_submissions:", err);
     } finally {
@@ -92,73 +86,57 @@ export default function CMSSellSubmissionsPage() {
   };
 
   const handleUpdateStatus = async (id: string, status: string) => {
-    try {
-      const { error } = await supabase.from("sell_submissions").update({ status }).eq("id", id);
-      if (error) throw error;
-      setSubmissions(submissions.map((s) => (s.id === id ? { ...s, status } : s)));
-    } catch (err: any) {
-      alert("Error updating status: " + err.message);
+    const result = await cmsSellSubmissions.updateStatus(id, status);
+    if (result.error) {
+      alert("Error updating status: " + result.error);
+      return;
     }
+    setSubmissions(submissions.map((s) => (s.id === id ? { ...s, status } : s)));
   };
 
   const handlePromoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setPublishing(true);
 
-    const vehicleId = `veh-${Date.now()}`;
-    const numericPrice = Number(promoteForm.price_nad) || 450000;
-    const numericMileage = Number(promoteForm.mileage_km) || 0;
-
-    const payload = {
-      id: vehicleId,
+    const vehicleData = {
       title: promoteForm.title,
       make: promoteForm.make,
       model: promoteForm.model,
       year: Number(promoteForm.year) || 2024,
-      price: numericPrice,
-      price_nad: numericPrice,
-      market_price: Math.round(numericPrice * 1.05),
-      market_price_nad: Math.round(numericPrice * 1.05),
-      mileage: numericMileage,
-      mileage_km: numericMileage,
+      price_nad: Number(promoteForm.price_nad) || 450000,
+      mileage_km: Number(promoteForm.mileage_km) || 0,
       location_city: promoteForm.location_city,
-      condition_badge: promoteForm.condition_tier,
       condition_tier: promoteForm.condition_tier,
       seller_type: promoteForm.seller_type,
       dealership: promoteForm.dealership,
       hero_image: promoteForm.hero_image,
-      images: Array.isArray(promoteForm.images) && promoteForm.images.length > 0 ? promoteForm.images : [promoteForm.hero_image],
+      images: Array.isArray(promoteForm.images) && promoteForm.images.length > 0 ? promoteForm.images : promoteForm.hero_image ? [promoteForm.hero_image] : [],
       fuel_type: promoteForm.fuel_type,
       transmission: promoteForm.transmission,
-      gearbox: promoteForm.transmission,
       drivetrain: promoteForm.drivetrain,
       horsepower: Number(promoteForm.horsepower) || 220,
-      power_hp: Number(promoteForm.horsepower) || 220,
-      youtube_video_id: promoteForm.youtube_video_id,
+      torque_nm: Number(promoteForm.torque_nm) || 400,
+      engine: promoteForm.engine || "2.0L Turbo",
+      fuel_consumption: promoteForm.fuel_consumption || "7.8 L/100km",
+      youtube_video_id: promoteForm.youtube_video_id || null,
       deal_score: Number(promoteForm.deal_score) || 9.4,
       inspection_score: Number(promoteForm.inspection_score) || 95,
       description: promoteForm.description,
       status: "published",
-      featured: true,
+      featured: false,
     };
 
-    try {
-      const { error: insertError } = await supabase.from("vehicles").insert([payload]);
-      if (insertError) {
-        throw insertError;
-      }
-
-      if (selectedLead?.id) {
-        await handleUpdateStatus(selectedLead.id, "listed");
-      }
-
-      alert(`Success! ${payload.title} has been promoted and published live to the marketplace!`);
-      setPromoteModalOpen(false);
-    } catch (err: any) {
-      alert("Error promoting vehicle to marketplace: " + err.message);
-    } finally {
+    const result = await cmsSellSubmissions.promote(selectedLead?.id || "", vehicleData);
+    if (result.error) {
+      alert("Error promoting vehicle to marketplace: " + result.error);
       setPublishing(false);
+      return;
     }
+
+    await loadSubmissions();
+    alert(`${vehicleData.title} has been promoted and published live to the marketplace!`);
+    setPromoteModalOpen(false);
+    setPublishing(false);
   };
 
   return (

@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { getLeads } from "@/lib/data";
+import { cmsLeads } from "@/lib/cms-client";
 import { Users, Phone, Mail, Clock, CheckCircle2, Search, MessageSquare, Filter, ExternalLink } from "lucide-react";
 
 export default function CMSLeadsPage() {
@@ -17,22 +16,19 @@ export default function CMSLeadsPage() {
 
   async function loadLeads() {
     setLoading(true);
-    const data = await getLeads();
-    setLeads(Array.isArray(data) ? data : []);
+    const result = await cmsLeads.list();
+    setLeads(Array.isArray(result.data) ? result.data : []);
+    if (result.error) console.error("Error loading leads:", result.error);
     setLoading(false);
   }
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
-    try {
-      const { error } = await supabase
-        .from("leads")
-        .update({ status: newStatus })
-        .eq("id", id);
-      if (error) throw error;
-      setLeads(leads.map((l) => (l.id === id ? { ...l, status: newStatus } : l)));
-    } catch (err: any) {
-      alert("Error updating lead status: " + err.message);
+    const result = await cmsLeads.updateStatus(id, newStatus);
+    if (result.error) {
+      alert("Error updating lead status: " + result.error);
+      return;
     }
+    setLeads(leads.map((l) => (l.id === id ? { ...l, status: newStatus } : l)));
   };
 
   const safeLeads = Array.isArray(leads) ? leads : [];

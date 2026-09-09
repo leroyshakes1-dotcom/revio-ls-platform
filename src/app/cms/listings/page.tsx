@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getVehicles } from "@/lib/data";
-import { supabase } from "@/lib/supabase";
+import { cmsVehicles } from "@/lib/cms-client";
 import { Car, Plus, Trash2, Edit3, ShieldCheck, Check, Search, Star, Eye, X, CheckCircle2, Sparkles, Filter, Gauge, Flame } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import ImageUploader from "@/components/common/ImageUploader";
@@ -51,8 +50,9 @@ export default function CMSListingsPage() {
 
   async function loadVehicles() {
     setLoading(true);
-    const data = await getVehicles();
-    setVehicles(Array.isArray(data) ? data : []);
+    const result = await cmsVehicles.list();
+    setVehicles(Array.isArray(result.data) ? result.data : []);
+    if (result.error) console.error("Error loading vehicles:", result.error);
     setLoading(false);
   }
 
@@ -91,37 +91,29 @@ export default function CMSListingsPage() {
     e.preventDefault();
     setSaving(true);
 
-    const numericPrice = Number(formData.price_nad) || 0;
-    const numericMarketPrice = Number(formData.market_price_nad) || Math.round(numericPrice * 1.05);
-    const numericMileage = Number(formData.mileage_km) || 0;
-    const numericHp = Number(formData.horsepower) || 200;
-
     const payload = {
       title: formData.title || `${formData.year} ${formData.make} ${formData.model}`,
       make: formData.make,
       model: formData.model,
       year: Number(formData.year) || 2024,
-      price: numericPrice,
-      price_nad: numericPrice,
-      market_price: numericMarketPrice,
-      market_price_nad: numericMarketPrice,
-      mileage: numericMileage,
-      mileage_km: numericMileage,
+      price_nad: Number(formData.price_nad) || 0,
+      market_price_nad: Number(formData.market_price_nad) || 0,
+      mileage_km: Number(formData.mileage_km) || 0,
       location_city: formData.location_city,
       dealership: formData.dealership,
       fuel_type: formData.fuel_type,
       transmission: formData.transmission,
-      gearbox: formData.transmission,
       drivetrain: formData.drivetrain,
       body_type: formData.body_type,
-      horsepower: numericHp,
-      power_hp: numericHp,
-      condition_badge: formData.condition_tier,
+      horsepower: Number(formData.horsepower) || 200,
+      torque_nm: Number(formData.torque_nm) || 400,
+      engine: formData.engine || "2.0L Turbo",
+      fuel_consumption: formData.fuel_consumption || "7.8 L/100km",
       condition_tier: formData.condition_tier,
       seller_type: formData.seller_type,
       hero_image: formData.hero_image,
-      images: Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : [formData.hero_image],
-      youtube_video_id: formData.youtube_video_id,
+      images: Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : formData.hero_image ? [formData.hero_image] : [],
+      youtube_video_id: formData.youtube_video_id || null,
       deal_score: Number(formData.deal_score) || 9.4,
       inspection_score: Number(formData.inspection_score) || 95,
       description: formData.description,
@@ -129,20 +121,12 @@ export default function CMSListingsPage() {
       status: "published",
     };
 
-    const targetId = editId || `veh-${Date.now()}`;
-    const newVehicleObj = { ...payload, id: targetId };
+    const result = editId
+      ? await cmsVehicles.update(editId, payload)
+      : await cmsVehicles.create({ ...payload, id: `veh-${Date.now()}` });
 
-    try {
-      if (editId) {
-        const { error } = await supabase.from("vehicles").update(payload).eq("id", editId);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("vehicles").insert([newVehicleObj]);
-        if (error) throw error;
-      }
-    } catch (err: any) {
-      console.warn("Supabase vehicle save note:", err);
-      alert("Error saving vehicle listing: " + (err.message || "Unknown error"));
+    if (result.error) {
+      alert("Error saving vehicle listing: " + result.error);
       setSaving(false);
       return;
     }
@@ -154,40 +138,36 @@ export default function CMSListingsPage() {
   };
 
   const handleToggleFeatured = async (v: any) => {
-    try {
-      const updated = !v.featured;
-      const { error } = await supabase.from("vehicles").update({ featured: updated }).eq("id", v.id);
-      if (error) throw error;
-      setVehicles(vehicles.map((item) => (item.id === v.id ? { ...item, featured: updated } : item)));
-    } catch (err: any) {
-      alert("Error updating featured status: " + err.message);
+    const updated = !v.featured;
+    const result = await cmsVehicles.toggleFeatured(v.id, updated);
+    if (result.error) {
+      alert("Error updating featured status: " + result.error);
+      return;
     }
+    setVehicles(vehicles.map((item) => (item.id === v.id ? { ...item, featured: updated } : item)));
   };
 
   const handleToggleSold = async (v: any) => {
-    try {
-      const isSold = v.status === "sold" || v.sold;
-      const newStatus = isSold ? "published" : "sold";
-      const { error } = await supabase.from("vehicles").update({ status: newStatus, sold: !isSold }).eq("id", v.id);
-      if (error) throw error;
-      setVehicles(vehicles.map((item) => (item.id === v.id ? { ...item, status: newStatus, sold: !isSold } : item)));
-    } catch (err: any) {
-      alert("Error updating sold status: " + err.message);
+    const isSold = v.status === "sold" || v.sold;
+    const newSold = !isSold;
+    const result = await cmsVehicles.toggleSold(v.id, newSold);
+    if (result.error) {
+      alert("Error updating sold status: " + result.error);
+      return;
     }
+    setVehicles(vehicles.map((item) =>
+      item.id === v.id ? { ...item, status: newSold ? "sold" : "published", sold: newSold } : item
+    ));
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to permanently delete this listing?")) return;
-    try {
-      const { error } = await supabase.from("vehicles").delete().eq("id", id);
-      if (error) throw error;
-    } catch (err: any) {
-      alert("Error deleting listing: " + err.message);
+    const result = await cmsVehicles.delete(id);
+    if (result.error) {
+      alert("Error deleting listing: " + result.error);
       return;
     }
-
-    const updated = vehicles.filter((v) => v.id !== id);
-    setVehicles(updated);
+    setVehicles(vehicles.filter((v) => v.id !== id));
   };
 
   const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
