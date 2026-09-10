@@ -24,6 +24,15 @@ const cmsNavItems = [
   { href: "/cms/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
 ];
 
+const ROLE_PERMISSIONS: Record<string, string[]> = {
+  owner: ["/cms", "/cms/listings", "/cms/inspections", "/cms/sell-submissions", "/cms/leads", "/cms/bookings", "/cms/reviews", "/cms/articles", "/cms/dealers", "/cms/users"],
+  admin: ["/cms", "/cms/listings", "/cms/inspections", "/cms/sell-submissions", "/cms/leads", "/cms/bookings", "/cms/reviews", "/cms/articles", "/cms/dealers", "/cms/users"],
+  editor: ["/cms", "/cms/reviews", "/cms/articles", "/cms/listings"],
+  sales: ["/cms", "/cms/listings", "/cms/sell-submissions", "/cms/leads", "/cms/bookings", "/cms/dealers"],
+  inspector: ["/cms", "/cms/inspections", "/cms/bookings", "/cms/listings"],
+  staff: ["/cms", "/cms/listings", "/cms/inspections", "/cms/sell-submissions", "/cms/leads", "/cms/bookings", "/cms/reviews", "/cms/articles", "/cms/dealers", "/cms/users"],
+};
+
 export default function CMSLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -159,25 +168,29 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
 
         {/* Navigation Items */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-1 font-heading uppercase text-xs font-black tracking-wider">
-          {cmsNavItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== "/cms" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all ${
-                  isActive
-                    ? "bg-revio-orange/20 text-revio-orange border border-revio-orange/40 shadow-glow-orange font-black"
-                    : "text-zinc-300 hover:text-white hover:bg-[#12161F]"
-                }`}
-              >
-                {item.icon}
-                {item.label}
-                {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-revio-orange" />}
-              </Link>
-            );
-          })}
+          {(() => {
+            const allowed = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS["staff"];
+            const items = cmsNavItems.filter((item) => allowed.includes(item.href));
+            return items.map((item) => {
+              const isActive = pathname === item.href || (item.href !== "/cms" && pathname.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all ${
+                    isActive
+                      ? "bg-revio-orange/20 text-revio-orange border border-revio-orange/40 shadow-glow-orange font-black"
+                      : "text-zinc-300 hover:text-white hover:bg-[#12161F]"
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                  {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-revio-orange" />}
+                </Link>
+              );
+            });
+          })()}
         </nav>
 
         {/* Footer Actions */}

@@ -296,3 +296,87 @@ export const cmsInspections = {
     return res;
   },
 };
+
+// ─── Articles (blog_posts) ────────────────────────────────────────────────────
+export const cmsArticles = {
+  list: async (search?: string) => {
+    const res = await apiCall<any[]>("/api/cms/articles", "GET", undefined, {
+      ...(search ? { search } : {}),
+    });
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
+
+  create: (article: Record<string, any>) =>
+    apiCall<any>("/api/cms/articles", "POST", article),
+
+  update: (id: string, fields: Record<string, any>) =>
+    apiCall<any>("/api/cms/articles", "PUT", { id, ...fields }),
+
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/articles", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
+};
+
+// ─── Reviews (L.S Performance) ────────────────────────────────────────────────
+export const cmsReviews = {
+  list: async (search?: string) => {
+    const res = await apiCall<any[]>("/api/cms/reviews", "GET", undefined, {
+      ...(search ? { search } : {}),
+    });
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("reviews")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
+
+  create: (review: Record<string, any>) =>
+    apiCall<any>("/api/cms/reviews", "POST", review),
+
+  update: (id: string, fields: Record<string, any>) =>
+    apiCall<any>("/api/cms/reviews", "PUT", { id, ...fields }),
+
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/reviews", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("reviews").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
+};
+
+// ─── Staff Users & Permissions ────────────────────────────────────────────────
+export const cmsUsers = {
+  list: () => apiCall<any[]>("/api/cms/users", "GET"),
+  create: (userData: { email: string; password: string; full_name?: string; role: string }) =>
+    apiCall<any>("/api/cms/users", "POST", userData),
+  updateRole: (id: string, role: string) =>
+    apiCall<any>("/api/cms/users", "PATCH", { id, role }),
+  delete: (id: string) =>
+    apiCall<any>("/api/cms/users", "DELETE", undefined, { id }),
+};
+

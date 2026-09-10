@@ -4,6 +4,162 @@ import { revalidatePath } from "next/cache";
 
 const getAdmin = getAdminSupabase;
 
+// Exact set of columns confirmed in the live Supabase 'vehicles' table
+const VEHICLE_COLUMNS = new Set([
+  "id",
+  "title",
+  "price",
+  "market_price",
+  "mileage",
+  "year",
+  "condition_badge",
+  "drivetrain",
+  "body_type",
+  "horsepower",
+  "service_history",
+  "owners",
+  "inspection_score",
+  "images",
+  "manufacturer_id",
+  "make",
+  "model",
+  "variant",
+  "dealer_id",
+  "price_nad",
+  "market_price_nad",
+  "mileage_km",
+  "power_hp",
+  "gearbox",
+  "fuel_type",
+  "color",
+  "vin",
+  "condition_tier",
+  "deal_score",
+  "location_city",
+  "dealership",
+  "description",
+  "hero_image",
+  "seller_type",
+  "featured",
+  "status",
+  "sold",
+  "updated_at",
+  "transmission",
+  "created_at",
+  "search_vector",
+  "torque_nm",
+  "engine",
+  "fuel_consumption",
+]);
+
+function sanitizeVehicleData(raw: Record<string, any>, isCreate = false): Record<string, any> {
+  // Unwrap nested vehicle object if frontend sent { vehicle: { ... } }
+  const source = raw.vehicle && typeof raw.vehicle === "object" ? { ...raw.vehicle, ...raw } : { ...raw };
+  delete source.vehicle;
+
+  const sanitized: Record<string, any> = {};
+
+  // Numeric coercions
+  const numericPrice = source.price_nad !== undefined ? Number(source.price_nad) : source.price !== undefined ? Number(source.price) : undefined;
+  if (numericPrice !== undefined && !isNaN(numericPrice)) {
+    sanitized.price = numericPrice;
+    sanitized.price_nad = numericPrice;
+    if (source.market_price_nad === undefined && source.market_price === undefined) {
+      sanitized.market_price = Math.round(numericPrice * 1.05);
+      sanitized.market_price_nad = Math.round(numericPrice * 1.05);
+    }
+  }
+
+  const numericMarket = source.market_price_nad !== undefined ? Number(source.market_price_nad) : source.market_price !== undefined ? Number(source.market_price) : undefined;
+  if (numericMarket !== undefined && !isNaN(numericMarket)) {
+    sanitized.market_price = numericMarket;
+    sanitized.market_price_nad = numericMarket;
+  }
+
+  const numericMileage = source.mileage_km !== undefined ? Number(source.mileage_km) : source.mileage !== undefined ? Number(source.mileage) : undefined;
+  if (numericMileage !== undefined && !isNaN(numericMileage)) {
+    sanitized.mileage = numericMileage;
+    sanitized.mileage_km = numericMileage;
+  }
+
+  const numericHp = source.horsepower !== undefined ? Number(source.horsepower) : source.power_hp !== undefined ? Number(source.power_hp) : undefined;
+  if (numericHp !== undefined && !isNaN(numericHp)) {
+    sanitized.horsepower = numericHp;
+    sanitized.power_hp = numericHp;
+  }
+
+  const numericTorque = source.torque_nm !== undefined ? Number(source.torque_nm) : undefined;
+  if (numericTorque !== undefined && !isNaN(numericTorque)) {
+    sanitized.torque_nm = numericTorque;
+  }
+
+  if (source.year !== undefined) sanitized.year = Number(source.year) || 2024;
+  if (source.deal_score !== undefined) sanitized.deal_score = Number(source.deal_score) || 9.4;
+  if (source.inspection_score !== undefined) sanitized.inspection_score = Number(source.inspection_score) || 95;
+  if (source.owners !== undefined) sanitized.owners = source.owners ? Number(source.owners) : null;
+
+  // Mirror aliases
+  if (source.transmission) {
+    sanitized.transmission = source.transmission;
+    sanitized.gearbox = source.transmission;
+  } else if (source.gearbox) {
+    sanitized.transmission = source.gearbox;
+    sanitized.gearbox = source.gearbox;
+  }
+
+  if (source.condition_tier) {
+    sanitized.condition_tier = source.condition_tier;
+    sanitized.condition_badge = source.condition_tier;
+  } else if (source.condition_badge) {
+    sanitized.condition_tier = source.condition_badge;
+    sanitized.condition_badge = source.condition_badge;
+  }
+
+  // String / array fields
+  const stringFields = [
+    "title", "make", "model", "variant", "location_city", "dealership",
+    "fuel_type", "drivetrain", "body_type", "engine", "fuel_consumption",
+    "seller_type", "hero_image", "description", "color", "vin", "service_history",
+    "status", "manufacturer_id", "dealer_id",
+  ];
+  for (const f of stringFields) {
+    if (source[f] !== undefined) sanitized[f] = source[f];
+  }
+
+  if (source.featured !== undefined) sanitized.featured = Boolean(source.featured);
+  if (source.sold !== undefined) sanitized.sold = Boolean(source.sold);
+
+  // Images handling
+  if (Array.isArray(source.images) && source.images.length > 0) {
+    sanitized.images = source.images;
+    if (!sanitized.hero_image) sanitized.hero_image = source.images[0];
+  } else if (source.hero_image) {
+    sanitized.hero_image = source.hero_image;
+    sanitized.images = [source.hero_image];
+  }
+
+  if (isCreate) {
+    sanitized.id = source.id || `veh-${Date.now()}`;
+    if (!sanitized.status) sanitized.status = "published";
+    if (sanitized.sold === undefined) sanitized.sold = false;
+    if (!sanitized.location_city) sanitized.location_city = "Windhoek";
+    if (!sanitized.drivetrain) sanitized.drivetrain = "4x4 / AWD";
+    if (!sanitized.body_type) sanitized.body_type = "SUV / Crossover";
+  }
+
+  sanitized.updated_at = new Date().toISOString();
+
+  // Strict whitelist filtering: remove ANY key not confirmed in the database
+  const finalPayload: Record<string, any> = {};
+  for (const [key, value] of Object.entries(sanitized)) {
+    if (VEHICLE_COLUMNS.has(key)) {
+      finalPayload[key] = value;
+    }
+  }
+
+  return finalPayload;
+}
+
 // GET /api/cms/vehicles — fetch all vehicles for CMS
 export async function GET(req: NextRequest) {
   try {
@@ -38,62 +194,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const admin = getAdmin();
-    const body = await req.json();
-
-    const numericPrice = Number(body.price_nad) || 0;
-    const numericMarketPrice =
-      Number(body.market_price_nad) || Math.round(numericPrice * 1.05);
-    const numericMileage = Number(body.mileage_km) || 0;
-    const numericHp = Number(body.horsepower) || 200;
-    const numericTorque = Number(body.torque_nm) || 400;
-
-    const id = body.id || `veh-${Date.now()}`;
-    const payload = {
-      id,
-      title: body.title || `${body.year} ${body.make} ${body.model}`,
-      make: body.make,
-      model: body.model,
-      year: Number(body.year) || 2024,
-      price: numericPrice,
-      price_nad: numericPrice,
-      market_price: numericMarketPrice,
-      market_price_nad: numericMarketPrice,
-      mileage: numericMileage,
-      mileage_km: numericMileage,
-      location_city: body.location_city || "Windhoek",
-      dealership: body.dealership || "",
-      fuel_type: body.fuel_type || "Petrol",
-      transmission: body.transmission || "Automatic",
-      gearbox: body.transmission || "Automatic",
-      drivetrain: body.drivetrain || "4x4 / AWD",
-      body_type: body.body_type || "SUV / Crossover",
-      horsepower: numericHp,
-      power_hp: numericHp,
-      torque_nm: numericTorque,
-      engine: body.engine || "2.0L Turbo",
-      fuel_consumption: body.fuel_consumption || "7.8 L/100km",
-      condition_badge: body.condition_tier || "Platinum",
-      condition_tier: body.condition_tier || "Platinum",
-      seller_type: body.seller_type || "Certified Dealer",
-      hero_image: body.hero_image || "",
-      images:
-        Array.isArray(body.images) && body.images.length > 0
-          ? body.images
-          : body.hero_image
-          ? [body.hero_image]
-          : [],
-      youtube_video_id: body.youtube_video_id || null,
-      deal_score: Number(body.deal_score) || 9.4,
-      inspection_score: Number(body.inspection_score) || 95,
-      description: body.description || "",
-      featured: Boolean(body.featured),
-      status: body.status || "published",
-      sold: false,
-      color: body.color || null,
-      vin: body.vin || null,
-      service_history: body.service_history || null,
-      owners: body.owners ? Number(body.owners) : null,
-    };
+    const raw = await req.json();
+    const payload = sanitizeVehicleData(raw, true);
 
     const { data, error } = await admin.from("vehicles").insert([payload]).select();
     if (error) throw error;
@@ -111,35 +213,13 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const admin = getAdmin();
-    const body = await req.json();
-    const { id, ...fields } = body;
+    const raw = await req.json();
+    const id = raw.id;
     if (!id) return NextResponse.json({ error: "Missing vehicle ID" }, { status: 400 });
 
-    const numericHp = fields.horsepower !== undefined ? Number(fields.horsepower) : undefined;
-    const numericTorque = fields.torque_nm !== undefined ? Number(fields.torque_nm) : undefined;
-    const numericPrice = fields.price_nad !== undefined ? Number(fields.price_nad) : undefined;
-    const numericMileage = fields.mileage_km !== undefined ? Number(fields.mileage_km) : undefined;
-
-    const payload: Record<string, any> = { ...fields };
-    if (numericHp !== undefined) {
-      payload.horsepower = numericHp;
-      payload.power_hp = numericHp;
-    }
-    if (numericTorque !== undefined) payload.torque_nm = numericTorque;
-    if (numericPrice !== undefined) {
-      payload.price = numericPrice;
-      payload.price_nad = numericPrice;
-      if (!fields.market_price_nad) {
-        payload.market_price = Math.round(numericPrice * 1.05);
-        payload.market_price_nad = Math.round(numericPrice * 1.05);
-      }
-    }
-    if (numericMileage !== undefined) {
-      payload.mileage = numericMileage;
-      payload.mileage_km = numericMileage;
-    }
-    if (fields.transmission) payload.gearbox = fields.transmission;
-    if (fields.condition_tier) payload.condition_badge = fields.condition_tier;
+    const payload = sanitizeVehicleData(raw, false);
+    // Do not update the primary key id
+    delete payload.id;
 
     const { data, error } = await admin
       .from("vehicles")

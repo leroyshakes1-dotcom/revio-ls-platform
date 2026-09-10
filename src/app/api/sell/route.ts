@@ -48,19 +48,28 @@ export async function POST(request: Request) {
         dbId = data.id;
       } else if (error) {
         console.warn('Supabase sell_submissions notice:', error);
-        // Fallback: also try inserting into leads table
-        await supabase.from('leads').insert([
-          {
-            name: name.trim(),
-            phone: cleanPhone,
-            email: email || '',
-            notes: `[Vehicle Valuation] ${year} ${make} ${model}, Mileage: ${mileage}km, Asking: N$ ${priceNum}, Town: ${town || 'Windhoek'}. ${notes || ''}`,
-            lead_type: 'valuation',
-            status: 'new',
-            source: 'sell_form'
-          }
-        ]);
       }
+
+      // 2. Unconditionally also insert into leads table so it appears in CMS Leads inbox
+      const { error: leadErr } = await supabase.from('leads').insert([
+        {
+          name: name.trim(),
+          customer_name: name.trim(),
+          phone: cleanPhone,
+          email: email || '',
+          location: town || 'Windhoek',
+          make,
+          model,
+          year: Number(year),
+          mileage_km: Number(mileage),
+          notes: `[Vehicle Valuation / Sell Request] ${year} ${make} ${model}, Mileage: ${Number(mileage).toLocaleString()}km, Asking: N$ ${priceNum.toLocaleString()}, Town: ${town || 'Windhoek'}. ${notes || ''}`,
+          lead_type: 'valuation',
+          type: 'valuation',
+          status: 'new',
+          source: 'sell_form'
+        }
+      ]);
+      if (leadErr) console.warn('Supabase sell lead insert notice:', leadErr);
     } catch (dbErr) {
       console.warn('Database write bypassed gracefully:', dbErr);
     }

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { cmsVehicles } from "@/lib/cms-client";
 import { Car, Plus, Trash2, Edit3, ShieldCheck, Check, Search, Star, Eye, X, CheckCircle2, Sparkles, Filter, Gauge, Flame } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
-import ImageUploader from "@/components/common/ImageUploader";
+import CategorizedPhotoChecklist from "@/components/cms/CategorizedPhotoChecklist";
 
 const EMPTY_FORM = {
   title: "",
@@ -43,6 +43,7 @@ export default function CMSListingsPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<any>(EMPTY_FORM);
+  const [isPhotosComplete, setIsPhotosComplete] = useState(true);
 
   useEffect(() => {
     loadVehicles();
@@ -59,6 +60,7 @@ export default function CMSListingsPage() {
   const openNew = () => {
     setFormData(EMPTY_FORM);
     setEditId(null);
+    setIsPhotosComplete(false);
     setModalOpen(true);
   };
 
@@ -84,12 +86,19 @@ export default function CMSListingsPage() {
       hero_image: v.hero_image || v.heroImage || "",
     });
     setEditId(v.id);
+    setIsPhotosComplete(Array.isArray(v.images) && v.images.length >= 8);
     setModalOpen(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+
+    if (!isPhotosComplete && (!Array.isArray(formData.images) || formData.images.length < 8)) {
+      alert("Publication Blocked: All 8 mandatory vehicle photo angles (Front, Rear, Left, Right, Interior Dash, Interior Rear, Engine Bay, Odometer) must be provided before publishing to the live marketplace.");
+      setSaving(false);
+      return;
+    }
 
     const payload = {
       title: formData.title || `${formData.year} ${formData.make} ${formData.model}`,
@@ -113,7 +122,6 @@ export default function CMSListingsPage() {
       seller_type: formData.seller_type,
       hero_image: formData.hero_image,
       images: Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : formData.hero_image ? [formData.hero_image] : [],
-      youtube_video_id: formData.youtube_video_id || null,
       deal_score: Number(formData.deal_score) || 9.4,
       inspection_score: Number(formData.inspection_score) || 95,
       description: formData.description,
@@ -552,16 +560,17 @@ export default function CMSListingsPage() {
                 </div>
               </div>
 
-              {/* Photo Uploader */}
-              <ImageUploader
-                images={Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : formData.hero_image ? [formData.hero_image] : []}
-                onChange={(urls) => {
-                  const firstUrl = urls[0] || formData.hero_image;
-                  setFormData({
-                    ...formData,
-                    hero_image: firstUrl,
-                    images: urls,
-                  });
+              {/* Mandatory 8-Angle Photo Inspection Checklist */}
+              <CategorizedPhotoChecklist
+                initialImages={Array.isArray(formData.images) && formData.images.length > 0 ? formData.images : formData.hero_image ? [formData.hero_image] : []}
+                initialHeroImage={formData.hero_image}
+                onChange={({ orderedImages, heroImage, isComplete }) => {
+                  setIsPhotosComplete(isComplete);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    hero_image: heroImage,
+                    images: orderedImages,
+                  }));
                 }}
               />
 

@@ -143,6 +143,13 @@ function MarketplaceContent() {
           return priceB - priceA;
         case "year_desc":
           return yearB - yearA;
+        case "year_asc":
+          return yearA - yearB;
+        case "mileage_asc": {
+          const mA = Number(a.mileage ?? a.mileage_km ?? 0);
+          const mB = Number(b.mileage ?? b.mileage_km ?? 0);
+          return mA - mB;
+        }
         case "deal_score_desc":
         default:
           return scoreB - scoreA;
@@ -382,7 +389,9 @@ function MarketplaceContent() {
               <option value="deal_score_desc">Highest Deal Score (Best Value)</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
+              <option value="mileage_asc">Lowest Mileage First</option>
               <option value="year_desc">Newest Year First</option>
+              <option value="year_asc">Oldest Year First</option>
             </select>
           </div>
         </div>

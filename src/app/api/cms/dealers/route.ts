@@ -23,7 +23,8 @@ export async function POST(req: NextRequest) {
   try {
     const admin = getAdmin();
     const body = await req.json();
-    const id = body.id || crypto.randomUUID();
+    const isUuid = (str: any) => typeof str === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
+    const id = (body.id && isUuid(body.id)) ? body.id : crypto.randomUUID();
     const slug = (body.company_name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const payload = { ...body, id, slug, verified: true, status: "active" };
     const { data, error } = await admin.from("dealers").insert([payload]).select();

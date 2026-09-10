@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getReviews } from "@/lib/data";
-import { supabase } from "@/lib/supabase";
+import { cmsReviews } from "@/lib/cms-client";
 import { Flame, Plus, Play, ExternalLink, RefreshCw, Trash2, CheckCircle2 } from "lucide-react";
 
 export default function CMSReviewsPage() {
@@ -17,15 +16,9 @@ export default function CMSReviewsPage() {
 
   async function loadReviews() {
     setLoading(true);
-    let dbReviews: any[] = [];
-    try {
-      const data = await getReviews();
-      if (Array.isArray(data)) dbReviews = data;
-    } catch {
-      dbReviews = [];
-    }
-
-    setReviews(dbReviews);
+    const res = await cmsReviews.list();
+    setReviews(Array.isArray(res.data) ? res.data : []);
+    if (res.error) console.error("Error loading reviews:", res.error);
     setLoading(false);
   }
 
@@ -51,20 +44,14 @@ export default function CMSReviewsPage() {
       status: "published",
     };
 
-    try {
-      const { error } = await supabase.from("reviews").insert([newReview]);
-      if (error) throw error;
-    } catch (err: any) {
-      console.warn("Supabase review insert warning:", err);
-      alert("Error importing review: " + (err.message || "Unknown error"));
+    const res = await cmsReviews.create(newReview);
+    if (res.error) {
+      alert("Error importing review: " + res.error);
       setSyncing(false);
       return;
     }
 
-    // Update local state immediately
-    const updated = [newReview, ...reviews];
-    setReviews(updated);
-
+    await loadReviews();
     setYoutubeUrl("");
     setSyncing(false);
     alert("YouTube Video Review Imported & Published Live to L.S Performance Hub!");
@@ -81,29 +68,27 @@ export default function CMSReviewsPage() {
         return;
       }
 
-      const newReviews = data.videos.map((v: any) => ({
-        id: `yt-${v.id}`,
-        title: v.title,
-        subtitle: v.description || "L.S Performance Road Test Review",
-        youtube_url: `https://www.youtube.com/watch?v=${v.id}`,
-        youtube_video_id: v.id,
-        thumbnail_url: v.thumbnail,
-        cover_image: v.thumbnail,
-        rating: 9.5,
-        category: v.category || "Performance Review",
-        author: "Patrick Ileka",
-        status: "published",
-        created_at: v.publishedAt ? new Date(v.publishedAt).toISOString() : new Date().toISOString(),
-      }));
-
-      // Insert into Supabase with upsert
-      try {
-        const { error } = await supabase.from("reviews").upsert(newReviews);
-        if (error) console.warn("Supabase bulk upsert note:", error);
-      } catch {}
+      let count = 0;
+      for (const v of data.videos) {
+        const rev = {
+          id: `yt-${v.id}`,
+          title: v.title,
+          subtitle: v.description || "L.S Performance Road Test Review",
+          youtube_url: `https://www.youtube.com/watch?v=${v.id}`,
+          youtube_video_id: v.id,
+          thumbnail_url: v.thumbnail,
+          cover_image: v.thumbnail,
+          rating: 9.5,
+          category: v.category || "Performance Review",
+          author: "Patrick Ileka",
+          status: "published",
+        };
+        const insRes = await cmsReviews.create(rev);
+        if (!insRes.error) count++;
+      }
 
       await loadReviews();
-      alert(`Success! Auto-synced ${newReviews.length} videos from L.S Performance YouTube channel!`);
+      alert(`Success! Auto-synced ${count} videos from L.S Performance YouTube channel!`);
     } catch (err: any) {
       alert("Error syncing YouTube channel: " + err.message);
     } finally {
@@ -113,16 +98,12 @@ export default function CMSReviewsPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this video review?")) return;
-    try {
-      const { error } = await supabase.from("reviews").delete().eq("id", id);
-      if (error) throw error;
-    } catch (err: any) {
-      alert("Error deleting review: " + err.message);
+    const res = await cmsReviews.delete(id);
+    if (res.error) {
+      alert("Error deleting review: " + res.error);
       return;
     }
-
-    const updated = reviews.filter((r) => r.id !== id);
-    setReviews(updated);
+    setReviews(reviews.filter((r) => r.id !== id));
   };
 
   return (
@@ -138,7 +119,9 @@ export default function CMSReviewsPage() {
           <h1 className="text-2xl sm:text-3xl font-black text-white font-heading uppercase tracking-wide flex items-center gap-2 mt-1">
             L.S Performance Video Reviews CMS
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Auto-syncs road test videos directly from official L.S Performance YouTube channel (<span className="font-mono text-revio-orange">UCsTKxgcr4a8YMcTuIkhYVLw</span>).</p>
+          <p className="text-xs text-zinc-400 mt-1">
+            Auto-syncs road test videos directly from official L.S Performance YouTube channel (<span className="font-mono text-revio-orange">UCsTKxgcr4a8YMcTuIkhYVLw</span>).
+          </p>
         </div>
         <button
           onClick={handleSyncAllChannelVideos}
@@ -185,7 +168,7 @@ export default function CMSReviewsPage() {
         </div>
 
         {loading ? (
-          <p className="text-xs text-zinc-400 py-6">Loading video reviews...</p>
+          <p className="text-xs text-zinc-400 py-6">Loading video reviews from Supabase...</p>
         ) : (!Array.isArray(reviews) || reviews.length === 0) ? (
           <p className="text-xs text-zinc-400 py-6 text-center">No video reviews found. Click "Auto-Sync Live Channel" above.</p>
         ) : (

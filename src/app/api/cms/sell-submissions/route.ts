@@ -86,7 +86,6 @@ export async function POST(req: NextRequest) {
       seller_type: vehicle.seller_type || "Private Seller",
       hero_image: vehicle.hero_image || "",
       images: Array.isArray(vehicle.images) && vehicle.images.length > 0 ? vehicle.images : vehicle.hero_image ? [vehicle.hero_image] : [],
-      youtube_video_id: vehicle.youtube_video_id || null,
       deal_score: Number(vehicle.deal_score) || 9.4,
       inspection_score: Number(vehicle.inspection_score) || 95,
       description: vehicle.description || "",

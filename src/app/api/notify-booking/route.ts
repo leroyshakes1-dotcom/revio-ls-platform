@@ -32,6 +32,7 @@ export async function POST(request: Request) {
     }
 
     try {
+      // 1. Insert into bookings table
       const { data: dbData, error: dbError } = await supabase
         .from('bookings')
         .insert([{
@@ -52,16 +53,21 @@ export async function POST(request: Request) {
         dbId = dbData.id;
       } else if (dbError) {
         console.warn('Supabase booking insert notice:', dbError);
-        // Fallback: insert into leads
-        await supabase.from('leads').insert([{
-          name,
-          phone,
-          lead_type: 'inspection',
-          notes: `[Inspection Booking] Vehicle: ${vehicle} | Package: ${packageType} | Date: ${safeDate} | Location: ${location}`,
-          status: 'new',
-          source: 'inspection_form'
-        }]);
       }
+
+      // 2. Unconditionally also insert into leads table so it appears in CMS Leads inbox
+      const { error: leadErr } = await supabase.from('leads').insert([{
+        name,
+        customer_name: name,
+        phone,
+        lead_type: 'inspection',
+        type: 'inspection',
+        location: location || 'Windhoek',
+        notes: `[Inspection Booking] Vehicle: ${vehicle || 'General'} | Package: ${packageType || '150-Point'} | Date: ${safeDate} | Location: ${location || 'Windhoek'}`,
+        status: 'new',
+        source: 'inspection_form'
+      }]);
+      if (leadErr) console.warn('Supabase inspection lead insert notice:', leadErr);
     } catch (dbErr) {
       console.warn('Database write bypassed gracefully:', dbErr);
     }

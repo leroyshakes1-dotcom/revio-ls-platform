@@ -356,6 +356,22 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = params?.slug || "buy-used-car-namibia";
+
+  try {
+    const { data: dbPost } = await supabase
+      .from("blog_posts")
+      .select("title, summary")
+      .eq("slug", slug)
+      .single();
+
+    if (dbPost) {
+      return {
+        title: `${dbPost.title} | Revio Namibia Advice Hub`,
+        description: dbPost.summary || "Expert automotive advice from Revio Namibia.",
+      };
+    }
+  } catch {}
+
   const article = ARTICLES_DATABASE[slug] || ARTICLES_DATABASE["buy-used-car-namibia"];
   return {
     title: `${article.title} | Revio Namibia Advice Hub`,
@@ -366,33 +382,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArticleDetailPage({ params }: Props) {
   const slug = params?.slug || "buy-used-car-namibia";
 
-  // Check static database first
-  let article: ArticleData | null = ARTICLES_DATABASE[slug] || null;
+  let article: ArticleData | null = null;
 
-  // If not found in static database, query Supabase blog_posts table
+  // 1. Query live Supabase blog_posts table first so CMS updates reflect immediately
+  try {
+    const { data: dbPost } = await supabase
+      .from("blog_posts")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+
+    if (dbPost) {
+      article = {
+        title: dbPost.title || "Automotive Advice Article",
+        category: dbPost.category || "Buying Guides",
+        readTime: "6 min",
+        summary: dbPost.summary || dbPost.excerpt || "Expert advice and guide from the Revio automotive intelligence team in Windhoek.",
+        content: typeof dbPost.content === "string" ? dbPost.content.split("\n\n") : (Array.isArray(dbPost.content) ? dbPost.content : [String(dbPost.content || "")]),
+        keyTakeaways: Array.isArray(dbPost.tags) && dbPost.tags.length > 0 ? dbPost.tags : [
+          "Verified expert automotive advice for Namibian car owners",
+          "Backed by Revio 150-point diagnostic inspection standards",
+          "Consult with a Revio specialist for personalized guidance"
+        ]
+      };
+    }
+  } catch (err) {
+    console.warn("Supabase blog_posts lookup warning:", err);
+  }
+
+  // 2. Fallback to static ARTICLES_DATABASE if not found or DB offline
   if (!article) {
-    try {
-      const { data: dbPost } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-
-      if (dbPost) {
-        article = {
-          title: dbPost.title || "Automotive Advice Article",
-          category: dbPost.category || "Automotive Insights",
-          readTime: "5 min",
-          summary: dbPost.excerpt || "Expert advice and guide from the Revio automotive intelligence team in Windhoek.",
-          content: typeof dbPost.content === "string" ? dbPost.content.split("\n\n") : [dbPost.content || ""],
-          keyTakeaways: [
-            "Verified expert automotive advice for Namibian car owners",
-            "Backed by Revio 150-point diagnostic inspection standards",
-            "Consult with a Revio specialist for personalized guidance"
-          ]
-        };
-      }
-    } catch {}
+    article = ARTICLES_DATABASE[slug] || null;
   }
 
   if (!article) {
