@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
+import { sendStaffNotificationEmail } from '@/lib/email';
 
 const rateLimitMap = new Map<string, number>();
 
@@ -22,21 +23,28 @@ export async function POST(request: Request) {
     rateLimitMap.set(rateKey, Date.now());
 
     let dbId = `lead-${Date.now()}`;
+    const supabase = getAdminSupabase();
+    const contactEmail = email || '';
+    const safeLocation = location || 'Windhoek';
+
+    // Sanitize date for PostgreSQL date column
+    let safeDate = new Date().toISOString().split('T')[0];
+    if (preferredDate && /^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
+      safeDate = preferredDate;
+    }
 
     try {
-      const supabase = getAdminSupabase();
-
-      // If it's a test drive or booking request, insert into `bookings` table
-      if (type === 'booking') {
+      // 1. If it's a test drive or booking request, insert into `bookings` table
+      if (type === 'booking' || type === 'test_drive') {
         const { error: bError } = await supabase
           .from('bookings')
           .insert([{
             customer_name: customerName,
             phone,
-            email: email || 'not-provided@revio.com',
+            email: contactEmail || 'not-provided@revio.com',
             vehicle_title: vehicleTitle || 'General Vehicle Inquiry',
-            preferred_location: location || 'Windhoek',
-            preferred_date: preferredDate || new Date().toISOString().split('T')[0],
+            preferred_location: safeLocation,
+            preferred_date: safeDate,
             type: 'test_drive',
             status: 'pending',
             notes: notes || 'VIP Test Drive Request'
@@ -47,15 +55,15 @@ export async function POST(request: Request) {
         }
       }
 
-      // Always insert into `leads` table so it shows on CMS leads dashboard
+      // 2. Always insert into `leads` table so it shows on CMS leads dashboard
       const { data: dbData, error: dbError } = await supabase
         .from('leads')
         .insert([{
           name: customerName,
           phone,
-          email: email || 'not-provided@revio.com',
+          email: contactEmail || 'not-provided@revio.com',
           lead_type: type || 'consultation',
-          notes: `[Location: ${location || 'Windhoek'}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`,
+          notes: `[Location: ${safeLocation}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`,
           status: 'new',
           source: 'website_direct'
         }])
@@ -69,36 +77,31 @@ export async function POST(request: Request) {
       console.warn('Database write bypassed gracefully:', dbErr);
     }
 
-    // Send email via Resend if key exists
-    if (process.env.RESEND_API_KEY) {
-      try {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: 'Revio Platform <noreply@revioautomotive.com>',
-            to: [process.env.STAFF_EMAIL || 'revioautomotivecc@gmail.com'],
-            subject: `New ${type || 'Lead'} submission — ${customerName}`,
-            html: `<p><strong>New ${type || 'Lead'} Submission</strong></p>
-                   <p><strong>Name:</strong> ${customerName}</p>
-                   <p><strong>Phone:</strong> ${phone}</p>
-                   ${email ? `<p><strong>Email:</strong> ${email}</p>` : ''}
-                   ${location ? `<p><strong>Location:</strong> ${location}</p>` : ''}
-                   ${vehicleTitle ? `<p><strong>Vehicle:</strong> ${vehicleTitle}</p>` : ''}
-                   <p><strong>Notes:</strong> ${notes}</p>`
-          })
-        });
-      } catch (e) {
-        console.warn('Resend email error:', e);
-      }
+    // 3. Send email to staff via unified email sender
+    try {
+      await sendStaffNotificationEmail({
+        subject: `New ${type ? type.toUpperCase() : 'LEAD'}: ${customerName} (${phone})`,
+        title: `New Customer ${type === 'booking' ? 'Test Drive Booking' : type === 'finance_application' ? 'Finance Pre-Approval Application' : 'Inquiry'}`,
+        customerName,
+        phone,
+        email: contactEmail,
+        details: {
+          Type: type || 'General Lead',
+          Vehicle: vehicleTitle || 'None specified',
+          Location: safeLocation,
+          "Preferred Date": preferredDate || 'Flexible / ASAP',
+          Notes: notes || 'None provided',
+        },
+        actionUrl: 'https://revio-ls-platform.vercel.app/cms/leads',
+        actionText: 'View in CMS Dashboard',
+      });
+    } catch (e) {
+      console.warn('Staff notification email error:', e);
     }
 
-    // Send instant SMS alert to staff
+    // 4. Send instant SMS alert to staff
     try {
-      const smsText = `REVIO ALERT: New ${type || 'Lead'} from ${customerName} (${phone}). Check CMS: https://revio-ls-platform.vercel.app/cms/leads`;
+      const smsText = `REVIO ALERT: New ${type || 'Lead'} from ${customerName} (${phone}) for ${vehicleTitle || 'vehicle'}. Check CMS: https://revio-ls-platform.vercel.app/cms/leads`;
       await sendSMSNotification(smsText);
     } catch {}
 

@@ -2,11 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { getVehicles, getLeads, getInspections, getReviews, getDealers } from "@/lib/data";
+import { getReviews } from "@/lib/data";
+import { cmsVehicles, cmsLeads, cmsSellSubmissions, cmsDealers, cmsInspections } from "@/lib/cms-client";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { Car, Users, Calendar, Flame, ShieldCheck, ArrowUpRight, Clock, Plus, CheckCircle2, DollarSign, Send, TrendingUp, Award } from "lucide-react";
-
-import { supabase } from "@/lib/supabase";
 
 export default function CMSDashboardPage() {
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -23,27 +22,27 @@ export default function CMSDashboardPage() {
 
   async function loadStats() {
     setLoading(true);
-    const [v, l, i, r, d] = await Promise.all([
-      getVehicles(),
-      getLeads(),
-      getInspections(),
-      getReviews(),
-      getDealers(),
-    ]);
-
-    let rawSubmissions: any[] = [];
     try {
-      const { data: subs } = await supabase.from("sell_submissions").select("*").order("created_at", { ascending: false });
-      if (subs) rawSubmissions = subs;
-    } catch {}
+      const [vRes, lRes, sRes, iRes, rData, dRes] = await Promise.all([
+        cmsVehicles.list(),
+        cmsLeads.list(),
+        cmsSellSubmissions.list(),
+        cmsInspections.list(),
+        getReviews(),
+        cmsDealers.list(),
+      ]);
 
-    setVehicles(Array.isArray(v) ? v : []);
-    setLeads(Array.isArray(l) ? l : []);
-    setSellSubmissions(rawSubmissions);
-    setInspections(Array.isArray(i) ? i : []);
-    setReviews(Array.isArray(r) ? r : []);
-    setDealers(Array.isArray(d) ? d : []);
-    setLoading(false);
+      setVehicles(Array.isArray(vRes.data) ? vRes.data : []);
+      setLeads(Array.isArray(lRes.data) ? lRes.data : []);
+      setSellSubmissions(Array.isArray(sRes.data) ? sRes.data : []);
+      setInspections(Array.isArray(iRes.data) ? iRes.data : []);
+      setReviews(Array.isArray(rData) ? rData : []);
+      setDealers(Array.isArray(dRes.data) ? dRes.data : []);
+    } catch (err) {
+      console.error("Error loading CMS overview stats:", err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (loading) {

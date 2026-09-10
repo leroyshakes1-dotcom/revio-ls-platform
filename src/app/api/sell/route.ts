@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
+import { sendStaffNotificationEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -12,8 +13,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     }
     
-    if (!phone || typeof phone !== 'string' || !/^[+0]/.test(phone)) {
-      return NextResponse.json({ error: 'Valid phone number starting with + or 0 is required' }, { status: 400 });
+    if (!phone || typeof phone !== 'string' || phone.trim().length < 5) {
+      return NextResponse.json({ error: 'A valid phone or WhatsApp number is required' }, { status: 400 });
     }
     
     if (!make || !model || !year || !mileage) {
@@ -21,16 +22,16 @@ export async function POST(request: Request) {
     }
     
     const priceNum = Number(asking_price) || 0;
+    const cleanPhone = phone.trim();
     let dbId = `sell-${Date.now()}`;
+    const supabase = getAdminSupabase();
 
     try {
-      const supabase = getAdminSupabase();
-      
-      // Insert into sell_submissions table
+      // 1. Insert into sell_submissions table
       const { data, error } = await supabase.from('sell_submissions').insert([
         {
-          seller_name: name,
-          whatsapp_number: phone,
+          seller_name: name.trim(),
+          whatsapp_number: cleanPhone,
           email: email || '',
           make,
           model,
@@ -50,10 +51,10 @@ export async function POST(request: Request) {
         // Fallback: also try inserting into leads table
         await supabase.from('leads').insert([
           {
-            name,
-            phone,
+            name: name.trim(),
+            phone: cleanPhone,
             email: email || '',
-            notes: `Vehicle Details: ${year} ${make} ${model}, Mileage: ${mileage}km, Asking Price: N$ ${priceNum}, Town: ${town || 'Windhoek'}`,
+            notes: `[Vehicle Valuation] ${year} ${make} ${model}, Mileage: ${mileage}km, Asking: N$ ${priceNum}, Town: ${town || 'Windhoek'}. ${notes || ''}`,
             lead_type: 'valuation',
             status: 'new',
             source: 'sell_form'
@@ -64,9 +65,31 @@ export async function POST(request: Request) {
       console.warn('Database write bypassed gracefully:', dbErr);
     }
 
-    // Send instant SMS alert to staff
+    // 2. Send instant Email Notification to staff
     try {
-      const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} (Asking N$ ${priceNum.toLocaleString()}) from ${name} (${phone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
+      await sendStaffNotificationEmail({
+        subject: `New Sell/Valuation Submission: ${year} ${make} ${model} — N$ ${priceNum.toLocaleString()}`,
+        title: `Vehicle Valuation / Sell Car Request`,
+        customerName: name,
+        phone: cleanPhone,
+        email: email || '',
+        details: {
+          Vehicle: `${year} ${make} ${model}`,
+          Mileage: `${Number(mileage).toLocaleString()} km`,
+          "Asking Price": `N$ ${priceNum.toLocaleString()}`,
+          Town: town || 'Windhoek',
+          Notes: notes || 'No additional notes provided',
+        },
+        actionUrl: 'https://revio-ls-platform.vercel.app/cms/sell-submissions',
+        actionText: 'Promote or Review in CMS',
+      });
+    } catch (e) {
+      console.warn('Staff notification email error:', e);
+    }
+
+    // 3. Send instant SMS alert to staff
+    try {
+      const smsText = `REVIO ALERT: New Valuation / Sell Request for ${year} ${make} ${model} (Asking N$ ${priceNum.toLocaleString()}) from ${name} (${cleanPhone}). View on CMS: https://revio-ls-platform.vercel.app/cms/sell-submissions`;
       await sendSMSNotification(smsText);
     } catch {}
 

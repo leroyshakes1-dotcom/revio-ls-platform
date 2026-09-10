@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
+import { sendStaffNotificationEmail } from '@/lib/email';
 
 const rateLimitMap = new Map<string, number>();
 
@@ -23,16 +24,21 @@ export async function POST(request: Request) {
     const phone = parts[1]?.trim() || contactInfo || '+264 81 684 3094';
 
     let dbId = `booking-${Date.now()}`;
+    const supabase = getAdminSupabase();
+
+    let safeDate = new Date().toISOString().split('T')[0];
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      safeDate = date;
+    }
 
     try {
-      const supabase = getAdminSupabase();
       const { data: dbData, error: dbError } = await supabase
         .from('bookings')
         .insert([{
           vehicle_id: vehicle || 'General Vehicle',
-          vehicle_title: vehicle || 'Inspection Booking',
+          vehicle_title: vehicle || '150-Point Inspection Booking',
           status: 'pending',
-          preferred_date: date || new Date().toISOString().split('T')[0],
+          preferred_date: safeDate,
           preferred_location: location || 'Windhoek',
           type: 'inspection',
           customer_name: name,
@@ -45,13 +51,13 @@ export async function POST(request: Request) {
       if (!dbError && dbData?.id) {
         dbId = dbData.id;
       } else if (dbError) {
-        console.warn('Supabase booking notice:', dbError);
+        console.warn('Supabase booking insert notice:', dbError);
         // Fallback: insert into leads
         await supabase.from('leads').insert([{
           name,
           phone,
           lead_type: 'inspection',
-          notes: `[Inspection Booking] Vehicle: ${vehicle} | Package: ${packageType} | Date: ${date} | Location: ${location}`,
+          notes: `[Inspection Booking] Vehicle: ${vehicle} | Package: ${packageType} | Date: ${safeDate} | Location: ${location}`,
           status: 'new',
           source: 'inspection_form'
         }]);
@@ -60,35 +66,30 @@ export async function POST(request: Request) {
       console.warn('Database write bypassed gracefully:', dbErr);
     }
 
-    // Send email via Resend if configured
-    if (process.env.RESEND_API_KEY) {
-      try {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: 'Revio Platform <noreply@revioautomotive.com>',
-            to: [process.env.STAFF_EMAIL || 'revioautomotivecc@gmail.com'],
-            subject: `New Inspection Booking — ${name}`,
-            html: `<p><strong>New Inspection Booking</strong></p>
-                   <p><strong>Contact:</strong> ${contactInfo}</p>
-                   <p><strong>Vehicle:</strong> ${vehicle}</p>
-                   <p><strong>Location:</strong> ${location}</p>
-                   <p><strong>Package:</strong> ${packageType}</p>
-                   <p><strong>Requested Date:</strong> ${date}</p>`
-          })
-        });
-      } catch (e) {
-        console.warn('Resend error:', e);
-      }
+    // Send email via unified sender
+    try {
+      await sendStaffNotificationEmail({
+        subject: `New Inspection Booking: ${name} (${vehicle || 'General Vehicle'})`,
+        title: `150-Point Master Inspection Booking`,
+        customerName: name,
+        phone,
+        details: {
+          Vehicle: vehicle || 'General Vehicle',
+          Package: packageType || '150-Point Inspection',
+          Location: location || 'Windhoek',
+          "Scheduled Date": safeDate,
+          "Contact Info": contactInfo,
+        },
+        actionUrl: 'https://revio-ls-platform.vercel.app/cms/bookings',
+        actionText: 'View in Bookings Management',
+      });
+    } catch (e) {
+      console.warn('Resend error:', e);
     }
 
     // Send instant SMS alert to staff
     try {
-      const smsText = `REVIO ALERT: New 150-Pt Inspection Booking for ${vehicle || 'Vehicle'} from ${name} (${phone}) on ${date}. View CMS: https://revio-ls-platform.vercel.app/cms/bookings`;
+      const smsText = `REVIO ALERT: New 150-Pt Inspection Booking for ${vehicle || 'Vehicle'} from ${name} (${phone}) on ${safeDate}. View CMS: https://revio-ls-platform.vercel.app/cms/bookings`;
       await sendSMSNotification(smsText);
     } catch {}
 

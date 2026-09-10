@@ -8,12 +8,12 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 export const supabase = createClient(supabaseUrl, anonKey);
 
 export const getAdminSupabase = () => {
-  if (serviceRoleKey) {
-    return createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-  }
-  return supabase;
+  const key = serviceRoleKey || anonKey;
+  if (!key) return supabase;
+
+  return createClient(supabaseUrl, key, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
 };
 
 export const getServerSupabase = (cookies: any) =>

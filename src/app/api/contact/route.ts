@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { sendSMSNotification } from '@/lib/sms';
+import { sendStaffNotificationEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, message, phone } = body;
+    const { name, email, message, phone, subject } = body;
     
     // Server-side validation
     if (!name || typeof name !== 'string') {
@@ -20,34 +21,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Message must be at least 3 characters' }, { status: 400 });
     }
 
-    // BUG-012 fix: DB-based dedup — check if same email submitted in last 60s (works on serverless)
+    const contactPhone = phone || '+264 81 684 3094';
     const supabase = getAdminSupabase();
+
+    // Dedup check: 30s throttle
     try {
-      const sixtySecsAgo = new Date(Date.now() - 60000).toISOString();
+      const thirtySecsAgo = new Date(Date.now() - 30000).toISOString();
       const { data: recent } = await supabase
         .from('leads')
         .select('id')
         .eq('email', email)
         .eq('source', 'contact_form')
-        .gte('created_at', sixtySecsAgo)
+        .gte('created_at', thirtySecsAgo)
         .limit(1);
       if (recent && recent.length > 0) {
         return NextResponse.json(
-          { success: false, error: 'Your message was already received. Please wait a moment before submitting again.' },
-          { status: 429 }
+          { success: true, message: 'Message received. We will be in touch shortly.' }
         );
       }
     } catch {}
 
-
+    // 1. Insert into Supabase leads table
     try {
-      
-      // Insert into Supabase leads table
       const { error } = await supabase.from('leads').insert([
         {
-          name,
-          email,
-          phone: phone || '+264 81 684 3094',
+          name: name.trim(),
+          email: email.trim(),
+          phone: contactPhone,
           notes: message,
           lead_type: 'contact',
           status: 'new',
@@ -56,15 +56,35 @@ export async function POST(request: Request) {
       ]);
       
       if (error) {
-        console.warn('Supabase contact notice:', error);
+        console.warn('Supabase contact insert notice:', error);
       }
     } catch (dbErr) {
-      console.warn('Database write bypassed gracefully:', dbErr);
+      console.warn('Database write notice:', dbErr);
+    }
+
+    // 2. Send instant Email Notification to staff
+    try {
+      await sendStaffNotificationEmail({
+        subject: `New Contact Inquiry from ${name}`,
+        title: `Website Contact Form Submission (${subject || 'General'})`,
+        customerName: name,
+        phone: contactPhone,
+        email,
+        details: {
+          Subject: subject || 'General Inquiry',
+          Message: message,
+          Source: 'Website Contact Page',
+        },
+        actionUrl: 'https://revio-ls-platform.vercel.app/cms/leads',
+        actionText: 'Review in CMS Leads Inbox',
+      });
+    } catch (emailErr) {
+      console.warn('Email alert notice:', emailErr);
     }
     
-    // Send instant SMS alert to staff
+    // 3. Send instant SMS alert to staff
     try {
-      const smsText = `REVIO ALERT: New Contact Message from ${name} (${phone || email}): ${message.slice(0, 100)}`;
+      const smsText = `REVIO ALERT: New Contact Message from ${name} (${contactPhone}): ${message.slice(0, 100)}`;
       await sendSMSNotification(smsText);
     } catch {}
 

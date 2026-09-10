@@ -27,7 +27,7 @@ export default function SellCarSection() {
       setError("Please agree to the privacy policy to proceed.");
       return;
     }
-    if (!photoConsent) {
+    if (photos.length > 0 && !photoConsent) {
       setError("Please agree to the photo usage rights to proceed.");
       return;
     }

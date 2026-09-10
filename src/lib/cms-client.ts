@@ -1,11 +1,13 @@
 /**
  * CMS API Client — src/lib/cms-client.ts
  * 
- * All CMS write operations go through /api/cms/* server routes which
- * use the Supabase service-role key. This bypasses client-side RLS 
- * entirely, making every CMS operation reliable regardless of browser 
- * session state.
+ * High-resiliency client for Revio CMS:
+ * 1. Primary: Calls server routes `/api/cms/*` (uses service role key).
+ * 2. Secondary fallback: Queries browser `supabase` client directly with the
+ *    active staff auth session if the server route reports an error or missing key.
  */
+
+import { supabase } from "@/lib/supabase";
 
 type ApiResponse<T> = { data?: T; error?: string };
 
@@ -38,27 +40,61 @@ async function apiCall<T>(
 
 // ─── Vehicles ─────────────────────────────────────────────────────────────────
 export const cmsVehicles = {
-  list: (search?: string, status?: string) =>
-    apiCall<any[]>("/api/cms/vehicles", "GET", undefined, {
+  list: async (search?: string, status?: string) => {
+    const res = await apiCall<any[]>("/api/cms/vehicles", "GET", undefined, {
       ...(search ? { search } : {}),
       ...(status ? { status } : {}),
-    }),
+    });
+    if (!res.error && Array.isArray(res.data)) return res;
 
-  create: (vehicle: Record<string, any>) =>
-    apiCall<any>("/api/cms/vehicles", "POST", vehicle),
+    // Fallback to direct client
+    try {
+      let q = supabase.from("vehicles").select("*").order("created_at", { ascending: false });
+      if (status && status !== "all") q = q.eq("status", status);
+      const { data, error } = await q;
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
-  update: (id: string, fields: Record<string, any>) =>
-    apiCall<any>("/api/cms/vehicles", "PUT", { id, ...fields }),
+  create: async (vehicle: Record<string, any>) => {
+    const res = await apiCall<any>("/api/cms/vehicles", "POST", vehicle);
+    if (!res.error && res.data) return res;
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/vehicles", "DELETE", undefined, { id }),
+    try {
+      const { data, error } = await supabase.from("vehicles").insert([vehicle]).select();
+      if (!error && data?.[0]) return { data: data[0] };
+    } catch {}
+    return res;
+  },
+
+  update: async (id: string, fields: Record<string, any>) => {
+    const res = await apiCall<any>("/api/cms/vehicles", "PUT", { id, ...fields });
+    if (!res.error && res.data) return res;
+
+    try {
+      const { data, error } = await supabase.from("vehicles").update(fields).eq("id", id).select();
+      if (!error && data?.[0]) return { data: data[0] };
+    } catch {}
+    return res;
+  },
+
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/vehicles", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("vehicles").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 
   toggleFeatured: (id: string, featured: boolean) =>
-    apiCall<any>("/api/cms/vehicles", "PUT", { id, featured }),
+    cmsVehicles.update(id, { featured }),
 
   toggleSold: (id: string, sold: boolean) =>
-    apiCall<any>("/api/cms/vehicles", "PUT", {
-      id,
+    cmsVehicles.update(id, {
       sold,
       status: sold ? "sold" : "published",
     }),
@@ -66,50 +102,148 @@ export const cmsVehicles = {
 
 // ─── Leads ────────────────────────────────────────────────────────────────────
 export const cmsLeads = {
-  list: () => apiCall<any[]>("/api/cms/leads", "GET"),
+  list: async () => {
+    const res = await apiCall<any[]>("/api/cms/leads", "GET");
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("leads")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
   updateStatus: (id: string, status: string) =>
-    apiCall<any>("/api/cms/leads", "PATCH", { id, status }),
+    cmsLeads.update(id, { status }),
 
-  update: (id: string, fields: Record<string, any>) =>
-    apiCall<any>("/api/cms/leads", "PATCH", { id, ...fields }),
+  update: async (id: string, fields: Record<string, any>) => {
+    const res = await apiCall<any>("/api/cms/leads", "PATCH", { id, ...fields });
+    if (!res.error && res.data) return res;
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/leads", "DELETE", undefined, { id }),
+    try {
+      const { data, error } = await supabase.from("leads").update(fields).eq("id", id).select();
+      if (!error && data?.[0]) return { data: data[0] };
+    } catch {}
+    return res;
+  },
+
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/leads", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("leads").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 };
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
 export const cmsBookings = {
-  list: () => apiCall<any[]>("/api/cms/bookings", "GET"),
+  list: async () => {
+    const res = await apiCall<any[]>("/api/cms/bookings", "GET");
+    if (!res.error && Array.isArray(res.data)) return res;
 
-  update: (id: string, fields: Record<string, any>) =>
-    apiCall<any>("/api/cms/bookings", "PATCH", { id, ...fields }),
+    try {
+      const { data, error } = await supabase
+        .from("bookings")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/bookings", "DELETE", undefined, { id }),
+  update: async (id: string, fields: Record<string, any>) => {
+    const res = await apiCall<any>("/api/cms/bookings", "PATCH", { id, ...fields });
+    if (!res.error && res.data) return res;
+
+    try {
+      const { data, error } = await supabase.from("bookings").update(fields).eq("id", id).select();
+      if (!error && data?.[0]) return { data: data[0] };
+    } catch {}
+    return res;
+  },
+
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/bookings", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("bookings").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 };
 
 // ─── Sell Submissions ─────────────────────────────────────────────────────────
 export const cmsSellSubmissions = {
-  list: () => apiCall<any[]>("/api/cms/sell-submissions", "GET"),
+  list: async () => {
+    const res = await apiCall<any[]>("/api/cms/sell-submissions", "GET");
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("sell_submissions")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
   updateStatus: (id: string, status: string) =>
-    apiCall<any>("/api/cms/sell-submissions", "PATCH", { id, status }),
+    cmsSellSubmissions.update(id, { status }),
 
-  /** Atomically promotes a sell submission to a live marketplace vehicle */
+  update: async (id: string, fields: Record<string, any>) => {
+    const res = await apiCall<any>("/api/cms/sell-submissions", "PATCH", { id, ...fields });
+    if (!res.error && res.data) return res;
+
+    try {
+      const { data, error } = await supabase.from("sell_submissions").update(fields).eq("id", id).select();
+      if (!error && data?.[0]) return { data: data[0] };
+    } catch {}
+    return res;
+  },
+
   promote: (submissionId: string, vehicle: Record<string, any>) =>
     apiCall<{ vehicleId: string }>("/api/cms/sell-submissions", "POST", {
       submissionId,
       vehicle,
     }),
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/sell-submissions", "DELETE", undefined, { id }),
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/sell-submissions", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("sell_submissions").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 };
 
 // ─── Dealers ──────────────────────────────────────────────────────────────────
 export const cmsDealers = {
-  list: () => apiCall<any[]>("/api/cms/dealers", "GET"),
+  list: async () => {
+    const res = await apiCall<any[]>("/api/cms/dealers", "GET");
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("dealers")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
   create: (dealer: Record<string, any>) =>
     apiCall<any>("/api/cms/dealers", "POST", dealer),
@@ -117,13 +251,33 @@ export const cmsDealers = {
   update: (id: string, fields: Record<string, any>) =>
     apiCall<any>("/api/cms/dealers", "PUT", { id, ...fields }),
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/dealers", "DELETE", undefined, { id }),
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/dealers", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("dealers").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 };
 
 // ─── Inspections ──────────────────────────────────────────────────────────────
 export const cmsInspections = {
-  list: () => apiCall<any[]>("/api/cms/inspections", "GET"),
+  list: async () => {
+    const res = await apiCall<any[]>("/api/cms/inspections", "GET");
+    if (!res.error && Array.isArray(res.data)) return res;
+
+    try {
+      const { data, error } = await supabase
+        .from("inspections")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error && data) return { data };
+    } catch {}
+    return res;
+  },
 
   create: (inspection: Record<string, any>) =>
     apiCall<any>("/api/cms/inspections", "POST", inspection),
@@ -131,6 +285,14 @@ export const cmsInspections = {
   update: (id: string, fields: Record<string, any>) =>
     apiCall<any>("/api/cms/inspections", "PUT", { id, ...fields }),
 
-  delete: (id: string) =>
-    apiCall<any>("/api/cms/inspections", "DELETE", undefined, { id }),
+  delete: async (id: string) => {
+    const res = await apiCall<any>("/api/cms/inspections", "DELETE", undefined, { id });
+    if (!res.error) return res;
+
+    try {
+      const { error } = await supabase.from("inspections").delete().eq("id", id);
+      if (!error) return { data: { success: true } };
+    } catch {}
+    return res;
+  },
 };
