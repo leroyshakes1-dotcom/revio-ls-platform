@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     let query = admin
       .from("reviews")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("published_at", { ascending: false });
 
     if (search) {
       query = query.or(`title.ilike.%${search}%,summary.ilike.%${search}%,make.ilike.%${search}%,model.ilike.%${search}%`);
