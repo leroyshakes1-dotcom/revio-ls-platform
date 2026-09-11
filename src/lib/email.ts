@@ -9,6 +9,8 @@
  * - Finance pre-approval estimates
  */
 
+import nodemailer from "nodemailer";
+
 const DEFAULT_RECIPIENTS = [
   "revioautomotivecc@gmail.com",
   "leroyshakes1@gmail.com",
@@ -97,7 +99,36 @@ export async function sendStaffNotificationEmail(options: EmailOptions): Promise
     </html>
   `;
 
-  // 1. Try Resend if configured
+  // 1. Try Gmail / Custom SMTP via Nodemailer
+  const smtpUser = process.env.GMAIL_USER || process.env.SMTP_USER;
+  const smtpPass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS;
+  if (smtpUser && smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || "smtp.gmail.com",
+        port: Number(process.env.SMTP_PORT) || 465,
+        secure: (process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) === 465 : true),
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `"Revio Automotive" <${smtpUser}>`,
+        to: recipients,
+        subject: options.subject,
+        html,
+      });
+
+      console.log(`[STAFF EMAIL ALERT] Successfully sent via SMTP to: ${recipients.join(", ")}`);
+      return { success: true, message: "Email sent via SMTP" };
+    } catch (smtpErr: any) {
+      console.warn("SMTP email dispatch warning:", smtpErr.message);
+    }
+  }
+
+  // 2. Try Resend if configured
   if (process.env.RESEND_API_KEY) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
@@ -107,7 +138,7 @@ export async function sendStaffNotificationEmail(options: EmailOptions): Promise
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "Revio Automotive <noreply@revioautomotive.com>",
+          from: process.env.EMAIL_FROM || "Revio Automotive <onboarding@resend.dev>",
           to: recipients,
           subject: options.subject,
           html,
@@ -115,6 +146,7 @@ export async function sendStaffNotificationEmail(options: EmailOptions): Promise
       });
 
       if (res.ok) {
+        console.log(`[STAFF EMAIL ALERT] Successfully sent via Resend to: ${recipients.join(", ")}`);
         return { success: true, message: "Email sent via Resend" };
       } else {
         const errJson = await res.json().catch(() => ({}));
@@ -125,7 +157,7 @@ export async function sendStaffNotificationEmail(options: EmailOptions): Promise
     }
   }
 
-  // 2. Log alert for audit
-  console.log(`[STAFF EMAIL ALERT] To: ${recipients.join(", ")} | Subject: ${options.subject}`);
-  return { success: true, message: "Email queued" };
+  // 3. Fallback: Log alert for audit
+  console.log(`[STAFF EMAIL ALERT (Simulation - Set RESEND_API_KEY or GMAIL_APP_PASSWORD to send live)] To: ${recipients.join(", ")} | Subject: ${options.subject}`);
+  return { success: true, message: "Email queued (logged)" };
 }
