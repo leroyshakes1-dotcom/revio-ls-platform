@@ -60,9 +60,12 @@ export async function POST(request: Request) {
         .from('leads')
         .insert([{
           name: customerName,
+          customer_name: customerName,
           phone,
           email: contactEmail || 'not-provided@revio.com',
+          type: type || 'consultation',
           lead_type: type || 'consultation',
+          location: safeLocation,
           notes: `[Location: ${safeLocation}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`,
           status: 'new',
           source: 'website_direct'

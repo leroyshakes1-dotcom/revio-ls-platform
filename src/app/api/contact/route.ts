@@ -46,9 +46,11 @@ export async function POST(request: Request) {
       const { error } = await supabase.from('leads').insert([
         {
           name: name.trim(),
+          customer_name: name.trim(),
           email: email.trim(),
           phone: contactPhone,
           notes: message,
+          type: 'contact',
           lead_type: 'contact',
           status: 'new',
           source: 'contact_form'
