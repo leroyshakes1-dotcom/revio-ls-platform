@@ -149,6 +149,15 @@ function sanitizeVehicleData(raw: Record<string, any>, isCreate = false): Record
 
   sanitized.updated_at = new Date().toISOString();
 
+  // Foreign key sanitization: dealer_id and manufacturer_id must be valid UUIDs, otherwise null
+  const isUuid = (str: any) => typeof str === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
+  if (sanitized.dealer_id !== undefined) {
+    sanitized.dealer_id = isUuid(sanitized.dealer_id) ? sanitized.dealer_id : null;
+  }
+  if (sanitized.manufacturer_id !== undefined) {
+    sanitized.manufacturer_id = isUuid(sanitized.manufacturer_id) ? sanitized.manufacturer_id : null;
+  }
+
   // Strict whitelist filtering: remove ANY key not confirmed in the database
   const finalPayload: Record<string, any> = {};
   for (const [key, value] of Object.entries(sanitized)) {
@@ -245,6 +254,13 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing vehicle ID" }, { status: 400 });
+
+    // Unlink dependent tables to avoid foreign key constraint violations
+    await Promise.allSettled([
+      admin.from("bookings").update({ vehicle_id: null }).eq("vehicle_id", id),
+      admin.from("inspections").update({ vehicle_id: null }).eq("vehicle_id", id),
+      admin.from("reviews").update({ vehicle_id: null }).eq("vehicle_id", id),
+    ]);
 
     const { error } = await admin.from("vehicles").delete().eq("id", id);
     if (error) throw error;

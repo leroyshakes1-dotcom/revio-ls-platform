@@ -178,6 +178,12 @@ export async function DELETE(req: NextRequest) {
 
     if (!id) return NextResponse.json({ error: "Missing user ID" }, { status: 400 });
 
+    // Unlink assigned staff from leads and bookings to prevent foreign key errors
+    await Promise.allSettled([
+      admin.from("leads").update({ assigned_staff_id: null }).eq("assigned_staff_id", id),
+      admin.from("bookings").update({ assigned_staff_id: null }).eq("assigned_staff_id", id),
+    ]);
+
     // Remove from staff_users and reset profile role to customer
     await Promise.all([
       admin.from("staff_users").delete().eq("id", id),

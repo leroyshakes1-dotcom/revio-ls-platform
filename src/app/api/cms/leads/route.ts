@@ -28,7 +28,9 @@ export async function PATCH(req: NextRequest) {
 
     const update: Record<string, any> = {};
     if (status !== undefined) update.status = status;
-    if (assigned_staff_id !== undefined) update.assigned_staff_id = assigned_staff_id;
+    if (assigned_staff_id !== undefined) {
+      update.assigned_staff_id = (assigned_staff_id && assigned_staff_id !== "" && assigned_staff_id !== "null") ? assigned_staff_id : null;
+    }
     if (notes !== undefined) update.notes = notes;
 
     const { data, error } = await admin.from("leads").update(update).eq("id", id).select();

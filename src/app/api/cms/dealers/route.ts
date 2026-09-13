@@ -62,6 +62,8 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing dealer ID" }, { status: 400 });
+    // Unlink any vehicles associated with this dealer first
+    await admin.from("vehicles").update({ dealer_id: null }).eq("dealer_id", id);
     const { error } = await admin.from("dealers").delete().eq("id", id);
     if (error) throw error;
     return NextResponse.json({ success: true });

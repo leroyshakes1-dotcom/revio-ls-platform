@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const id = body.id || `insp-${Date.now()}`;
     const overall = Number(body.overall_score) || 95;
-    const payload = {
+    const payload: Record<string, any> = {
       ...body,
       id,
       overall_score: overall,
@@ -34,15 +34,21 @@ export async function POST(req: NextRequest) {
       mechanical_score: Number(body.mechanical_score) || 95,
       paint_thickness_avg: Number(body.paint_thickness_avg) || 110,
     };
+    if (!payload.vehicle_id || payload.vehicle_id === "" || payload.vehicle_id === "null") {
+      delete payload.vehicle_id;
+    }
+
     const { data, error } = await admin.from("inspections").insert([payload]).select();
     if (error) throw error;
 
-    // Sync inspection_score back to vehicles table
-    if (body.vehicle_id) {
-      await admin
-        .from("vehicles")
-        .update({ inspection_score: overall })
-        .eq("id", body.vehicle_id);
+    // Sync inspection_score back to vehicles table safely
+    if (payload.vehicle_id) {
+      try {
+        await admin
+          .from("vehicles")
+          .update({ inspection_score: overall })
+          .eq("id", payload.vehicle_id);
+      } catch {}
     }
 
     return NextResponse.json({ data: data?.[0] });
@@ -60,7 +66,7 @@ export async function PUT(req: NextRequest) {
     if (!id) return NextResponse.json({ error: "Missing inspection ID" }, { status: 400 });
 
     const overall = Number(fields.overall_score) || 95;
-    const payload = {
+    const payload: Record<string, any> = {
       ...fields,
       overall_score: overall,
       exterior_score: Number(fields.exterior_score) || 96,
@@ -68,15 +74,20 @@ export async function PUT(req: NextRequest) {
       mechanical_score: Number(fields.mechanical_score) || 95,
       paint_thickness_avg: Number(fields.paint_thickness_avg) || 110,
     };
+    if (payload.vehicle_id !== undefined && (!payload.vehicle_id || payload.vehicle_id === "" || payload.vehicle_id === "null")) {
+      payload.vehicle_id = null;
+    }
 
     const { data, error } = await admin.from("inspections").update(payload).eq("id", id).select();
     if (error) throw error;
 
-    if (fields.vehicle_id) {
-      await admin
-        .from("vehicles")
-        .update({ inspection_score: overall })
-        .eq("id", fields.vehicle_id);
+    if (payload.vehicle_id) {
+      try {
+        await admin
+          .from("vehicles")
+          .update({ inspection_score: overall })
+          .eq("id", payload.vehicle_id);
+      } catch {}
     }
 
     return NextResponse.json({ data: data?.[0] });

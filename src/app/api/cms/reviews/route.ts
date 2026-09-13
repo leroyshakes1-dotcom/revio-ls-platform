@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
       author: body.author || "Patrick Ileka",
       date: body.date || new Date().toISOString().split("T")[0],
       category: body.category || "Performance Review",
-      vehicle_id: body.vehicle_id || null,
+      vehicle_id: (body.vehicle_id && body.vehicle_id !== "" && body.vehicle_id !== "null") ? body.vehicle_id : null,
       make: body.make || "Toyota",
       model: body.model || "Hilux",
       rating: Number(body.rating) || 9.5,
@@ -80,6 +80,10 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const { id, ...fields } = body;
     if (!id) return NextResponse.json({ error: "Missing review ID" }, { status: 400 });
+
+    if (fields.vehicle_id !== undefined) {
+      fields.vehicle_id = (fields.vehicle_id && fields.vehicle_id !== "" && fields.vehicle_id !== "null") ? fields.vehicle_id : null;
+    }
 
     const { data, error } = await admin
       .from("reviews")

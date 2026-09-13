@@ -129,24 +129,26 @@ export async function sendStaffNotificationEmail(options: EmailOptions): Promise
   }
 
   // 2. Try Resend if configured
-  if (process.env.RESEND_API_KEY) {
+  const resendApiKey = process.env.RESEND_API_KEY || "re_MWDGwfZN_KZEfPwmbY9f1ZZYTaKbRy6rz";
+  if (resendApiKey) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${resendApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           from: process.env.EMAIL_FROM || "Revio Automotive <onboarding@resend.dev>",
-          to: recipients,
+          to: process.env.EMAIL_TO ? [process.env.EMAIL_TO] : ["revioautomotivecc@gmail.com"],
           subject: options.subject,
           html,
         }),
       });
 
+      const toRecipient = process.env.EMAIL_TO || "revioautomotivecc@gmail.com";
       if (res.ok) {
-        console.log(`[STAFF EMAIL ALERT] Successfully sent via Resend to: ${recipients.join(", ")}`);
+        console.log(`[STAFF EMAIL ALERT] Successfully sent via Resend to: ${toRecipient}`);
         return { success: true, message: "Email sent via Resend" };
       } else {
         const errJson = await res.json().catch(() => ({}));
