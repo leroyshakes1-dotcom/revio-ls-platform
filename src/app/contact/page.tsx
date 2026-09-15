@@ -83,7 +83,7 @@ export default function ContactPage() {
                             { label: "Book 150-Pt Inspection", href: "/inspection" },
                             { label: "Browse Marketplace", href: "/marketplace" },
                             { label: "Vehicle Finance Calculator", href: "/finance" },
-                            { label: "Sell Your Car (2 Min)", href: "/sell" },
+                            { label: "Sell Your Car", href: "/sell" },
                         ].map((link) => (
                             <Link key={link.href} href={link.href}
                                 className="flex items-center justify-between py-2 border-b border-surface-border last:border-0 text-sm text-zinc-300 hover:text-revio-orange transition-colors group">

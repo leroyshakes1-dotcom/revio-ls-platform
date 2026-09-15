@@ -13,9 +13,9 @@ export default function SellCarSection() {
   const [askingPrice, setAskingPrice] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [town, setTown] = useState("Windhoek");
   const [consent, setConsent] = useState(true);
-  const [photoConsent, setPhotoConsent] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -24,11 +24,7 @@ export default function SellCarSection() {
   const handleSubmitValuation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!consent) {
-      setError("Please agree to the privacy policy to proceed.");
-      return;
-    }
-    if (photos.length > 0 && !photoConsent) {
-      setError("Please agree to the photo usage rights to proceed.");
+      setError("Please agree to the terms and privacy policy to proceed.");
       return;
     }
     setSubmitting(true);
@@ -41,14 +37,15 @@ export default function SellCarSection() {
         body: JSON.stringify({
           name: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
           make,
           model: model.trim(),
           year,
           mileage,
           asking_price: Number(askingPrice) || 0,
           town: town || "Windhoek",
-          email: "",
-          notes: `Attached ${photos.length} Photo(s) | Town: ${town} | Photos: ${photos.join(", ")}`
+          photo_urls: photos,
+          notes: `Valuation Request for ${year} ${make} ${model} | Location: ${town} | Photos Attached: ${photos.length}`
         })
       });
 
@@ -76,7 +73,7 @@ export default function SellCarSection() {
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-white font-heading tracking-wide">
-            SELL YOUR VEHICLE IN 2 MINUTES — REVIO CERTIFIED
+            SELL YOUR VEHICLE — REVIO CERTIFIED VALUATION & CASH OFFERS
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
             Upload your vehicle details and multiple angle photos. Verified Namibian dealerships compete with top cash offers, or list directly on the Revio Marketplace with certified buyer trust.
@@ -95,7 +92,7 @@ export default function SellCarSection() {
         </div>
       </div>
 
-      {/* Interactive 2-Minute Seller Form */}
+      {/* Interactive Seller Form */}
       <div className="p-6 sm:p-8 rounded-3xl bg-[#12161F] border border-[#2D3748] space-y-6">
         <h3 className="text-lg font-black text-white font-heading tracking-wide flex items-center gap-2">
           <DollarSign className="w-5 h-5 text-revio-orange" /> Submit Vehicle for Instant Dealer Offers & Listing
@@ -116,6 +113,7 @@ export default function SellCarSection() {
                 setModel("");
                 setMileage("");
                 setAskingPrice("");
+                setEmail("");
                 setPhotos([]);
               }}
               className="mt-4 px-6 py-3 bg-revio-orange hover:bg-orange-600 text-white font-black font-heading uppercase tracking-wider text-xs rounded-xl cursor-pointer shadow-ambient-glow"
@@ -164,7 +162,7 @@ export default function SellCarSection() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="text-zinc-300 font-bold block mb-1">Current Mileage (km) *</label>
                 <input
@@ -189,6 +187,24 @@ export default function SellCarSection() {
               </div>
 
               <div>
+                <label className="text-zinc-300 font-bold block mb-1">Town / Location in Namibia *</label>
+                <select
+                  value={town}
+                  onChange={(e) => setTown(e.target.value)}
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
+                >
+                  <option value="Windhoek">Windhoek (Central)</option>
+                  <option value="Swakopmund">Swakopmund (Coastal)</option>
+                  <option value="Walvis Bay">Walvis Bay</option>
+                  <option value="Ondangwa">Ondangwa (Northern)</option>
+                  <option value="Oshakati">Oshakati</option>
+                  <option value="Otjiwarongo">Otjiwarongo</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
                 <label className="text-zinc-300 font-bold block mb-1">Your Full Name *</label>
                 <input
                   required
@@ -210,22 +226,17 @@ export default function SellCarSection() {
                   className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="text-zinc-300 font-bold block mb-1">Town / Location in Namibia *</label>
-              <select
-                value={town}
-                onChange={(e) => setTown(e.target.value)}
-                className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
-              >
-                <option value="Windhoek">Windhoek (Central)</option>
-                <option value="Swakopmund">Swakopmund (Coastal)</option>
-                <option value="Walvis Bay">Walvis Bay</option>
-                <option value="Ondangwa">Ondangwa (Northern)</option>
-                <option value="Oshakati">Oshakati</option>
-                <option value="Otjiwarongo">Otjiwarongo</option>
-              </select>
+              <div>
+                <label className="text-zinc-300 font-bold block mb-1">Email Address (Optional)</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. johan@example.com"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                />
+              </div>
             </div>
 
             {/* Multi-Photo Uploader with Angle Guides */}
@@ -239,11 +250,10 @@ export default function SellCarSection() {
               </div>
             )}
 
-            <ConsentCheckbox checked={consent} onChange={setConsent} />
             <ConsentCheckbox 
-              checked={photoConsent} 
-              onChange={setPhotoConsent} 
-              label="I confirm that I own or have rights to the photos uploaded, and I grant Revio Automotive a non-exclusive license to use these images for marketing and listing purposes."
+              checked={consent} 
+              onChange={setConsent} 
+              label="I agree to the terms and privacy policy, and authorize Revio Automotive to review my vehicle details and uploaded photos for dealer valuation and listing offers."
             />
 
             <button

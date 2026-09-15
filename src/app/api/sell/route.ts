@@ -6,7 +6,7 @@ import { sendStaffNotificationEmail } from '@/lib/email';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, phone, make, model, year, mileage, email, notes, asking_price, town } = body;
+    const { name, phone, make, model, year, mileage, email, notes, asking_price, town, photo_urls } = body;
     
     // Server-side validation
     if (!name || typeof name !== 'string') {
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
     
     const priceNum = Number(asking_price) || 0;
     const cleanPhone = phone.trim();
+    const photosList = Array.isArray(photo_urls) ? photo_urls : [];
     let dbId = `sell-${Date.now()}`;
     const supabase = getAdminSupabase();
 
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
           mileage: Number(mileage),
           asking_price: priceNum,
           town: town || 'Windhoek',
+          photo_urls: photosList.length > 0 ? photosList : null,
           notes: notes || `Valuation Request for ${year} ${make} ${model}`,
           status: 'new'
         }
@@ -62,6 +64,7 @@ export async function POST(request: Request) {
           model,
           year: Number(year),
           mileage_km: Number(mileage),
+          photo_url: photosList.length > 0 ? photosList[0] : null,
           notes: `[Vehicle Valuation / Sell Request] ${year} ${make} ${model}, Mileage: ${Number(mileage).toLocaleString()}km, Asking: N$ ${priceNum.toLocaleString()}, Town: ${town || 'Windhoek'}. ${notes || ''}`,
           lead_type: 'valuation',
           type: 'valuation',

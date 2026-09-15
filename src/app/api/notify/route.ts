@@ -8,7 +8,7 @@ const rateLimitMap = new Map<string, number>();
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { type, customerName, phone, email, vehicleTitle, notes, location, preferredDate } = body;
+    const { type, customerName, phone, email, vehicleTitle, vehicleId, make, model, year, notes, location, preferredDate } = body;
 
     if (!customerName || !phone) {
       return NextResponse.json({ success: false, error: 'Customer name and phone number are required' }, { status: 400 });
@@ -33,6 +33,25 @@ export async function POST(request: Request) {
       safeDate = preferredDate;
     }
 
+    // Extract make, model, and year if vehicleTitle is provided
+    const parsedYear = Number(year) || Number((vehicleTitle || '').match(/\b(19\d\d|20\d\d)\b/)?.[0]) || null;
+    let detectedMake = make || null;
+    let detectedModel = model || null;
+    if (!detectedMake && vehicleTitle) {
+      const commonMakes = ["Toyota", "Ford", "Mercedes-Benz", "BMW", "KIA", "Foton", "Volkswagen", "Porsche", "Land Rover", "Isuzu", "Nissan", "Hyundai", "Audi", "Chery", "GWM", "Haval", "Suzuki"];
+      for (const m of commonMakes) {
+        if (new RegExp(`\\b${m}\\b`, 'i').test(vehicleTitle)) {
+          detectedMake = m;
+          break;
+        }
+      }
+    }
+    if (!detectedModel && vehicleTitle && detectedMake) {
+      detectedModel = vehicleTitle.replace(new RegExp(`^.*\\b${detectedMake}\\b`, 'i'), '').trim() || null;
+    }
+
+    const isUuid = (str: any) => typeof str === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
+
     try {
       // 1. If it's a test drive or booking request, insert into `bookings` table
       if (type === 'booking' || type === 'test_drive') {
@@ -42,12 +61,13 @@ export async function POST(request: Request) {
             customer_name: customerName,
             phone,
             email: contactEmail || 'not-provided@revio.com',
+            vehicle_id: isUuid(vehicleId) ? vehicleId : null,
             vehicle_title: vehicleTitle || 'General Vehicle Inquiry',
             preferred_location: safeLocation,
             preferred_date: safeDate,
             type: 'test_drive',
             status: 'pending',
-            notes: notes || 'VIP Test Drive Request'
+            notes: notes || `VIP Test Drive Request for ${vehicleTitle || 'selected vehicle'}`
           }]);
 
         if (bError) {
@@ -66,7 +86,10 @@ export async function POST(request: Request) {
           type: type || 'consultation',
           lead_type: type || 'consultation',
           location: safeLocation,
-          notes: `[Location: ${safeLocation}] [Vehicle: ${vehicleTitle || 'N/A'}] ${notes || ''}`,
+          make: detectedMake,
+          model: detectedModel,
+          year: parsedYear,
+          notes: notes ? (vehicleTitle ? `[Vehicle: ${vehicleTitle}] ${notes}` : notes) : (vehicleTitle ? `Selected Vehicle: ${vehicleTitle}` : 'General Consultation Inquiry'),
           status: 'new',
           source: 'website_direct'
         }])

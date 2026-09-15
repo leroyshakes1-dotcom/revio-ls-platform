@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { cmsBookings } from "@/lib/cms-client";
-import { Calendar, Search, Filter, Phone, Mail, Clock, CheckCircle2, XCircle } from "lucide-react";
+import { Calendar, Search, Filter, Phone, Mail, Clock, CheckCircle2, XCircle, Car, MapPin, MessageSquare } from "lucide-react";
 const fmtDate = (d: string) => new Date(d).toLocaleString('en-NA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default function BookingsPage() {
@@ -122,11 +122,30 @@ export default function BookingsPage() {
 
                 <div>
                   <h3 className="text-base font-bold text-white">{booking.customer_name || 'Unknown'}</h3>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
+                  
+                  {/* Selected Vehicle Banner */}
+                  {(booking.vehicle_title || booking.vehicle_id) && (
+                    <div className="mt-1.5 flex items-center gap-1.5 text-xs text-revio-orange font-bold">
+                      <Car className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>{booking.vehicle_title || `Vehicle ID: ${booking.vehicle_id}`}</span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-1.5">
                     {booking.phone && (
-                      <a href={`tel:${booking.phone}`} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
-                        <Phone className="w-3 h-3" /> {booking.phone}
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <a href={`tel:${booking.phone}`} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+                          <Phone className="w-3 h-3" /> {booking.phone}
+                        </a>
+                        <a
+                          href={`https://wa.me/${(booking.phone || '').replace(/[^0-9]/g, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold flex items-center gap-1 hover:bg-emerald-500/20"
+                        >
+                          <MessageSquare className="w-3 h-3" /> WhatsApp
+                        </a>
+                      </div>
                     )}
                     {booking.email && (
                       <a href={`mailto:${booking.email}`} className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
@@ -134,8 +153,13 @@ export default function BookingsPage() {
                       </a>
                     )}
                     {(booking.preferred_date || booking.requested_date) && (
-                      <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                      <span className="flex items-center gap-1.5 text-xs text-zinc-300 font-bold">
                         <Clock className="w-3 h-3 text-revio-orange" /> Requested: {booking.preferred_date || booking.requested_date}
+                      </span>
+                    )}
+                    {booking.preferred_location && (
+                      <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                        <MapPin className="w-3 h-3 text-zinc-500" /> {booking.preferred_location}
                       </span>
                     )}
                   </div>

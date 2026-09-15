@@ -49,33 +49,27 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
       const filePath = `listings/${fileName}`;
 
       try {
-        const { data, error } = await supabase.storage
-          .from("vehicle-photos")
-          .upload(filePath, file);
+        const formData = new FormData();
+        formData.append("file", file);
 
-        if (!error && data) {
-          const { data: publicUrlData } = supabase.storage
-            .from("vehicle-photos")
-            .getPublicUrl(filePath);
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
 
-          if (publicUrlData?.publicUrl) {
-            uploadedUrls.push(publicUrlData.publicUrl);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.url) {
+            uploadedUrls.push(json.url);
             continue;
           }
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          alert(`Could not upload ${file.name}: ${errData.error || "Upload error"}`);
         }
-
-        // Seamless Data URL fallback for local / offline support
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          if (e.target?.result) {
-            uploadedUrls.push(e.target.result as string);
-            onChange([...uploadedUrls]);
-          }
-        };
-        reader.readAsDataURL(file);
-      } catch (err) {
-        const objectUrl = URL.createObjectURL(file);
-        uploadedUrls.push(objectUrl);
+      } catch (err: any) {
+        console.warn("Error uploading image:", err);
+        alert(`Failed to upload ${file.name}. Please try again.`);
       }
     }
 

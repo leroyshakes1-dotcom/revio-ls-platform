@@ -9,7 +9,8 @@ const CATEGORIES = [
   "Buying Guides",
   "Inspection & Condition",
   "Ownership & Costs",
-  "Maintenance"
+  "Maintenance",
+  "Advisory"
 ];
 
 const EMPTY_FORM = {
@@ -18,6 +19,7 @@ const EMPTY_FORM = {
   category: "Buying Guides",
   summary: "",
   content: "",
+  tags: "",
   cover_image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
   published: true,
   featured: false,
@@ -57,6 +59,7 @@ export default function CMSArticlesPage() {
       category: a.category || "Buying Guides",
       summary: a.summary || a.excerpt || "",
       content: a.content || "",
+      tags: Array.isArray(a.tags) ? a.tags.join("\n") : (typeof a.tags === "string" ? a.tags : ""),
       cover_image: a.cover_image || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
       published: a.published !== undefined ? a.published : true,
       featured: Boolean(a.featured),
@@ -69,12 +72,17 @@ export default function CMSArticlesPage() {
     e.preventDefault();
     setSaving(true);
     const generatedSlug = form.slug || form.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    const tagsArray = form.tags
+      ? form.tags.split("\n").map((t: string) => t.trim()).filter(Boolean)
+      : ["Automotive", "Namibia"];
+
     const payload = {
       title: form.title,
       slug: generatedSlug,
       category: form.category,
       summary: form.summary,
       content: form.content,
+      tags: tagsArray,
       cover_image: form.cover_image,
       published: form.published,
       featured: form.featured,
@@ -93,7 +101,7 @@ export default function CMSArticlesPage() {
     await loadArticles();
     setModalOpen(false);
     setSaving(false);
-    alert(editId ? "Article updated successfully!" : "New article published live to Advice Hub!");
+    alert(editId ? "Advisory article updated successfully!" : "New advisory article published live to Advice Hub!");
   };
 
   const handleDelete = async (id: string) => {
@@ -119,17 +127,17 @@ export default function CMSArticlesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#4C566A] pb-5">
         <div>
           <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-revio-orange" /> Articles & Automotive Advice Manager
+            <BookOpen className="w-6 h-6 text-revio-orange" /> Advisory & Articles Hub Manager
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Publish and manage Namibian automotive advice, buying guides, and market intel articles. Synchronized live with the public Advice Hub.
+            Publish and manage Namibian automotive advisory guidelines, buying guides, and ownership advice. Synchronized live with the public Advice Hub and homepage Advisory section.
           </p>
         </div>
         <button
           onClick={openNew}
           className="px-4 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Create Advice Article
+          <Plus className="w-4 h-4" /> Create Advisory / Article
         </button>
       </div>
 
@@ -272,6 +280,17 @@ export default function CMSArticlesPage() {
                   value={form.content}
                   onChange={(e) => setForm({ ...form, content: e.target.value })}
                   className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white leading-relaxed"
+                />
+              </div>
+
+              <div>
+                <label className="text-zinc-300 font-bold block mb-1">Key Advisory Takeaways / Bullet Points (One per line)</label>
+                <textarea
+                  rows={3}
+                  placeholder={"e.g. Always verify NaTIS blue document\nCheck coastal vehicles for chassis rust\nDemand a Revio 150-point diagnostic inspection"}
+                  value={form.tags}
+                  onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
                 />
               </div>
 

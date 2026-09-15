@@ -19,7 +19,7 @@ const cmsNavItems = [
   { href: "/cms/leads", label: "Leads Inbox", icon: <Users className="w-4 h-4" /> },
   { href: "/cms/bookings", label: "Bookings", icon: <Calendar className="w-4 h-4" /> },
   { href: "/cms/reviews", label: "L.S Reviews", icon: <Flame className="w-4 h-4" /> },
-  { href: "/cms/articles", label: "Articles & Advice", icon: <BookOpen className="w-4 h-4" /> },
+  { href: "/cms/articles", label: "Advisory & Articles Hub", icon: <BookOpen className="w-4 h-4" /> },
   { href: "/cms/dealers", label: "Dealers", icon: <ShieldCheck className="w-4 h-4" /> },
   { href: "/cms/users", label: "Staff Users", icon: <Settings className="w-4 h-4" /> },
 ];
