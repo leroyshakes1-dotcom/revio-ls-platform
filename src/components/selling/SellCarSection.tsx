@@ -80,12 +80,12 @@ export default function SellCarSection() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-[#12161F] border border-[#2D3748] rounded-2xl text-center">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="p-3 bg-[#12161F] border border-[#2D3748] rounded-2xl text-center flex-1 sm:flex-initial">
             <span className="text-xl font-black text-emerald-400 font-tabular">100% FREE</span>
             <p className="text-[10px] text-zinc-400 font-bold uppercase font-heading">Zero Fees</p>
           </div>
-          <div className="p-3 bg-[#12161F] border border-[#2D3748] rounded-2xl text-center">
+          <div className="p-3 bg-[#12161F] border border-[#2D3748] rounded-2xl text-center flex-1 sm:flex-initial">
             <span className="text-xl font-black text-revio-orange font-tabular">24 HRS</span>
             <p className="text-[10px] text-zinc-400 font-bold uppercase font-heading">Fast EFT Payout</p>
           </div>
@@ -129,7 +129,7 @@ export default function SellCarSection() {
                 <select
                   value={make}
                   onChange={(e) => setMake(e.target.value)}
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold text-base sm:text-xs focus:outline-none focus:border-revio-orange"
                 >
                   {["Toyota", "Ford", "Mercedes-Benz", "BMW", "KIA", "Foton", "Volkswagen", "Porsche", "Land Rover", "Isuzu", "Nissan", "Hyundai", "Audi"].map((m) => (
                     <option key={m}>{m}</option>
@@ -144,7 +144,7 @@ export default function SellCarSection() {
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder="e.g. Hilux 2.8 GD-6 / Ranger Raptor / GLC 200"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -153,7 +153,7 @@ export default function SellCarSection() {
                 <select
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold text-base sm:text-xs focus:outline-none focus:border-revio-orange"
                 >
                   {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015].map((y) => (
                     <option key={y}>{y}</option>
@@ -171,7 +171,7 @@ export default function SellCarSection() {
                   value={mileage}
                   onChange={(e) => setMileage(e.target.value)}
                   placeholder="e.g. 45000"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-tabular"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-tabular"
                 />
               </div>
 
@@ -182,7 +182,7 @@ export default function SellCarSection() {
                   value={askingPrice}
                   onChange={(e) => setAskingPrice(e.target.value)}
                   placeholder="e.g. 650000"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-tabular"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange font-tabular"
                 />
               </div>
 
@@ -191,7 +191,7 @@ export default function SellCarSection() {
                 <select
                   value={town}
                   onChange={(e) => setTown(e.target.value)}
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-bold text-base sm:text-xs focus:outline-none focus:border-revio-orange"
                 >
                   <option value="Windhoek">Windhoek (Central)</option>
                   <option value="Swakopmund">Swakopmund (Coastal)</option>
@@ -211,7 +211,7 @@ export default function SellCarSection() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Johan Steenkamp"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -223,7 +223,7 @@ export default function SellCarSection() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+264 81 123 4567"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
 
@@ -234,7 +234,7 @@ export default function SellCarSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. johan@example.com"
-                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                  className="w-full bg-[#1A202C] border border-[#2D3748] rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                 />
               </div>
             </div>

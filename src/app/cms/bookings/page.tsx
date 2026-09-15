@@ -65,23 +65,23 @@ export default function BookingsPage() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
           <input
             type="text"
-            placeholder="Search by name, email, or phone..."
+            placeholder="Search by customer name, vehicle, email, or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-sm sm:text-xs text-white focus:outline-none focus:border-revio-orange"
           />
         </div>
         <div className="relative w-full sm:w-48">
-          <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange appearance-none"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-sm sm:text-xs text-white focus:outline-none focus:border-revio-orange appearance-none font-medium cursor-pointer"
           >
             <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
@@ -188,11 +188,11 @@ export default function BookingsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-row md:flex-col gap-2 min-w-[140px]">
+              <div className="w-full md:w-36 flex flex-col sm:flex-row md:flex-col gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-[#4C566A]/60">
                 <select
                   value={booking.status || 'pending'}
                   onChange={(e) => handleUpdateStatus(booking.id, e.target.value)}
-                  className="w-full px-3 py-2 bg-[#3B4252] border border-[#4C566A] rounded-lg text-xs font-bold text-white focus:outline-none focus:border-revio-orange"
+                  className="w-full px-3 py-2.5 sm:py-2 bg-[#3B4252] border border-[#4C566A] rounded-xl text-xs font-bold text-white focus:outline-none focus:border-revio-orange cursor-pointer"
                 >
                   <option value="pending">Pending</option>
                   <option value="confirmed">Confirmed</option>
@@ -203,7 +203,7 @@ export default function BookingsPage() {
                 {booking.status === 'pending' && (
                   <button 
                     onClick={() => handleUpdateStatus(booking.id, 'confirmed')}
-                    className="flex-1 md:w-full flex items-center justify-center gap-1.5 py-2 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 rounded-lg text-xs font-bold transition-colors border border-blue-500/20"
+                    className="w-full flex items-center justify-center gap-1.5 py-2.5 sm:py-2 bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 rounded-xl text-xs font-bold transition-colors border border-blue-500/30 active:scale-[0.98]"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Confirm
                   </button>

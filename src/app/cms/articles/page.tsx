@@ -148,7 +148,7 @@ export default function CMSArticlesPage() {
           placeholder="Search articles by title, summary, or category..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-[#2E3440] border border-[#4C566A] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange"
+          className="w-full pl-10 pr-4 py-2.5 bg-[#2E3440] border border-[#4C566A] rounded-xl text-base sm:text-xs text-white focus:outline-none focus:border-revio-orange font-medium"
         />
       </div>
 
@@ -159,7 +159,7 @@ export default function CMSArticlesPage() {
           No articles found. Click "Create Advice Article" to publish your first article!
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((art) => (
             <div key={art.id || art.slug} className="p-4 rounded-2xl bg-[#3B4252] border border-[#4C566A] space-y-3 flex flex-col justify-between hover:border-revio-orange/40 transition-all">
               <div className="space-y-2">
@@ -184,17 +184,17 @@ export default function CMSArticlesPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openEdit(art)}
-                    className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition-colors cursor-pointer"
+                    className="p-2 sm:p-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition-colors cursor-pointer"
                     title="Edit article"
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
+                    <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDelete(art.id)}
-                    className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors cursor-pointer"
+                    className="p-2 sm:p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors cursor-pointer"
                     title="Delete article"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                 </div>
               </div>
@@ -205,9 +205,9 @@ export default function CMSArticlesPage() {
 
       {/* Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-xl bg-[#3B4252] border border-[#4C566A] rounded-3xl p-6 sm:p-8 relative space-y-4 text-left max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setModalOpen(false)} className="absolute top-4 right-4 text-zinc-400 hover:text-white font-bold text-lg cursor-pointer">✕</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-xl bg-[#3B4252] border border-[#4C566A] rounded-3xl p-5 sm:p-8 relative space-y-4 text-left max-h-[90vh] overflow-y-auto">
+            <button onClick={() => setModalOpen(false)} className="absolute top-4 right-4 text-zinc-400 hover:text-white font-bold text-lg cursor-pointer p-1">✕</button>
             <h3 className="text-xl font-black text-white">{editId ? "Edit Article" : "Create New Article"}</h3>
 
             <form onSubmit={handleSave} className="space-y-3 text-xs">
@@ -219,7 +219,7 @@ export default function CMSArticlesPage() {
                   placeholder="e.g. Complete Guide to Buying a Pre-Owned Toyota Hilux in Windhoek"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-bold"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white font-bold text-base sm:text-xs"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export default function CMSArticlesPage() {
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white text-base sm:text-xs"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -244,7 +244,7 @@ export default function CMSArticlesPage() {
                     placeholder="e.g. toyota-hilux-buying-guide"
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
+                    className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white font-mono text-base sm:text-xs"
                   />
                 </div>
               </div>
@@ -257,7 +257,7 @@ export default function CMSArticlesPage() {
                   placeholder="2-3 sentence overview for card previews and meta description..."
                   value={form.summary}
                   onChange={(e) => setForm({ ...form, summary: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white text-base sm:text-xs"
                 />
               </div>
 
@@ -268,7 +268,7 @@ export default function CMSArticlesPage() {
                   type="text"
                   value={form.cover_image}
                   onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white font-mono"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white font-mono text-base sm:text-xs"
                 />
               </div>
 
@@ -279,7 +279,7 @@ export default function CMSArticlesPage() {
                   rows={6}
                   value={form.content}
                   onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white leading-relaxed"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white leading-relaxed text-base sm:text-xs"
                 />
               </div>
 
@@ -290,7 +290,7 @@ export default function CMSArticlesPage() {
                   placeholder={"e.g. Always verify NaTIS blue document\nCheck coastal vehicles for chassis rust\nDemand a Revio 150-point diagnostic inspection"}
                   value={form.tags}
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-2.5 text-white"
+                  className="w-full bg-[#2E3440] border border-[#4C566A] rounded-xl p-3 sm:p-2.5 text-white text-base sm:text-xs"
                 />
               </div>
 
@@ -316,9 +316,19 @@ export default function CMSArticlesPage() {
                 </label>
               </div>
 
-              <div className="pt-3 flex justify-end gap-3 border-t border-[#4C566A]">
-                <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl bg-[#2E3440] text-zinc-300 font-bold cursor-pointer">Cancel</button>
-                <button type="submit" disabled={saving} className="px-5 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold rounded-xl shadow-glow-orange cursor-pointer">
+              <div className="pt-3 flex flex-col sm:flex-row justify-end gap-2.5 sm:gap-3 border-t border-[#4C566A]">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#2E3440] text-zinc-300 font-bold text-center cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full sm:w-auto px-5 py-2.5 bg-revio-orange hover:bg-orange-500 text-white font-extrabold rounded-xl shadow-glow-orange text-center cursor-pointer"
+                >
                   {saving ? "Saving..." : editId ? "Save Changes" : "Publish Article"}
                 </button>
               </div>

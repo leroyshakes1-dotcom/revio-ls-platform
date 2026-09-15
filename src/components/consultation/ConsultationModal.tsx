@@ -71,8 +71,8 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in font-sans">
-      <div className="w-full max-w-lg bg-[#1A202C] border border-[#2D3748] rounded-3xl shadow-2xl p-6 sm:p-8 relative space-y-6 text-left">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in font-sans">
+      <div className="w-full max-w-lg bg-[#1A202C] border border-[#2D3748] rounded-3xl shadow-2xl p-5 sm:p-8 relative space-y-6 text-left max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-zinc-400 hover:text-white p-1 rounded-xl transition-colors cursor-pointer"
@@ -140,7 +140,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Johan Steenkamp"
-                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-base sm:text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                   />
                 </div>
               </div>
@@ -156,7 +156,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+264 81 123 4567"
-                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-base sm:text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                     />
                   </div>
                 </div>
@@ -170,7 +170,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="johan@gmail.com"
-                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
+                      className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-base sm:text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange"
                     />
                   </div>
                 </div>
@@ -183,7 +183,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
                   <select
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-xs font-bold focus:outline-none focus:border-revio-orange"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-3 text-white text-base sm:text-xs font-bold focus:outline-none focus:border-revio-orange"
                   >
                     <option value="Windhoek">Windhoek (Central)</option>
                     <option value="Swakopmund">Swakopmund (Coastal)</option>
@@ -203,7 +203,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Specific vehicle model, budget range, or questions..."
-                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange resize-none"
+                    className="w-full bg-[#12161F] border border-[#2D3748] rounded-xl pl-10 pr-4 py-2.5 text-white text-base sm:text-xs font-medium placeholder-zinc-500 focus:outline-none focus:border-revio-orange resize-none"
                   />
                 </div>
               </div>
@@ -214,7 +214,7 @@ export default function ConsultationModal({ isOpen, onClose, initialCategory = "
             <button
               type="submit"
               disabled={submitted}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-black text-xs shadow-ambient-glow transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-4 sm:py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60 text-white font-black font-heading uppercase tracking-wider text-xs sm:text-sm shadow-ambient-glow transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {submitted ? "Sending Advisory Request..." : "Confirm Free Consultation Request"}
             </button>

@@ -212,117 +212,205 @@ export default function CMSListingsPage() {
           placeholder="Search by title, make, model, or location..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-[#1E2530] border border-[#2D3748] rounded-xl text-xs text-white focus:outline-none focus:border-revio-orange font-medium"
+          className="w-full pl-10 pr-4 py-2.5 bg-[#1E2530] border border-[#2D3748] rounded-xl text-base sm:text-xs text-white focus:outline-none focus:border-revio-orange font-medium"
         />
       </div>
 
-      {/* Listings Table */}
+      {/* Listings Container */}
       <div className="bg-[#1E2530] rounded-3xl border border-[#2D3748] overflow-hidden shadow-2xl">
         {loading ? (
           <div className="p-12 text-center text-zinc-400 font-bold">Loading inventory listings...</div>
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-zinc-400">No vehicle listings found. Click "Add L.S Verified Vehicle" to publish a car!</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#12161F] text-zinc-400 uppercase text-[10px] font-black font-heading tracking-wider border-b border-[#2D3748]">
-                <tr>
-                  <th className="p-4">Vehicle Specs</th>
-                  <th className="p-4">Year & Mileage</th>
-                  <th className="p-4">Retail Price (N$)</th>
-                  <th className="p-4">Deal / Insp. Score</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#2D3748] text-zinc-300">
-                {filtered.map((v) => (
-                  <tr key={v.id} className="hover:bg-[#434C5E]/50 transition-colors">
-                    <td className="p-4 font-bold text-white flex items-center gap-3">
-                      <div className="w-12 h-9 rounded-lg bg-[#2E3440] overflow-hidden flex-shrink-0 relative border border-[#4C566A]">
-                        {v.youtube_video_id ? (
-                          <img src={`https://img.youtube.com/vi/${v.youtube_video_id}/maxresdefault.jpg`} alt="" className="w-full h-full object-cover" />
-                        ) : v.heroImage || v.hero_image ? (
-                          <img src={v.heroImage || v.hero_image} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <Car className="w-4 h-4 text-revio-orange m-auto" />
-                        )}
-                      </div>
-                      <div>
-                        <span className="block font-extrabold">{v.title}</span>
-                        <div className="flex items-center gap-2 text-[10px] text-zinc-400 pt-0.5">
-                          <span>{v.transmission || v.gearbox || "Auto"}</span>
-                          <span>·</span>
-                          <span>{v.horsepower || v.power_hp || 200} hp</span>
-                          {v.youtube_video_id && (
-                            <span className="text-red-400 font-mono font-bold flex items-center gap-0.5">
-                              ▶ Video Linked
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <p className="font-bold">{v.year} Model</p>
-                      <p className="text-[10px] text-zinc-400 font-mono">{formatNumber(v.mileage_km || v.mileage || 0)} km</p>
-                    </td>
-                    <td className="p-4 font-mono font-bold text-white">
-                      {formatCurrency(v.price_nad || v.price || 0)}
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-black">
-                          Deal: {v.deal_score || v.dealScore || 9.4}
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 text-[10px] font-black">
-                          Insp: {v.inspection_score || v.inspectionScore || 95}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <button
-                        onClick={() => handleToggleSold(v)}
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-all ${
-                          v.status === "sold" || v.sold
-                            ? "bg-red-500/15 text-red-400 border-red-500/30"
-                            : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                        }`}
-                      >
-                        {v.status === "sold" || v.sold ? "SOLD" : "PUBLISHED LIVE"}
-                      </button>
-                    </td>
-                    <td className="p-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
+          <>
+            {/* ── MOBILE CARD VIEW (< md) ── */}
+            <div className="block md:hidden divide-y divide-[#2D3748]">
+              {filtered.map((v) => (
+                <div key={v.id} className="p-4 space-y-3 hover:bg-[#252D3B] transition-colors">
+                  <div className="flex items-start gap-3">
+                    <div className="w-16 h-14 rounded-xl bg-[#12161F] overflow-hidden flex-shrink-0 relative border border-[#3A4556]">
+                      {v.youtube_video_id ? (
+                        <img src={`https://img.youtube.com/vi/${v.youtube_video_id}/maxresdefault.jpg`} alt="" className="w-full h-full object-cover" />
+                      ) : v.heroImage || v.hero_image ? (
+                        <img src={v.heroImage || v.hero_image} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <Car className="w-5 h-5 text-revio-orange m-auto" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-extrabold text-white text-sm truncate">{v.title}</span>
                         <button
                           onClick={() => handleToggleFeatured(v)}
-                          className={`p-1.5 rounded-lg border transition-colors ${
-                            v.featured ? "bg-amber-500/20 text-amber-400 border-amber-500/40" : "bg-[#2E3440] text-zinc-400 border-[#4C566A]"
+                          className={`p-1 rounded-lg border transition-colors flex-shrink-0 ${
+                            v.featured ? "bg-amber-500/20 text-amber-400 border-amber-500/40" : "bg-[#12161F] text-zinc-500 border-[#2D3748]"
                           }`}
-                          title="Toggle Featured Carousel"
+                          title="Toggle Featured"
                         >
                           <Star className="w-3.5 h-3.5 fill-current" />
                         </button>
-                        <button
-                          onClick={() => openEdit(v)}
-                          className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition-colors"
-                          title="Edit Specs & Telemetry"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(v.id)}
-                          className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors"
-                          title="Delete Listing"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
                       </div>
-                    </td>
+                      <div className="flex items-center gap-2 text-[11px] text-zinc-400 pt-0.5 font-medium">
+                        <span>{v.year}</span>
+                        <span>·</span>
+                        <span className="font-mono">{formatNumber(v.mileage_km || v.mileage || 0)} km</span>
+                        <span>·</span>
+                        <span>{v.transmission || v.gearbox || "Auto"}</span>
+                      </div>
+                      <div className="text-base font-black text-emerald-400 font-mono pt-1">
+                        {formatCurrency(v.price_nad || v.price || 0)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-black">
+                        Deal: {v.deal_score || v.dealScore || 9.4}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 text-[10px] font-black">
+                        Insp: {v.inspection_score || v.inspectionScore || 95}
+                      </span>
+                      {v.youtube_video_id && (
+                        <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-bold">
+                          ▶ Video
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => handleToggleSold(v)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                        v.status === "sold" || v.sold
+                          ? "bg-red-500/15 text-red-400 border-red-500/30"
+                          : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                      }`}
+                    >
+                      {v.status === "sold" || v.sold ? "SOLD" : "LIVE"}
+                    </button>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#2D3748] flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => openEdit(v)}
+                      className="flex-1 py-2 px-3 rounded-xl bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" /> Edit Vehicle
+                    </button>
+                    <button
+                      onClick={() => handleDelete(v.id)}
+                      className="py-2 px-3 rounded-xl bg-red-500/15 text-red-400 hover:bg-red-500/25 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* ── DESKTOP TABLE VIEW (>= md) ── */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#12161F] text-zinc-400 uppercase text-[10px] font-black font-heading tracking-wider border-b border-[#2D3748]">
+                  <tr>
+                    <th className="p-4">Vehicle Specs</th>
+                    <th className="p-4">Year & Mileage</th>
+                    <th className="p-4">Retail Price (N$)</th>
+                    <th className="p-4">Deal / Insp. Score</th>
+                    <th className="p-4">Status</th>
+                    <th className="p-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#2D3748] text-zinc-300">
+                  {filtered.map((v) => (
+                    <tr key={v.id} className="hover:bg-[#434C5E]/50 transition-colors">
+                      <td className="p-4 font-bold text-white flex items-center gap-3">
+                        <div className="w-12 h-9 rounded-lg bg-[#2E3440] overflow-hidden flex-shrink-0 relative border border-[#4C566A]">
+                          {v.youtube_video_id ? (
+                            <img src={`https://img.youtube.com/vi/${v.youtube_video_id}/maxresdefault.jpg`} alt="" className="w-full h-full object-cover" />
+                          ) : v.heroImage || v.hero_image ? (
+                            <img src={v.heroImage || v.hero_image} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <Car className="w-4 h-4 text-revio-orange m-auto" />
+                          )}
+                        </div>
+                        <div>
+                          <span className="block font-extrabold">{v.title}</span>
+                          <div className="flex items-center gap-2 text-[10px] text-zinc-400 pt-0.5">
+                            <span>{v.transmission || v.gearbox || "Auto"}</span>
+                            <span>·</span>
+                            <span>{v.horsepower || v.power_hp || 200} hp</span>
+                            {v.youtube_video_id && (
+                              <span className="text-red-400 font-mono font-bold flex items-center gap-0.5">
+                                ▶ Video Linked
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <p className="font-bold">{v.year} Model</p>
+                        <p className="text-[10px] text-zinc-400 font-mono">{formatNumber(v.mileage_km || v.mileage || 0)} km</p>
+                      </td>
+                      <td className="p-4 font-mono font-bold text-white">
+                        {formatCurrency(v.price_nad || v.price || 0)}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-black">
+                            Deal: {v.deal_score || v.dealScore || 9.4}
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30 text-[10px] font-black">
+                            Insp: {v.inspection_score || v.inspectionScore || 95}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <button
+                          onClick={() => handleToggleSold(v)}
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                            v.status === "sold" || v.sold
+                              ? "bg-red-500/15 text-red-400 border-red-500/30"
+                              : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                          }`}
+                        >
+                          {v.status === "sold" || v.sold ? "SOLD" : "PUBLISHED LIVE"}
+                        </button>
+                      </td>
+                      <td className="p-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleToggleFeatured(v)}
+                            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                              v.featured ? "bg-amber-500/20 text-amber-400 border-amber-500/40" : "bg-[#2E3440] text-zinc-400 border-[#4C566A]"
+                            }`}
+                            title="Toggle Featured Carousel"
+                          >
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                          </button>
+                          <button
+                            onClick={() => openEdit(v)}
+                            className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 text-xs font-bold transition-colors cursor-pointer"
+                            title="Edit Specs & Telemetry"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(v.id)}
+                            className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors cursor-pointer"
+                            title="Delete Listing"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -625,18 +713,18 @@ export default function CMSListingsPage() {
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#2D3748]">
+              <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-[#2D3748]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#12161F] text-zinc-300 hover:text-white font-bold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#12161F] text-zinc-300 hover:text-white font-bold text-center cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2.5 btn-revio text-white font-black font-heading uppercase text-xs rounded-xl shadow-ambient-glow flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {saving ? "Saving..." : editId ? "Save Specs & Telemetry" : "Publish Live to Marketplace"}
                 </button>

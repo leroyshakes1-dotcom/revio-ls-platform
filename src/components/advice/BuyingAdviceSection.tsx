@@ -67,24 +67,24 @@ export default function BuyingAdviceSection() {
   }, []);
 
   return (
-    <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-corporate text-left space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <section className="bg-[#1E2530] border border-[#3A4556] rounded-3xl p-6 sm:p-8 shadow-2xl text-left space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#3A4556] pb-4">
         <div>
-          <span className="text-xs font-bold text-revio-orange uppercase tracking-wider block">
+          <span className="text-xs font-black text-revio-orange uppercase font-heading tracking-wider block">
             Revio Advisory Hub
           </span>
-          <h2 className="text-2xl font-black text-slate-900 flex items-center gap-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-white font-heading tracking-wide flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-revio-orange" />
             EXPERT AUTOMOTIVE BUYING & FINANCING GUIDELINES
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-zinc-300 mt-1">
             Professional advice compiled by Revio inspectors and financial advisors in Windhoek. Editable live via CMS.
           </p>
         </div>
 
         <Link
           href="/advice"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-revio-orange hover:text-white text-slate-700 text-xs font-bold transition-colors w-fit"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#12161F] hover:bg-revio-orange hover:text-white text-zinc-300 text-xs font-bold font-heading uppercase tracking-wider transition-colors w-full sm:w-fit justify-center border border-[#2D3748]"
         >
           Browse All Guides <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -95,18 +95,18 @@ export default function BuyingAdviceSection() {
           <Link
             key={idx}
             href={`/advice/${item.slug}`}
-            className="p-5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-revio-orange/40 transition-all space-y-2 group block"
+            className="p-5 rounded-2xl bg-[#12161F] hover:bg-[#161B24] border border-[#2D3748] hover:border-revio-orange/40 transition-all space-y-2 group block"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 {item.icon}
-                <h4 className="font-bold text-slate-900 text-sm group-hover:text-revio-orange transition-colors line-clamp-1">
+                <h4 className="font-bold text-white text-sm group-hover:text-revio-orange transition-colors line-clamp-1">
                   {item.title}
                 </h4>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-revio-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-revio-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 pl-7">
+            <p className="text-xs text-zinc-300 leading-relaxed line-clamp-2 pl-7">
               {item.desc}
             </p>
           </Link>

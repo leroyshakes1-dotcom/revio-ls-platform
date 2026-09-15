@@ -33,6 +33,7 @@ function MarketplaceContent() {
   const [selectedFuel, setSelectedFuel] = useState("all");
   const [selectedTransmission, setSelectedTransmission] = useState("all");
   const [sortBy, setSortBy] = useState("deal_score_desc");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     getVehicles().then((data) => {
@@ -238,11 +239,18 @@ function MarketplaceContent() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Sidebar Filters */}
-        <div className="lg:col-span-1 bg-[#1E2530] border border-[#2D3748] p-6 rounded-3xl space-y-6 shadow-xl sticky top-24">
+        <div className="lg:col-span-1 bg-[#1E2530] border border-[#2D3748] p-5 sm:p-6 rounded-3xl space-y-4 sm:space-y-6 shadow-xl sticky top-24">
           <div className="flex items-center justify-between border-b border-[#2D3748] pb-3">
-            <h3 className="font-black text-sm text-white font-heading uppercase tracking-wider flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-revio-orange" /> Filter Inventory
-            </h3>
+            <button
+              onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+              className="lg:pointer-events-none font-black text-sm text-white font-heading uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4 text-revio-orange" />
+              <span>Filter Inventory</span>
+              <span className="lg:hidden text-[10px] text-revio-orange bg-revio-orange/15 border border-revio-orange/30 px-2 py-0.5 rounded-full font-bold">
+                {mobileFiltersOpen ? "Hide ▲" : "Filter ▼"}
+              </span>
+            </button>
             <button
               onClick={resetFilters}
               className="text-[11px] font-bold text-zinc-400 hover:text-revio-orange flex items-center gap-1 cursor-pointer font-heading uppercase"
@@ -251,148 +259,150 @@ function MarketplaceContent() {
             </button>
           </div>
 
-          {/* Search Box */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Keyword Search</label>
-            <div className="flex items-center bg-[#12161F] border border-[#2D3748] rounded-xl px-3 py-2.5">
-              <Search className="w-4 h-4 text-zinc-500 mr-2 flex-shrink-0" />
+          <div className={`space-y-4 sm:space-y-6 ${mobileFiltersOpen ? "block" : "hidden lg:block"}`}>
+            {/* Search Box */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Keyword Search</label>
+              <div className="flex items-center bg-[#12161F] border border-[#2D3748] rounded-xl px-3 py-2.5">
+                <Search className="w-4 h-4 text-zinc-500 mr-2 flex-shrink-0" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Make, model, or keywords..."
+                  className="bg-transparent text-base sm:text-xs text-white placeholder-zinc-500 focus:outline-none w-full font-medium"
+                />
+              </div>
+            </div>
+
+            {/* Vehicle Condition Type */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Condition & Type</label>
+              <select
+                value={selectedConditionType}
+                onChange={(e: any) => setSelectedConditionType(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="all">All Vehicles (Brand New & Pre-Owned)</option>
+                <option value="new">Brand New Only (0 km)</option>
+                <option value="cpo">Certified Pre-Owned (Dealer)</option>
+                <option value="private">Private Certified Pre-Owned</option>
+              </select>
+            </div>
+
+            {/* Manufacturer Filter */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Manufacturer</label>
+              <select
+                value={selectedMake}
+                onChange={(e) => setSelectedMake(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="all">All Makes</option>
+                {availableMakes.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Condition Badge Filter */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Revio Condition Tier</label>
+              <select
+                value={selectedBadge}
+                onChange={(e) => setSelectedBadge(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="all">All Condition Badges</option>
+                <option value="Platinum">Platinum Certified (Mint)</option>
+                <option value="Gold">Gold Condition (Excellent)</option>
+                <option value="Silver">Silver Condition (Sound)</option>
+              </select>
+            </div>
+
+            {/* Body Type */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Body Style</label>
+              <select
+                value={selectedBody}
+                onChange={(e) => setSelectedBody(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="all">All Body Styles</option>
+                <option value="Bakkie">Bakkie / Double Cab</option>
+                <option value="SUV">SUV / Crossover</option>
+                <option value="Coupe">Coupe / Supercar</option>
+                <option value="Sedan">Sedan</option>
+                <option value="Hatchback">Hatchback</option>
+              </select>
+            </div>
+
+            {/* Max Price Slider */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs">
+                <span className="font-black uppercase font-heading text-zinc-300">Max Budget</span>
+                <span className="font-tabular text-revio-orange font-black">{formatCurrency(maxPrice)}</span>
+              </div>
               <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Make, model, or keywords..."
-                className="bg-transparent text-xs text-white placeholder-zinc-500 focus:outline-none w-full font-medium"
+                type="range"
+                min="100000"
+                max="10000000"
+                step="100000"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="w-full accent-revio-orange cursor-pointer"
               />
             </div>
-          </div>
 
-          {/* Vehicle Condition Type */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Condition & Type</label>
-            <select
-              value={selectedConditionType}
-              onChange={(e: any) => setSelectedConditionType(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="all">All Vehicles (Brand New & Pre-Owned)</option>
-              <option value="new">Brand New Only (0 km)</option>
-              <option value="cpo">Certified Pre-Owned (Dealer)</option>
-              <option value="private">Private Certified Pre-Owned</option>
-            </select>
-          </div>
-
-          {/* Manufacturer Filter */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Manufacturer</label>
-            <select
-              value={selectedMake}
-              onChange={(e) => setSelectedMake(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="all">All Makes</option>
-              {availableMakes.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Condition Badge Filter */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Revio Condition Tier</label>
-            <select
-              value={selectedBadge}
-              onChange={(e) => setSelectedBadge(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="all">All Condition Badges</option>
-              <option value="Platinum">Platinum Certified (Mint)</option>
-              <option value="Gold">Gold Condition (Excellent)</option>
-              <option value="Silver">Silver Condition (Sound)</option>
-            </select>
-          </div>
-
-          {/* Body Type */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Body Style</label>
-            <select
-              value={selectedBody}
-              onChange={(e) => setSelectedBody(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="all">All Body Styles</option>
-              <option value="Bakkie">Bakkie / Double Cab</option>
-              <option value="SUV">SUV / Crossover</option>
-              <option value="Coupe">Coupe / Supercar</option>
-              <option value="Sedan">Sedan</option>
-              <option value="Hatchback">Hatchback</option>
-            </select>
-          </div>
-
-          {/* Max Price Slider */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="font-black uppercase font-heading text-zinc-300">Max Budget</span>
-              <span className="font-tabular text-revio-orange font-black">{formatCurrency(maxPrice)}</span>
+            {/* Min Deal Score Slider */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs">
+                <span className="font-black uppercase font-heading text-zinc-300">Min Deal Score</span>
+                <span className="font-tabular text-emerald-400 font-black">{minDealScore > 0 ? `${minDealScore.toFixed(1)} / 10` : "Any Score"}</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="10"
+                step="0.5"
+                value={minDealScore}
+                onChange={(e) => setMinDealScore(Number(e.target.value))}
+                className="w-full accent-emerald-500 cursor-pointer"
+              />
             </div>
-            <input
-              type="range"
-              min="100000"
-              max="10000000"
-              step="100000"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-revio-orange cursor-pointer"
-            />
-          </div>
 
-          {/* Min Deal Score Slider */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="font-black uppercase font-heading text-zinc-300">Min Deal Score</span>
-              <span className="font-tabular text-emerald-400 font-black">{minDealScore > 0 ? `${minDealScore.toFixed(1)} / 10` : "Any Score"}</span>
+            {/* Location */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Location in Namibia</label>
+              <select
+                value={selectedLocation}
+                onChange={(e) => setSelectedLocation(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="all">All Namibian Towns</option>
+                <option value="Windhoek">Windhoek</option>
+                <option value="Swakopmund">Swakopmund</option>
+                <option value="Walvis Bay">Walvis Bay</option>
+                <option value="Ondangwa">Ondangwa</option>
+              </select>
             </div>
-            <input
-              type="range"
-              min="0"
-              max="10"
-              step="0.5"
-              value={minDealScore}
-              onChange={(e) => setMinDealScore(Number(e.target.value))}
-              className="w-full accent-emerald-500 cursor-pointer"
-            />
-          </div>
 
-          {/* Location */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Location in Namibia</label>
-            <select
-              value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="all">All Namibian Towns</option>
-              <option value="Windhoek">Windhoek</option>
-              <option value="Swakopmund">Swakopmund</option>
-              <option value="Walvis Bay">Walvis Bay</option>
-              <option value="Ondangwa">Ondangwa</option>
-            </select>
-          </div>
-
-          {/* Sort By */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase font-heading text-zinc-300">Sort Listings</label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-xs p-2.5 rounded-xl outline-none focus:border-revio-orange"
-            >
-              <option value="deal_score_desc">Highest Deal Score (Best Value)</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="mileage_asc">Lowest Mileage First</option>
-              <option value="year_desc">Newest Year First</option>
-              <option value="year_asc">Oldest Year First</option>
-            </select>
+            {/* Sort By */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase font-heading text-zinc-300">Sort Listings</label>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="w-full bg-[#12161F] border border-[#2D3748] text-white font-semibold text-base sm:text-xs p-3 sm:p-2.5 rounded-xl outline-none focus:border-revio-orange"
+              >
+                <option value="deal_score_desc">Highest Deal Score (Best Value)</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="mileage_asc">Lowest Mileage First</option>
+                <option value="year_desc">Newest Year First</option>
+                <option value="year_asc">Oldest Year First</option>
+              </select>
+            </div>
           </div>
         </div>
 

@@ -380,7 +380,7 @@ Finance Calculation & Pre-Approval Application:
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Johan Steenkamp"
-                  className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-orange-400"
+                  className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-orange-400"
                 />
               </div>
 
@@ -395,7 +395,7 @@ Finance Calculation & Pre-Approval Application:
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+264 81 123 4567"
-                    className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-orange-400"
+                    className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-orange-400"
                   />
                 </div>
 
@@ -408,7 +408,7 @@ Finance Calculation & Pre-Approval Application:
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="johan@gmail.com"
-                    className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-orange-400"
+                    className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-orange-400"
                   />
                 </div>
               </div>
@@ -420,7 +420,7 @@ Finance Calculation & Pre-Approval Application:
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Banking with FNB Namibia, looking for 54-month term..."
-                  className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium placeholder-zinc-500 focus:outline-none focus:border-orange-400 resize-none"
+                  className="w-full bg-[#12161F] border border-zinc-600 rounded-xl p-3 text-white font-medium text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-orange-400 resize-none"
                 />
               </div>
 

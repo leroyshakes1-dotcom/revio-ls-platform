@@ -122,7 +122,7 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
         </div>
       </div>
 
-      {/* Drag & Drop Zone */}
+      {/* Drag & Drop / Mobile Tap Upload Zone */}
       <div
         onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
         onDragLeave={() => setDragActive(false)}
@@ -131,7 +131,7 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
           setDragActive(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+        className={`border-2 border-dashed rounded-2xl p-5 sm:p-7 text-center cursor-pointer transition-all ${
           dragActive
             ? "border-revio-orange bg-revio-orange/15 shadow-glow-orange"
             : "border-[#4C566A] hover:border-revio-orange/60 bg-[#1A202C]"
@@ -146,17 +146,17 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
           id="photo-file-input"
         />
         <label htmlFor="photo-file-input" className="cursor-pointer block space-y-2">
-          <UploadCloud className={`w-8 h-8 mx-auto ${dragActive ? "text-revio-orange animate-bounce" : "text-zinc-400"}`} />
-          <p className="text-xs font-bold text-white font-heading tracking-wide">
-            {uploading ? "Uploading & Processing Photos..." : "Click to select or drag & drop vehicle photos"}
+          <UploadCloud className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto ${dragActive ? "text-revio-orange animate-bounce" : "text-zinc-400"}`} />
+          <p className="text-xs sm:text-sm font-bold text-white font-heading tracking-wide">
+            {uploading ? "Uploading & Processing Photos..." : "Tap to upload photos / camera shots (drag & drop on desktop)"}
           </p>
-          <p className="text-[10px] text-zinc-400">Supports JPG, PNG, WEBP (Select multiple photos at once)</p>
+          <p className="text-[10px] sm:text-xs text-zinc-400">Supports JPG, PNG, WEBP · Select multiple photos from camera roll or files</p>
         </label>
       </div>
 
       {/* Thumbnails Grid */}
       {images.length > 0 && (
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-2.5 pt-1">
           {images.map((url, idx) => (
             <div key={idx} className="relative group aspect-square rounded-xl overflow-hidden bg-[#12161F] border border-[#2D3748] shadow-md">
               <img src={url} alt={`Vehicle upload ${idx + 1}`} className="w-full h-full object-cover" />
@@ -168,10 +168,10 @@ export default function ImageUploader({ images = [], onChange, maxImages = 10 }:
               <button
                 type="button"
                 onClick={() => removeImage(idx)}
-                className="absolute top-1 right-1 p-1 rounded-full bg-black/80 text-white hover:bg-red-600 transition-colors opacity-90 group-hover:opacity-100 cursor-pointer"
+                className="absolute top-1 right-1 p-1.5 rounded-full bg-black/85 text-white hover:bg-red-600 transition-colors opacity-95 group-hover:opacity-100 cursor-pointer shadow-lg"
                 title="Remove Photo"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           ))}

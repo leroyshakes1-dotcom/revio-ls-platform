@@ -190,11 +190,11 @@ export default function CMSSellSubmissionsPage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#4C566A] flex items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[#4C566A] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <select
                   value={sub.status || "new"}
                   onChange={(e) => handleUpdateStatus(sub.id, e.target.value)}
-                  className="bg-[#2E3440] border border-[#4C566A] text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none"
+                  className="w-full sm:w-auto bg-[#2E3440] border border-[#4C566A] text-xs text-white rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
                 >
                   <option value="new">New Submission</option>
                   <option value="contacted">Contacted Seller</option>
@@ -204,7 +204,7 @@ export default function CMSSellSubmissionsPage() {
 
                 <button
                   onClick={() => openPromoteModal(sub)}
-                  className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center gap-1.5 transition-all"
+                  className="w-full sm:w-auto justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-glow-orange flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" /> Promote to Marketplace Card
                 </button>
@@ -427,18 +427,18 @@ export default function CMSSellSubmissionsPage() {
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#4C566A]">
+              <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 border-t border-[#4C566A]">
                 <button
                   type="button"
                   onClick={() => setPromoteModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#2E3440] text-zinc-300 font-bold hover:text-white"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#2E3440] text-zinc-300 font-bold hover:text-white text-center cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl shadow-glow-orange flex items-center gap-2"
+                  className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl shadow-glow-orange flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {publishing ? "Publishing..." : "Publish Live to Marketplace"}
                 </button>
